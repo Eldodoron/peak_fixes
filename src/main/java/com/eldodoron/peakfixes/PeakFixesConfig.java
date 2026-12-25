@@ -1,0 +1,103 @@
+package com.eldodoron.peakfixes;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Properties;
+
+/**
+ * Early-loaded properties config readable inside {@link PeakFixesMixinPlugin}
+ * before NeoForge's TOML config specs initialize.
+ */
+public final class PeakFixesConfig {
+    private static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
+    private static final Path CONFIG_PATH = Paths.get("config", "peak_fixes-mixins.properties");
+
+    public static final String FIX_SHINE_LOCK_FREE_VERSION = "fix.shine.lock_free_version";
+    public static final String FIX_SHINE_SKIP_DISABLED_BLOOM = "fix.shine.skip_when_bloom_disabled";
+    public static final String FIX_DH_FAST_HASH = "fix.dh.fast_chunk_pos_hash";
+    public static final String FIX_DH_O1_QUEUE_SIZE = "fix.dh.o1_priority_queue_size";
+    public static final String FIX_PUNCHY_BOOT_DEDUP = "fix.punchy.boot_dedup";
+    public static final String FIX_SIMPLYSWORDS_HIVEMIND = "fix.simplyswords.fast_hivemind_check";
+
+    private static final String[] ALL_KEYS = {
+            FIX_SHINE_LOCK_FREE_VERSION,
+            FIX_SHINE_SKIP_DISABLED_BLOOM,
+            FIX_DH_FAST_HASH,
+            FIX_DH_O1_QUEUE_SIZE,
+            FIX_PUNCHY_BOOT_DEDUP,
+            FIX_SIMPLYSWORDS_HIVEMIND
+    };
+
+    private static Properties properties;
+
+    private PeakFixesConfig() {}
+
+    public static synchronized void load() {
+        if (properties != null) {
+            return;
+        }
+        Properties loaded = new Properties();
+        for (String key : ALL_KEYS) {
+            loaded.setProperty(key, "true");
+        }
+
+        try {
+            if (Files.exists(CONFIG_PATH)) {
+                try (InputStream in = Files.newInputStream(CONFIG_PATH)) {
+                    loaded.load(in);
+                }
+                boolean updated = false;
+                for (String key : ALL_KEYS) {
+                    if (loaded.getProperty(key) == null) {
+                        loaded.setProperty(key, "true");
+                        updated = true;
+                    }
+                }
+                if (updated) {
+                    writeDefaultFile(loaded);
+                }
+            } else {
+                writeDefaultFile(loaded);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("[PEAK Fixes] Failed to read/write {}, using defaults: {}", CONFIG_PATH, e.getMessage());
+        }
+
+        properties = loaded;
+    }
+
+    public static boolean isEnabled(String key) {
+        if (properties == null) {
+            load();
+        }
+        String value = properties.getProperty(key, "true").trim();
+        return !"false".equalsIgnoreCase(value);
+    }
+
+    private static void writeDefaultFile(Properties props) throws IOException {
+        Path parent = CONFIG_PATH.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        String content = "# PEAK Fixes - Mixin Configuration\n"
+                + "# Changes require restarting the game.\n"
+                + "# Set any entry to false to disable that patch.\n\n"
+                + FIX_SHINE_LOCK_FREE_VERSION + "=" + props.getProperty(FIX_SHINE_LOCK_FREE_VERSION, "true") + "\n"
+                + FIX_SHINE_SKIP_DISABLED_BLOOM + "=" + props.getProperty(FIX_SHINE_SKIP_DISABLED_BLOOM, "true") + "\n"
+                + FIX_DH_FAST_HASH + "=" + props.getProperty(FIX_DH_FAST_HASH, "true") + "\n"
+                + FIX_DH_O1_QUEUE_SIZE + "=" + props.getProperty(FIX_DH_O1_QUEUE_SIZE, "true") + "\n"
+                + FIX_PUNCHY_BOOT_DEDUP + "=" + props.getProperty(FIX_PUNCHY_BOOT_DEDUP, "true") + "\n"
+                + FIX_SIMPLYSWORDS_HIVEMIND + "=" + props.getProperty(FIX_SIMPLYSWORDS_HIVEMIND, "true") + "\n";
+        try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
+            out.write(content.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.eldodoron.peakfixes.mixin",
+  "plugin": "com.eldodoron.peakfixes.PeakFixesMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "dh.DhChunkPosHashMixin",
+    "dh.DhPriorityTaskPickerQueueMixin",
+    "simplyswords.HivemindSwarmManagerMixin"
+  ],
+  "client": [
+    "shine.ShineResourceDefaultsMixin",
+    "shine.BloomSelectionMixin",
+    "punchy.PunchyClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

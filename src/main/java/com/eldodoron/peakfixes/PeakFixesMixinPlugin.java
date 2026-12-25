@@ -1,0 +1,119 @@
+package com.eldodoron.peakfixes;
+
+import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
+import org.objectweb.asm.tree.ClassNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.service.MixinService;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Version-aware, presence-checked Mixin plugin.
+ * Automatically skips patches when target mods are absent (e.g., on PEAK-Lite)
+ * or when a target class has been removed or refactored in an upstream update.
+ */
+public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
+    private static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
+
+    private record MixinRule(String modId, String configKey, String testedVersion, String targetClass) {}
+
+    private static final Map<String, MixinRule> RULES = new HashMap<>();
+
+    static {
+        String pkg = "com.eldodoron.peakfixes.mixin.";
+        RULES.put(pkg + "shine.ShineResourceDefaultsMixin",
+                new MixinRule("shine", PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION, "2.0.2",
+                        "com.bloom.client.resource.ShineResourceDefaults"));
+        RULES.put(pkg + "shine.BloomSelectionMixin",
+                new MixinRule("shine", PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM, "2.0.2",
+                        "com.bloom.client.selection.BloomSelection"));
+        RULES.put(pkg + "dh.DhChunkPosHashMixin",
+                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_FAST_HASH, "3.5.0",
+                        "com.seibel.distanthorizons.core.pos.DhChunkPos"));
+        RULES.put(pkg + "dh.DhPriorityTaskPickerQueueMixin",
+                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_O1_QUEUE_SIZE, "3.5.0",
+                        "com.seibel.distanthorizons.core.util.threading.PriorityTaskPicker$Executor"));
+        RULES.put(pkg + "punchy.PunchyClientMixin",
+                new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP, "3.2c",
+                        "punchy.client.PunchyClient"));
+        RULES.put(pkg + "simplyswords.HivemindSwarmManagerMixin",
+                new MixinRule("simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND, "1.70.2",
+                        "net.sweenus.simplyswords.world.HivemindSwarmManager"));
+    }
+
+    @Override
+    public void onLoad(String mixinPackage) {
+        PeakFixesConfig.load();
+    }
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        MixinRule rule = RULES.get(mixinClassName);
+        if (rule == null) {
+            return true;
+        }
+
+        if (!PeakFixesConfig.isEnabled(rule.configKey())) {
+            LOGGER.info("[PEAK Fixes] Skipping {} (disabled by config key {}).", mixinClassName, rule.configKey());
+            return false;
+        }
+
+        LoadingModList loadingList = LoadingModList.get();
+        if (loadingList == null) {
+            return false;
+        }
+
+        ModFileInfo modInfo = loadingList.getModFileById(rule.modId());
+        if (modInfo == null) {
+            LOGGER.debug("[PEAK Fixes] Skipping {} (mod '{}' not installed).", mixinClassName, rule.modId());
+            return false;
+        }
+
+        String installedVersion = modInfo.versionString();
+        if (!installedVersion.startsWith(rule.testedVersion())) {
+            LOGGER.warn("[PEAK Fixes] Mod '{}' version '{}' differs from tested version '{}'; verifying target class '{}' before applying {}.",
+                    rule.modId(), installedVersion, rule.testedVersion(), rule.targetClass(), mixinClassName);
+        }
+
+        try {
+            ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(rule.targetClass());
+            if (node == null) {
+                LOGGER.warn("[PEAK Fixes] Skipping {} (target class '{}' returned null).", mixinClassName, rule.targetClass());
+                return false;
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[PEAK Fixes] Skipping {} (target class '{}' not accessible: {}).",
+                    mixinClassName, rule.targetClass(), e.getMessage());
+            return false;
+        }
+
+        LOGGER.info("[PEAK Fixes] Applying {} (mod '{}' v{}).", mixinClassName, rule.modId(), installedVersion);
+        return true;
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+
+    @Override
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+}

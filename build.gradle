@@ -1,0 +1,45 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = project.mod_version
+group = 'com.eldodoron.peakfixes'
+
+base {
+    archivesName = project.mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = project.neo_version
+}
+
+dependencies {
+    compileOnly files(
+            '../minecraft/mods/shine-2.0.2+1.21.1-neoforge.jar',
+            '../minecraft/mods/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar',
+            '../minecraft/mods/punchy-3.2c-neoforge-1.21.1.jar',
+            '../minecraft/mods/simplyswords-neoforge-1.70.2-1.21.1.jar'
+    )
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            mod_id           : project.mod_id,
+            mod_version      : project.mod_version,
+            minecraft_version: project.minecraft_version,
+            neo_version      : project.neo_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
