@@ -7,12 +7,14 @@
   "mixins": [
     "dh.DhChunkPosHashMixin",
     "dh.DhPriorityTaskPickerQueueMixin",
+    "dh.DhQueueSpinThrottleMixin",
     "simplyswords.HivemindSwarmManagerMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
     "shine.BloomSelectionMixin",
-    "punchy.PunchyClientMixin"
+    "punchy.PunchyClientMixin",
+    "punchy.PunchyResourceCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 0

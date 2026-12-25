@@ -40,8 +40,14 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "dh.DhPriorityTaskPickerQueueMixin",
                 new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_O1_QUEUE_SIZE, "3.5.0",
                         "com.seibel.distanthorizons.core.util.threading.PriorityTaskPicker$Executor"));
+        RULES.put(pkg + "dh.DhQueueSpinThrottleMixin",
+                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_THROTTLE_QUEUE_SPIN, "3.5.0",
+                        "com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager"));
         RULES.put(pkg + "punchy.PunchyClientMixin",
                 new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP, "3.2c",
+                        "punchy.client.PunchyClient"));
+        RULES.put(pkg + "punchy.PunchyResourceCacheMixin",
+                new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_CACHE_RESOURCE_SCANS, "3.2c",
                         "punchy.client.PunchyClient"));
         RULES.put(pkg + "simplyswords.HivemindSwarmManagerMixin",
                 new MixinRule("simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND, "1.70.2",

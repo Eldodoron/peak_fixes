@@ -10,7 +10,9 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Shine** (`2.0.2`) | `BloomSelectionMixin` | Short-circuits bloom strength lookups to `0.0` immediately when `BloomConfig.get().enabled` is `false`. |
 | **Distant Horizons** (`3.5.0`) | `DhChunkPosHashMixin` | Replaces `Objects.hash(x, z)` in `DhChunkPos.hashCode()` with allocation-free `31 * (31 + x) + z`. |
 | **Distant Horizons** (`3.5.0`) | `DhPriorityTaskPickerQueueMixin` | Replaces `ConcurrentLinkedQueue` inside `PriorityTaskPicker$Executor` with `SizingConcurrentLinkedQueue` for O(1) `size()`. |
+| **Distant Horizons** (`3.5.0`) | `DhQueueSpinThrottleMixin` | Parks `DH-Chunk Update Queue` for 2 ms when `preUpdateQueue` is empty and `updateQueue` cannot dispatch due to debounce or executor backpressure, eliminating 100%-core busy-wait spinning. |
 | **Punchy** (`3.2c`) | `PunchyClientMixin` | Suppresses redundant early retry and delayed settle reload passes triggered from the client tick handler, and logs elapsed time of the single legitimate `onResourceReloadBase` call. |
+| **Punchy** (`3.2c`) | `PunchyResourceCacheMixin` | Wraps `ResourceManager` during `onResourceReloadBase` with `CachingPunchyResourceManager` to cache repeated directory stack listings and log per-path scan timings. |
 | **Simply Swords** (`1.70.2`) | `HivemindSwarmManagerMixin` | Tracks active `SimplySwordsBeeEntity` counts per level via NeoForge events and skips full-entity iteration in `hasActive(ServerLevel)` when zero bees are loaded. |
 
 ## Configuration
@@ -22,7 +24,9 @@ fix.shine.lock_free_version=true
 fix.shine.skip_when_bloom_disabled=true
 fix.dh.fast_chunk_pos_hash=true
 fix.dh.o1_priority_queue_size=true
+fix.dh.throttle_queue_spin=true
 fix.punchy.boot_dedup=true
+fix.punchy.cache_resource_scans=true
 fix.simplyswords.fast_hivemind_check=true
 ```
 
@@ -38,4 +42,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.0.jar`
+Output JAR: `build/libs/peak_fixes-1.0.1.jar`

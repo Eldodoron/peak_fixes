@@ -24,7 +24,9 @@ public final class PeakFixesConfig {
     public static final String FIX_SHINE_SKIP_DISABLED_BLOOM = "fix.shine.skip_when_bloom_disabled";
     public static final String FIX_DH_FAST_HASH = "fix.dh.fast_chunk_pos_hash";
     public static final String FIX_DH_O1_QUEUE_SIZE = "fix.dh.o1_priority_queue_size";
+    public static final String FIX_DH_THROTTLE_QUEUE_SPIN = "fix.dh.throttle_queue_spin";
     public static final String FIX_PUNCHY_BOOT_DEDUP = "fix.punchy.boot_dedup";
+    public static final String FIX_PUNCHY_CACHE_RESOURCE_SCANS = "fix.punchy.cache_resource_scans";
     public static final String FIX_SIMPLYSWORDS_HIVEMIND = "fix.simplyswords.fast_hivemind_check";
 
     private static final String[] ALL_KEYS = {
@@ -32,7 +34,9 @@ public final class PeakFixesConfig {
             FIX_SHINE_SKIP_DISABLED_BLOOM,
             FIX_DH_FAST_HASH,
             FIX_DH_O1_QUEUE_SIZE,
+            FIX_DH_THROTTLE_QUEUE_SPIN,
             FIX_PUNCHY_BOOT_DEDUP,
+            FIX_PUNCHY_CACHE_RESOURCE_SCANS,
             FIX_SIMPLYSWORDS_HIVEMIND
     };
 
@@ -94,7 +98,9 @@ public final class PeakFixesConfig {
                 + FIX_SHINE_SKIP_DISABLED_BLOOM + "=" + props.getProperty(FIX_SHINE_SKIP_DISABLED_BLOOM, "true") + "\n"
                 + FIX_DH_FAST_HASH + "=" + props.getProperty(FIX_DH_FAST_HASH, "true") + "\n"
                 + FIX_DH_O1_QUEUE_SIZE + "=" + props.getProperty(FIX_DH_O1_QUEUE_SIZE, "true") + "\n"
+                + FIX_DH_THROTTLE_QUEUE_SPIN + "=" + props.getProperty(FIX_DH_THROTTLE_QUEUE_SPIN, "true") + "\n"
                 + FIX_PUNCHY_BOOT_DEDUP + "=" + props.getProperty(FIX_PUNCHY_BOOT_DEDUP, "true") + "\n"
+                + FIX_PUNCHY_CACHE_RESOURCE_SCANS + "=" + props.getProperty(FIX_PUNCHY_CACHE_RESOURCE_SCANS, "true") + "\n"
                 + FIX_SIMPLYSWORDS_HIVEMIND + "=" + props.getProperty(FIX_SIMPLYSWORDS_HIVEMIND, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
