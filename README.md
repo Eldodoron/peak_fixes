@@ -21,6 +21,9 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Hollowmarch** (`1.4.0`) | `HollowmarchBlessingMixin` | Checks for an enchanted helmet before `BlessingOfTheTidesHandler` calls `isInWaterRainOrBubble()` on every loaded entity. |
 | **Twilight Forest** (`4.8.3345`) | `TravellersGearEventsMixin` | Skips Traveller's Gear per-tick modifier and data-attachment checks on unarmored non-player mobs (with a single cleanup tick on unequip). |
 | **Caelus** (`7.0.1`) | `CaelusEventsMixin` | Skips `FALL_FLYING` attribute allocation and `canElytraFly` checks on non-player mobs with empty chest slots (with a single cleanup tick on unequip). |
+| **Touch'n Motion** (`1.0.4`) | `RemainingClientLeakCleaners` | Calls `EntityStates.clearAll()` on dimension unload, player clone, and logout so entity state maps release old `LocalPlayer` instances. |
+| **Perception** (`0.2.1`) | `RemainingClientLeakCleaners` | Purges `EntityShakeSource` entries from `ShakeManager.SHAKES` on dimension unload, player clone, and logout. |
+| **EMF Compat: Core** (`2.4.0`) | `RemainingClientLeakCleaners` | Removes `SubLevelHeight.RIDES` entries whose `level` matches the unloaded `ClientLevel`, breaking the `WeakHashMap` value-key cycle. |
 
 ## Configuration
 
@@ -42,6 +45,9 @@ fix.mowziesmobs.fix_animator_leak=true
 fix.hollowmarch.fast_blessing_check=true
 fix.twilightforest.skip_unarmored_travellers_gear=true
 fix.caelus.skip_empty_chest_mobs=true
+fix.touch_n_motion.fix_entity_states_leak=true
+fix.perception.fix_shake_leak=true
+fix.emf_compat_core.fix_sublevel_height_leak=true
 ```
 
 ## Safety on Mod Updates
@@ -56,4 +62,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.3.jar`
+Output JAR: `build/libs/peak_fixes-1.0.4.jar`

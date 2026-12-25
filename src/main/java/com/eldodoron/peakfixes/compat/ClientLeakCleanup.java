@@ -16,6 +16,9 @@ public final class ClientLeakCleanup {
     private static boolean punchyEnabled;
     private static boolean dhEnabled;
     private static boolean mowzieEnabled;
+    private static boolean tnmEnabled;
+    private static boolean perceptionEnabled;
+    private static boolean emfCompatEnabled;
 
     private ClientLeakCleanup() {}
 
@@ -24,8 +27,11 @@ public final class ClientLeakCleanup {
         punchyEnabled = mods.isLoaded("punchy") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK);
         dhEnabled = mods.isLoaded("distanthorizons") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK);
         mowzieEnabled = mods.isLoaded("mowziesmobs") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK);
+        tnmEnabled = mods.isLoaded("touch_n_motion") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TNM_ENTITY_STATES_LEAK);
+        perceptionEnabled = mods.isLoaded("perception") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PERCEPTION_SHAKE_LEAK);
+        emfCompatEnabled = mods.isLoaded("emf_compat_core") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK);
 
-        if (punchyEnabled || dhEnabled || mowzieEnabled) {
+        if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled) {
             NeoForge.EVENT_BUS.register(ClientLeakCleanup.class);
         }
     }
@@ -44,12 +50,27 @@ public final class ClientLeakCleanup {
         if (mowzieEnabled) {
             MowzieAnimatorTracker.clearForLevel(unloaded);
         }
+        if (tnmEnabled) {
+            RemainingClientLeakCleaners.clearTouchNMotionStates();
+        }
+        if (perceptionEnabled) {
+            RemainingClientLeakCleaners.clearPerceptionShakesForLevel(unloaded);
+        }
+        if (emfCompatEnabled) {
+            RemainingClientLeakCleaners.clearEmfRidesForLevel(unloaded);
+        }
     }
 
     @SubscribeEvent
     public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
         if (punchyEnabled) {
             PunchyArmLooksCleaner.clearDrawRefs();
+        }
+        if (tnmEnabled) {
+            RemainingClientLeakCleaners.clearTouchNMotionStates();
+        }
+        if (perceptionEnabled) {
+            RemainingClientLeakCleaners.clearPerceptionShakesForPlayer(event.getOldPlayer());
         }
     }
 
@@ -63,6 +84,15 @@ public final class ClientLeakCleanup {
         }
         if (mowzieEnabled) {
             MowzieAnimatorTracker.clearAll();
+        }
+        if (tnmEnabled) {
+            RemainingClientLeakCleaners.clearTouchNMotionStates();
+        }
+        if (perceptionEnabled) {
+            RemainingClientLeakCleaners.clearAllPerceptionShakes();
+        }
+        if (emfCompatEnabled) {
+            RemainingClientLeakCleaners.clearAllEmfRides();
         }
     }
 }

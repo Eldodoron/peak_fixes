@@ -35,6 +35,9 @@ public final class PeakFixesConfig {
     public static final String FIX_HOLLOWMARCH_FAST_BLESSING = "fix.hollowmarch.fast_blessing_check";
     public static final String FIX_TF_SKIP_UNARMORED_TRAVELLERS = "fix.twilightforest.skip_unarmored_travellers_gear";
     public static final String FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS = "fix.caelus.skip_empty_chest_mobs";
+    public static final String FIX_TNM_ENTITY_STATES_LEAK = "fix.touch_n_motion.fix_entity_states_leak";
+    public static final String FIX_PERCEPTION_SHAKE_LEAK = "fix.perception.fix_shake_leak";
+    public static final String FIX_EMF_COMPAT_RIDE_LEAK = "fix.emf_compat_core.fix_sublevel_height_leak";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -51,7 +54,10 @@ public final class PeakFixesConfig {
             FIX_MOWZIE_ANIMATOR_LEAK,
             FIX_HOLLOWMARCH_FAST_BLESSING,
             FIX_TF_SKIP_UNARMORED_TRAVELLERS,
-            FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS
+            FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS,
+            FIX_TNM_ENTITY_STATES_LEAK,
+            FIX_PERCEPTION_SHAKE_LEAK,
+            FIX_EMF_COMPAT_RIDE_LEAK
     };
 
     private static Properties properties;
@@ -122,7 +128,10 @@ public final class PeakFixesConfig {
                 + FIX_MOWZIE_ANIMATOR_LEAK + "=" + props.getProperty(FIX_MOWZIE_ANIMATOR_LEAK, "true") + "\n"
                 + FIX_HOLLOWMARCH_FAST_BLESSING + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_BLESSING, "true") + "\n"
                 + FIX_TF_SKIP_UNARMORED_TRAVELLERS + "=" + props.getProperty(FIX_TF_SKIP_UNARMORED_TRAVELLERS, "true") + "\n"
-                + FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS + "=" + props.getProperty(FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "true") + "\n";
+                + FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS + "=" + props.getProperty(FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "true") + "\n"
+                + FIX_TNM_ENTITY_STATES_LEAK + "=" + props.getProperty(FIX_TNM_ENTITY_STATES_LEAK, "true") + "\n"
+                + FIX_PERCEPTION_SHAKE_LEAK + "=" + props.getProperty(FIX_PERCEPTION_SHAKE_LEAK, "true") + "\n"
+                + FIX_EMF_COMPAT_RIDE_LEAK + "=" + props.getProperty(FIX_EMF_COMPAT_RIDE_LEAK, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }
