@@ -27,7 +27,7 @@ public class PeakFixesMod {
             ClientLeakCleanup.register();
         }
 
-        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}, hollowmarch.fast_blessing_check={}, twilightforest.skip_unarmored_travellers_gear={}, caelus.skip_empty_chest_mobs={}, touch_n_motion.fix_entity_states_leak={}, perception.fix_shake_leak={}, emf_compat_core.fix_sublevel_height_leak={}).",
+        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}, hollowmarch.fast_blessing_check={}, twilightforest.skip_unarmored_travellers_gear={}, caelus.skip_empty_chest_mobs={}, touch_n_motion.fix_entity_states_leak={}, perception.fix_shake_leak={}, emf_compat_core.fix_sublevel_height_leak={}, remnant_bosses.cache_altar_guide={}, createsky.fast_surface_scan={}, fancymenu.throttle_seamless_capture={}, cosycritters.fast_moth_check={}, visuality.cache_block_emitters={}).",
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_FAST_HASH),
@@ -45,6 +45,11 @@ public class PeakFixesMod {
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TNM_ENTITY_STATES_LEAK),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PERCEPTION_SHAKE_LEAK),
-                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK));
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_COSYCRITTERS_FAST_MOTH_CHECK),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS));
     }
 }

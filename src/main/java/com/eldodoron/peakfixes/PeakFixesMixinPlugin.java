@@ -82,6 +82,21 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "caelus.CaelusEventsMixin",
                 new MixinRule("caelus", PeakFixesConfig.FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "7.0.1",
                         "com.illusivesoulworks.caelus.common.CaelusEvents"));
+        RULES.put(pkg + "remnantbosses.AltarPlacementGuideRendererMixin",
+                new MixinRule("remnant_bosses", PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE, "2.2.0",
+                        "com.nightbeam.remnants.client.AltarPlacementGuideRenderer"));
+        RULES.put(pkg + "createsky.CreateSkySurfaceMapMixin",
+                new MixinRule("createsky", PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN, "0.1.2",
+                        "com.createsky.client.SurfaceMap"));
+        RULES.put(pkg + "fancymenu.FancyMenuSeamlessCaptureMixin",
+                new MixinRule("fancymenu", PeakFixesConfig.FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE, "3.9.14",
+                        "de.keksuccino.fancymenu.customization.global.SeamlessWorldLoadingHandler"));
+        RULES.put(pkg + "cosycritters.CosyCrittersMothMixin",
+                new MixinRule("cosycritters", PeakFixesConfig.FIX_COSYCRITTERS_FAST_MOTH_CHECK, "0.3.3",
+                        "pigcart.cosycritters.CosyCritters"));
+        RULES.put(pkg + "visuality.VisualityEmitterCacheMixin",
+                new MixinRule("visuality", PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "3.0.0",
+                        "plus.dragons.visuality.config.BlockAmbientParticleConfig"));
     }
 
     @Override

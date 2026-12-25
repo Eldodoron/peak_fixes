@@ -19,6 +19,9 @@ public final class ClientLeakCleanup {
     private static boolean tnmEnabled;
     private static boolean perceptionEnabled;
     private static boolean emfCompatEnabled;
+    private static boolean remnantAltarEnabled;
+    private static boolean createSkyEnabled;
+    private static boolean visualityEnabled;
 
     private ClientLeakCleanup() {}
 
@@ -30,8 +33,12 @@ public final class ClientLeakCleanup {
         tnmEnabled = mods.isLoaded("touch_n_motion") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TNM_ENTITY_STATES_LEAK);
         perceptionEnabled = mods.isLoaded("perception") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PERCEPTION_SHAKE_LEAK);
         emfCompatEnabled = mods.isLoaded("emf_compat_core") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK);
+        remnantAltarEnabled = mods.isLoaded("remnant_bosses") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE);
+        createSkyEnabled = mods.isLoaded("createsky") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
+        visualityEnabled = mods.isLoaded("visuality") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
 
-        if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled) {
+        if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
+                || remnantAltarEnabled || createSkyEnabled || visualityEnabled) {
             NeoForge.EVENT_BUS.register(ClientLeakCleanup.class);
         }
     }
@@ -58,6 +65,15 @@ public final class ClientLeakCleanup {
         }
         if (emfCompatEnabled) {
             RemainingClientLeakCleaners.clearEmfRidesForLevel(unloaded);
+        }
+        if (remnantAltarEnabled) {
+            AltarGuideCache.clear();
+        }
+        if (createSkyEnabled) {
+            CreateSkyCache.invalidate();
+        }
+        if (visualityEnabled) {
+            VisualityCache.invalidate();
         }
     }
 
@@ -93,6 +109,15 @@ public final class ClientLeakCleanup {
         }
         if (emfCompatEnabled) {
             RemainingClientLeakCleaners.clearAllEmfRides();
+        }
+        if (remnantAltarEnabled) {
+            AltarGuideCache.clear();
+        }
+        if (createSkyEnabled) {
+            CreateSkyCache.invalidate();
+        }
+        if (visualityEnabled) {
+            VisualityCache.invalidate();
         }
     }
 }

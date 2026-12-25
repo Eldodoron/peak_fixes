@@ -24,7 +24,12 @@
     "punchy.PunchyResourceCacheMixin",
     "punchy.PunchyArmLooksMixin",
     "dh.DhClientLevelWrapperUnloadMixin",
-    "mowziesmobs.MowzieModelAnimatorMixin"
+    "mowziesmobs.MowzieModelAnimatorMixin",
+    "remnantbosses.AltarPlacementGuideRendererMixin",
+    "createsky.CreateSkySurfaceMapMixin",
+    "fancymenu.FancyMenuSeamlessCaptureMixin",
+    "cosycritters.CosyCrittersMothMixin",
+    "visuality.VisualityEmitterCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 0

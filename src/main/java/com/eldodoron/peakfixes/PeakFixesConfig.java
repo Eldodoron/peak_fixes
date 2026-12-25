@@ -38,6 +38,11 @@ public final class PeakFixesConfig {
     public static final String FIX_TNM_ENTITY_STATES_LEAK = "fix.touch_n_motion.fix_entity_states_leak";
     public static final String FIX_PERCEPTION_SHAKE_LEAK = "fix.perception.fix_shake_leak";
     public static final String FIX_EMF_COMPAT_RIDE_LEAK = "fix.emf_compat_core.fix_sublevel_height_leak";
+    public static final String FIX_REMNANT_CACHE_ALTAR_GUIDE = "fix.remnant_bosses.cache_altar_guide";
+    public static final String FIX_CREATESKY_FAST_SURFACE_SCAN = "fix.createsky.fast_surface_scan";
+    public static final String FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE = "fix.fancymenu.throttle_seamless_capture";
+    public static final String FIX_COSYCRITTERS_FAST_MOTH_CHECK = "fix.cosycritters.fast_moth_check";
+    public static final String FIX_VISUALITY_CACHE_BLOCK_EMITTERS = "fix.visuality.cache_block_emitters";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -57,7 +62,12 @@ public final class PeakFixesConfig {
             FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS,
             FIX_TNM_ENTITY_STATES_LEAK,
             FIX_PERCEPTION_SHAKE_LEAK,
-            FIX_EMF_COMPAT_RIDE_LEAK
+            FIX_EMF_COMPAT_RIDE_LEAK,
+            FIX_REMNANT_CACHE_ALTAR_GUIDE,
+            FIX_CREATESKY_FAST_SURFACE_SCAN,
+            FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE,
+            FIX_COSYCRITTERS_FAST_MOTH_CHECK,
+            FIX_VISUALITY_CACHE_BLOCK_EMITTERS
     };
 
     private static Properties properties;
@@ -131,7 +141,12 @@ public final class PeakFixesConfig {
                 + FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS + "=" + props.getProperty(FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "true") + "\n"
                 + FIX_TNM_ENTITY_STATES_LEAK + "=" + props.getProperty(FIX_TNM_ENTITY_STATES_LEAK, "true") + "\n"
                 + FIX_PERCEPTION_SHAKE_LEAK + "=" + props.getProperty(FIX_PERCEPTION_SHAKE_LEAK, "true") + "\n"
-                + FIX_EMF_COMPAT_RIDE_LEAK + "=" + props.getProperty(FIX_EMF_COMPAT_RIDE_LEAK, "true") + "\n";
+                + FIX_EMF_COMPAT_RIDE_LEAK + "=" + props.getProperty(FIX_EMF_COMPAT_RIDE_LEAK, "true") + "\n"
+                + FIX_REMNANT_CACHE_ALTAR_GUIDE + "=" + props.getProperty(FIX_REMNANT_CACHE_ALTAR_GUIDE, "true") + "\n"
+                + FIX_CREATESKY_FAST_SURFACE_SCAN + "=" + props.getProperty(FIX_CREATESKY_FAST_SURFACE_SCAN, "true") + "\n"
+                + FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE + "=" + props.getProperty(FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE, "true") + "\n"
+                + FIX_COSYCRITTERS_FAST_MOTH_CHECK + "=" + props.getProperty(FIX_COSYCRITTERS_FAST_MOTH_CHECK, "true") + "\n"
+                + FIX_VISUALITY_CACHE_BLOCK_EMITTERS + "=" + props.getProperty(FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

@@ -24,6 +24,11 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Touch'n Motion** (`1.0.4`) | `RemainingClientLeakCleaners` | Calls `EntityStates.clearAll()` on dimension unload, player clone, and logout so entity state maps release old `LocalPlayer` instances. |
 | **Perception** (`0.2.1`) | `RemainingClientLeakCleaners` | Purges `EntityShakeSource` entries from `ShakeManager.SHAKES` on dimension unload, player clone, and logout. |
 | **EMF Compat: Core** (`2.4.0`) | `RemainingClientLeakCleaners` | Removes `SubLevelHeight.RIDES` entries whose `level` matches the unloaded `ClientLevel`, breaking the `WeakHashMap` value-key cycle. |
+| **Remnant Bosses** (`2.2.0`) | `AltarPlacementGuideRendererMixin` + `AltarGuideCache` | Replaces the per-frame 49x13x49 `findNearestIncompleteAltar` block scan with a throttled (10-tick / 4-block move), chunk-section palette-pruned cache cleared on level unload/logout. |
+| **Create: Sky** (`0.1.2`) | `CreateSkySurfaceMapMixin` + `CreateSkyCache` | Caches `BlockState` tag/motion checks in a `Reference2ByteOpenHashMap`, skips redundant unknown-chunk `glTexSubImage2D` uploads, and spaces background refreshes to 1 every 4 frames. |
+| **FancyMenu** (`3.9.14`) | `FancyMenuSeamlessCaptureMixin` | Increases the interval between synchronous `glGetTexImage` seamless world loading screenshot captures from 1 s to 15 s. |
+| **Cosy Critters** (`0.3.3`) | `CosyCrittersMothMixin` | Checks time-of-day and block light level at HEAD of `trySpawnMoth` before performing the noise biome lookup. |
+| **Visuality: Reforged** (`3.0.0`) | `VisualityEmitterCacheMixin` + `VisualityCache` | Caches resolved ambient particle emitters per `Block` instance to avoid linear tag scans inside `Block.animateTick`. |
 
 ## Configuration
 
@@ -48,6 +53,11 @@ fix.caelus.skip_empty_chest_mobs=true
 fix.touch_n_motion.fix_entity_states_leak=true
 fix.perception.fix_shake_leak=true
 fix.emf_compat_core.fix_sublevel_height_leak=true
+fix.remnant_bosses.cache_altar_guide=true
+fix.createsky.fast_surface_scan=true
+fix.fancymenu.throttle_seamless_capture=true
+fix.cosycritters.fast_moth_check=true
+fix.visuality.cache_block_emitters=true
 ```
 
 ## Safety on Mod Updates
@@ -62,4 +72,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.4.jar`
+Output JAR: `build/libs/peak_fixes-1.0.5.jar`
