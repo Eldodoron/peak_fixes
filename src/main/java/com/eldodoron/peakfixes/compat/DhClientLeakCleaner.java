@@ -4,6 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Iterator;
@@ -29,6 +30,16 @@ public final class DhClientLeakCleaner {
     private static Method wrapperClearColorCacheMethod;
     private static Field pairFirstField;
 
+    private static Field levelWrapperMapField;
+    private static Object keyedLevelManagerObj;
+    private static Field keyedLevelsCacheField;
+    private static Object worldChunkUpdateManagerObj;
+    private static Field updateQueueByLevelWrapperField;
+    private static Method queueClearMethod;
+    private static Field queuedChunkCacheField;
+    private static Method cacheAsMapMethod;
+    private static Field chunkWrappedLevelField;
+
     private DhClientLeakCleaner() {}
 
     private static synchronized void resolve() {
@@ -50,10 +61,66 @@ public final class DhClientLeakCleaner {
             Class<?> pairClass = Class.forName("com.seibel.distanthorizons.core.util.objects.Pair");
             pairFirstField = pairClass.getField("first");
 
+            resolveOptionalCaches();
+
             resolved = true;
         } catch (Throwable t) {
             disabled = true;
             LOGGER.warn("[PEAK Fixes] Disabling DH ClientLevel leak cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    private static void resolveOptionalCaches() {
+        try {
+            levelWrapperMapField = wrapperClass.getDeclaredField("LEVEL_WRAPPER_REF_BY_CLIENT_LEVEL");
+            levelWrapperMapField.setAccessible(true);
+        } catch (Throwable ignored) {
+            levelWrapperMapField = null;
+        }
+
+        try {
+            Field keyedMgrField = wrapperClass.getDeclaredField("KEYED_CLIENT_LEVEL_MANAGER");
+            keyedMgrField.setAccessible(true);
+            Object mgr = keyedMgrField.get(null);
+            if (mgr != null) {
+                Field cacheField = mgr.getClass().getDeclaredField("keyedLevelsCache");
+                cacheField.setAccessible(true);
+                keyedLevelManagerObj = mgr;
+                keyedLevelsCacheField = cacheField;
+            }
+        } catch (Throwable ignored) {
+            keyedLevelManagerObj = null;
+            keyedLevelsCacheField = null;
+        }
+
+        try {
+            Class<?> sharedApiClass = Class.forName("com.seibel.distanthorizons.core.api.internal.SharedApi");
+            Object updateMgr = sharedApiClass.getField("WORLD_CHUNK_UPDATE_MANAGER").get(null);
+            if (updateMgr != null) {
+                Field mapField = updateMgr.getClass().getDeclaredField("updateQueueByLevelWrapper");
+                mapField.setAccessible(true);
+                Class<?> queueMgrClass = Class.forName("com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager");
+                Method clearM = queueMgrClass.getMethod("clear");
+                Field cacheF = queueMgrClass.getField("queuedChunkWrapperByChunkPos");
+                Method asMapM = Class.forName("com.google.common.cache.Cache").getMethod("asMap");
+                Class<?> chunkWrapperClass = Class.forName("com.seibel.distanthorizons.common.wrappers.chunk.ChunkWrapper_neoforge");
+                Field wrappedLevelF = chunkWrapperClass.getDeclaredField("wrappedLevel");
+                wrappedLevelF.setAccessible(true);
+
+                worldChunkUpdateManagerObj = updateMgr;
+                updateQueueByLevelWrapperField = mapField;
+                queueClearMethod = clearM;
+                queuedChunkCacheField = cacheF;
+                cacheAsMapMethod = asMapM;
+                chunkWrappedLevelField = wrappedLevelF;
+            }
+        } catch (Throwable ignored) {
+            worldChunkUpdateManagerObj = null;
+            updateQueueByLevelWrapperField = null;
+            queueClearMethod = null;
+            queuedChunkCacheField = null;
+            cacheAsMapMethod = null;
+            chunkWrappedLevelField = null;
         }
     }
 
@@ -71,6 +138,10 @@ public final class DhClientLeakCleaner {
         try {
             int removedChunks = 0;
             int removedLevels = 0;
+            int removedWrapperMap = 0;
+            int removedKeyed = 0;
+            int removedQueues = 0;
+            int removedCachedChunks = 0;
 
             Map<Object, Object> waitingChunks = (Map<Object, Object>) waitingChunkMapField.get(clientApiInstance);
             if (waitingChunks != null) {
@@ -104,9 +175,100 @@ public final class DhClientLeakCleaner {
                 }
             }
 
-            if (removedChunks > 0 || removedLevels > 0) {
-                LOGGER.info("[PEAK Fixes] Cleared stale DH client references on level unload (waitingChunks={}, waitingLevels={}).",
-                        removedChunks, removedLevels);
+            if (levelWrapperMapField != null) {
+                try {
+                    Map<Object, Object> wrapperMap = (Map<Object, Object>) levelWrapperMapField.get(null);
+                    if (wrapperMap != null) {
+                        Object removedRef = wrapperMap.remove(unloaded);
+                        if (removedRef instanceof WeakReference<?> weak) {
+                            Object target = weak.get();
+                            if (target != null) {
+                                clearWrapperColors(target);
+                                removedWrapperMap++;
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
+            if (keyedLevelManagerObj != null && keyedLevelsCacheField != null) {
+                try {
+                    Map<Object, Object> keyedCache = (Map<Object, Object>) keyedLevelsCacheField.get(keyedLevelManagerObj);
+                    if (keyedCache != null) {
+                        synchronized (keyedCache) {
+                            if (keyedCache.remove(unloaded) != null) {
+                                removedKeyed++;
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
+            if (worldChunkUpdateManagerObj != null && updateQueueByLevelWrapperField != null) {
+                try {
+                    Map<Object, Object> queueMap = (Map<Object, Object>) updateQueueByLevelWrapperField.get(worldChunkUpdateManagerObj);
+                    if (queueMap != null) {
+                        Iterator<Map.Entry<Object, Object>> it = queueMap.entrySet().iterator();
+                        while (it.hasNext()) {
+                            Map.Entry<Object, Object> entry = it.next();
+                            Object lvlWrapper = entry.getKey();
+                            Object queueMgr = entry.getValue();
+                            if (queueMgr == null) {
+                                continue;
+                            }
+                            if (isWrapperFor(lvlWrapper, unloaded)) {
+                                clearWrapperColors(lvlWrapper);
+                                try {
+                                    queueClearMethod.invoke(queueMgr);
+                                } catch (Throwable ignored) {
+                                }
+                                try {
+                                    Object cacheObj = queuedChunkCacheField.get(queueMgr);
+                                    if (cacheObj != null) {
+                                        Map<Object, Object> asMap = (Map<Object, Object>) cacheAsMapMethod.invoke(cacheObj);
+                                        if (asMap != null) {
+                                            removedCachedChunks += asMap.size();
+                                            asMap.clear();
+                                        }
+                                    }
+                                } catch (Throwable ignored) {
+                                }
+                                it.remove();
+                                removedQueues++;
+                            } else {
+                                try {
+                                    Object cacheObj = queuedChunkCacheField.get(queueMgr);
+                                    if (cacheObj != null) {
+                                        Map<Object, Object> asMap = (Map<Object, Object>) cacheAsMapMethod.invoke(cacheObj);
+                                        if (asMap != null) {
+                                            Iterator<Map.Entry<Object, Object>> cit = asMap.entrySet().iterator();
+                                            while (cit.hasNext()) {
+                                                Object chunkWrapper = cit.next().getValue();
+                                                if (chunkWrapper != null && chunkWrappedLevelField.getDeclaringClass().isInstance(chunkWrapper)) {
+                                                    Object wrappedLvl = chunkWrappedLevelField.get(chunkWrapper);
+                                                    if (isWrapperFor(wrappedLvl, unloaded)) {
+                                                        cit.remove();
+                                                        removedCachedChunks++;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
+            if (removedChunks > 0 || removedLevels > 0 || removedWrapperMap > 0
+                    || removedKeyed > 0 || removedQueues > 0 || removedCachedChunks > 0) {
+                LOGGER.info("[PEAK Fixes] Cleared stale DH client references on level unload (waitingChunks={}, waitingLevels={}, wrapperRefs={}, keyedLevels={}, queues={}, cachedChunks={}).",
+                        removedChunks, removedLevels, removedWrapperMap, removedKeyed, removedQueues, removedCachedChunks);
             }
         } catch (Throwable t) {
             disabled = true;

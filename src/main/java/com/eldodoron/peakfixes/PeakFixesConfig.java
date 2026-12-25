@@ -43,6 +43,9 @@ public final class PeakFixesConfig {
     public static final String FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE = "fix.fancymenu.throttle_seamless_capture";
     public static final String FIX_COSYCRITTERS_FAST_MOTH_CHECK = "fix.cosycritters.fast_moth_check";
     public static final String FIX_VISUALITY_CACHE_BLOCK_EMITTERS = "fix.visuality.cache_block_emitters";
+    public static final String FIX_HOLLOWMARCH_FAST_SEA_OBELISK = "fix.hollowmarch.fast_sea_obelisk_check";
+    public static final String FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK = "fix.spatial_gui.skip_absent_essential_stackwalk";
+    public static final String FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS = "fix.curios.cache_item_lookup_keys";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -58,6 +61,7 @@ public final class PeakFixesConfig {
             FIX_SABLE_SKIP_EMPTY_PHYSICS,
             FIX_MOWZIE_ANIMATOR_LEAK,
             FIX_HOLLOWMARCH_FAST_BLESSING,
+            FIX_HOLLOWMARCH_FAST_SEA_OBELISK,
             FIX_TF_SKIP_UNARMORED_TRAVELLERS,
             FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS,
             FIX_TNM_ENTITY_STATES_LEAK,
@@ -67,7 +71,9 @@ public final class PeakFixesConfig {
             FIX_CREATESKY_FAST_SURFACE_SCAN,
             FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE,
             FIX_COSYCRITTERS_FAST_MOTH_CHECK,
-            FIX_VISUALITY_CACHE_BLOCK_EMITTERS
+            FIX_VISUALITY_CACHE_BLOCK_EMITTERS,
+            FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK,
+            FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS
     };
 
     private static Properties properties;
@@ -146,7 +152,10 @@ public final class PeakFixesConfig {
                 + FIX_CREATESKY_FAST_SURFACE_SCAN + "=" + props.getProperty(FIX_CREATESKY_FAST_SURFACE_SCAN, "true") + "\n"
                 + FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE + "=" + props.getProperty(FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE, "true") + "\n"
                 + FIX_COSYCRITTERS_FAST_MOTH_CHECK + "=" + props.getProperty(FIX_COSYCRITTERS_FAST_MOTH_CHECK, "true") + "\n"
-                + FIX_VISUALITY_CACHE_BLOCK_EMITTERS + "=" + props.getProperty(FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "true") + "\n";
+                + FIX_VISUALITY_CACHE_BLOCK_EMITTERS + "=" + props.getProperty(FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "true") + "\n"
+                + FIX_HOLLOWMARCH_FAST_SEA_OBELISK + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_SEA_OBELISK, "true") + "\n"
+                + FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK + "=" + props.getProperty(FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK, "true") + "\n"
+                + FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS + "=" + props.getProperty(FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

@@ -11,7 +11,7 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Distant Horizons** (`3.5.0`) | `DhChunkPosHashMixin` | Replaces `Objects.hash(x, z)` in `DhChunkPos.hashCode()` with allocation-free `31 * (31 + x) + z`. |
 | **Distant Horizons** (`3.5.0`) | `DhPriorityTaskPickerQueueMixin` | Replaces `ConcurrentLinkedQueue` inside `PriorityTaskPicker$Executor` with `SizingConcurrentLinkedQueue` for O(1) `size()`. |
 | **Distant Horizons** (`3.5.0`) | `DhQueueSpinThrottleMixin` | Parks `DH-Chunk Update Queue` for 2 ms when `preUpdateQueue` is empty and `updateQueue` cannot dispatch due to debounce or executor backpressure, eliminating 100%-core busy-wait spinning. |
-| **Distant Horizons** (`3.5.0`) | `DhClientLevelWrapperUnloadMixin` + `DhClientLeakCleaner` | Clears `blockColorCacheByBlockState` on wrapper unload and purges stale wrappers from `ClientApi` waiting queues on dimension change and logout. |
+| **Distant Horizons** (`3.5.0`) | `DhClientLevelWrapperUnloadMixin` + `DhClientLeakCleaner` | Clears `blockColorCacheByBlockState` on wrapper unload and purges stale wrappers, keyed level entries, and update-queue chunk caches from `ClientApi`, `ClientLevelWrapper_neoforge`, `KeyedClientLevelManager_neoforge`, and `SharedApi.WORLD_CHUNK_UPDATE_MANAGER` on dimension change and logout. |
 | **Punchy** (`3.2c`) | `PunchyClientMixin` | Suppresses redundant early retry and delayed settle reload passes triggered from the client tick handler, and logs elapsed time of the single legitimate `onResourceReloadBase` call. |
 | **Punchy** (`3.2c`) | `PunchyResourceCacheMixin` | Wraps `ResourceManager` during `onResourceReloadBase` with `CachingPunchyResourceManager` to cache repeated directory stack listings and log per-path scan timings. |
 | **Punchy** (`3.2c`) | `PunchyArmLooksMixin` + `PunchyArmLooksCleaner` | Nulls cached `player`, model, and render references on static `ArmLooks.DRAW` during `clear()`, level unload, player clone, and logout. |
@@ -29,6 +29,9 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **FancyMenu** (`3.9.14`) | `FancyMenuSeamlessCaptureMixin` | Increases the interval between synchronous `glGetTexImage` seamless world loading screenshot captures from 1 s to 15 s. |
 | **Cosy Critters** (`0.3.3`) | `CosyCrittersMothMixin` | Checks time-of-day and block light level at HEAD of `trySpawnMoth` before performing the noise biome lookup. |
 | **Visuality: Reforged** (`3.0.0`) | `VisualityEmitterCacheMixin` + `VisualityCache` | Caches resolved ambient particle emitters per `Block` instance to avoid linear tag scans inside `Block.animateTick`. |
+| **Hollowmarch** (`1.4.0`) | `HollowmarchSeaObeliskMixin` | Replaces the chunk-loading `SeaObeliskLogic.isPlayerInRadius` scan with a non-loading, build-height-guarded, chunk-section palette-pruned check. |
+| **Spatial GUI** (`1.9.1`) | `SpatialGuiEssentialCompatMixin` | Short-circuits `EssentialCompat.isEssentialCaller()` `StackWalker` traversal when Essential is not installed. |
+| **Curios API** (`9.6.1`) | `CuriosItemCacheKeyMixin` + `CuriosKeyCache` | Caches default `ItemStack` instances and `Curios.itemCacheKey()` strings per `Item` inside `CurioInventoryCapability.findCurios(Item)` and `findFirstCurio(Item)`. |
 
 ## Configuration
 
@@ -58,6 +61,9 @@ fix.createsky.fast_surface_scan=true
 fix.fancymenu.throttle_seamless_capture=true
 fix.cosycritters.fast_moth_check=true
 fix.visuality.cache_block_emitters=true
+fix.hollowmarch.fast_sea_obelisk_check=true
+fix.spatial_gui.skip_absent_essential_stackwalk=true
+fix.curios.cache_item_lookup_keys=true
 ```
 
 ## Safety on Mod Updates
@@ -72,4 +78,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.5.jar`
+Output JAR: `build/libs/peak_fixes-1.0.6.jar`

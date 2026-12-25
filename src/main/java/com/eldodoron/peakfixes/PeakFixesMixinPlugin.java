@@ -97,6 +97,15 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "visuality.VisualityEmitterCacheMixin",
                 new MixinRule("visuality", PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "3.0.0",
                         "plus.dragons.visuality.config.BlockAmbientParticleConfig"));
+        RULES.put(pkg + "hollowmarch.HollowmarchSeaObeliskMixin",
+                new MixinRule("hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_SEA_OBELISK, "1.4.0",
+                        "com.overyourhead.hollowmarch.common.block.obelisk.SeaObeliskBlock$SeaObeliskLogic"));
+        RULES.put(pkg + "spatialgui.SpatialGuiEssentialCompatMixin",
+                new MixinRule("spatial_gui", PeakFixesConfig.FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK, "1.9.1",
+                        "org.tastytrash.spatialGUI.compat.EssentialCompat"));
+        RULES.put(pkg + "curios.CuriosItemCacheKeyMixin",
+                new MixinRule("curios", PeakFixesConfig.FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "9.6.1",
+                        "top.theillusivec4.curios.common.capability.CurioInventoryCapability"));
     }
 
     @Override

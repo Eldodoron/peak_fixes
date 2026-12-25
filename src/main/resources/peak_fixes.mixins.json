@@ -14,8 +14,10 @@
     "sable.RapierRopeHandleMixin",
     "sable.RapierBoxHandleMixin",
     "hollowmarch.HollowmarchBlessingMixin",
+    "hollowmarch.HollowmarchSeaObeliskMixin",
     "twilightforest.TravellersGearEventsMixin",
-    "caelus.CaelusEventsMixin"
+    "caelus.CaelusEventsMixin",
+    "curios.CuriosItemCacheKeyMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
@@ -29,7 +31,8 @@
     "createsky.CreateSkySurfaceMapMixin",
     "fancymenu.FancyMenuSeamlessCaptureMixin",
     "cosycritters.CosyCrittersMothMixin",
-    "visuality.VisualityEmitterCacheMixin"
+    "visuality.VisualityEmitterCacheMixin",
+    "spatialgui.SpatialGuiEssentialCompatMixin"
   ],
   "injectors": {
     "defaultRequire": 0
