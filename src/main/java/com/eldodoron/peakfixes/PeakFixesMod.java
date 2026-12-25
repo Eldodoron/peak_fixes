@@ -1,8 +1,11 @@
 package com.eldodoron.peakfixes;
 
+import com.eldodoron.peakfixes.compat.ClientLeakCleanup;
 import com.eldodoron.peakfixes.compat.SimplySwordsTracker;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,14 +23,22 @@ public class PeakFixesMod {
             LOGGER.info("[PEAK Fixes] Registered Simply Swords Hivemind bee tracker.");
         }
 
-        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, simplyswords.fast_hivemind_check={}).",
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientLeakCleanup.register();
+        }
+
+        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}).",
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_FAST_HASH),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_O1_QUEUE_SIZE),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_THROTTLE_QUEUE_SPIN),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PUNCHY_CACHE_RESOURCE_SCANS),
-                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND));
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK));
     }
 }

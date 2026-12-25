@@ -25,9 +25,13 @@ public final class PeakFixesConfig {
     public static final String FIX_DH_FAST_HASH = "fix.dh.fast_chunk_pos_hash";
     public static final String FIX_DH_O1_QUEUE_SIZE = "fix.dh.o1_priority_queue_size";
     public static final String FIX_DH_THROTTLE_QUEUE_SPIN = "fix.dh.throttle_queue_spin";
+    public static final String FIX_DH_CLIENT_LEVEL_LEAK = "fix.dh.fix_client_level_leak";
     public static final String FIX_PUNCHY_BOOT_DEDUP = "fix.punchy.boot_dedup";
     public static final String FIX_PUNCHY_CACHE_RESOURCE_SCANS = "fix.punchy.cache_resource_scans";
+    public static final String FIX_PUNCHY_ARM_LOOKS_LEAK = "fix.punchy.fix_arm_looks_leak";
     public static final String FIX_SIMPLYSWORDS_HIVEMIND = "fix.simplyswords.fast_hivemind_check";
+    public static final String FIX_SABLE_SKIP_EMPTY_PHYSICS = "fix.sable.skip_empty_physics";
+    public static final String FIX_MOWZIE_ANIMATOR_LEAK = "fix.mowziesmobs.fix_animator_leak";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -35,9 +39,13 @@ public final class PeakFixesConfig {
             FIX_DH_FAST_HASH,
             FIX_DH_O1_QUEUE_SIZE,
             FIX_DH_THROTTLE_QUEUE_SPIN,
+            FIX_DH_CLIENT_LEVEL_LEAK,
             FIX_PUNCHY_BOOT_DEDUP,
             FIX_PUNCHY_CACHE_RESOURCE_SCANS,
-            FIX_SIMPLYSWORDS_HIVEMIND
+            FIX_PUNCHY_ARM_LOOKS_LEAK,
+            FIX_SIMPLYSWORDS_HIVEMIND,
+            FIX_SABLE_SKIP_EMPTY_PHYSICS,
+            FIX_MOWZIE_ANIMATOR_LEAK
     };
 
     private static Properties properties;
@@ -99,9 +107,13 @@ public final class PeakFixesConfig {
                 + FIX_DH_FAST_HASH + "=" + props.getProperty(FIX_DH_FAST_HASH, "true") + "\n"
                 + FIX_DH_O1_QUEUE_SIZE + "=" + props.getProperty(FIX_DH_O1_QUEUE_SIZE, "true") + "\n"
                 + FIX_DH_THROTTLE_QUEUE_SPIN + "=" + props.getProperty(FIX_DH_THROTTLE_QUEUE_SPIN, "true") + "\n"
+                + FIX_DH_CLIENT_LEVEL_LEAK + "=" + props.getProperty(FIX_DH_CLIENT_LEVEL_LEAK, "true") + "\n"
                 + FIX_PUNCHY_BOOT_DEDUP + "=" + props.getProperty(FIX_PUNCHY_BOOT_DEDUP, "true") + "\n"
                 + FIX_PUNCHY_CACHE_RESOURCE_SCANS + "=" + props.getProperty(FIX_PUNCHY_CACHE_RESOURCE_SCANS, "true") + "\n"
-                + FIX_SIMPLYSWORDS_HIVEMIND + "=" + props.getProperty(FIX_SIMPLYSWORDS_HIVEMIND, "true") + "\n";
+                + FIX_PUNCHY_ARM_LOOKS_LEAK + "=" + props.getProperty(FIX_PUNCHY_ARM_LOOKS_LEAK, "true") + "\n"
+                + FIX_SIMPLYSWORDS_HIVEMIND + "=" + props.getProperty(FIX_SIMPLYSWORDS_HIVEMIND, "true") + "\n"
+                + FIX_SABLE_SKIP_EMPTY_PHYSICS + "=" + props.getProperty(FIX_SABLE_SKIP_EMPTY_PHYSICS, "true") + "\n"
+                + FIX_MOWZIE_ANIMATOR_LEAK + "=" + props.getProperty(FIX_MOWZIE_ANIMATOR_LEAK, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

@@ -43,15 +43,36 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "dh.DhQueueSpinThrottleMixin",
                 new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_THROTTLE_QUEUE_SPIN, "3.5.0",
                         "com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager"));
+        RULES.put(pkg + "dh.DhClientLevelWrapperUnloadMixin",
+                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0",
+                        "com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper_neoforge"));
         RULES.put(pkg + "punchy.PunchyClientMixin",
                 new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP, "3.2c",
                         "punchy.client.PunchyClient"));
         RULES.put(pkg + "punchy.PunchyResourceCacheMixin",
                 new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_CACHE_RESOURCE_SCANS, "3.2c",
                         "punchy.client.PunchyClient"));
+        RULES.put(pkg + "punchy.PunchyArmLooksMixin",
+                new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK, "3.2c",
+                        "punchy.client.api.ArmLooks"));
         RULES.put(pkg + "simplyswords.HivemindSwarmManagerMixin",
                 new MixinRule("simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND, "1.70.2",
                         "net.sweenus.simplyswords.world.HivemindSwarmManager"));
+        RULES.put(pkg + "sable.SubLevelPhysicsSystemMixin",
+                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
+                        "dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem"));
+        RULES.put(pkg + "sable.RapierPhysicsPipelineMixin",
+                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
+                        "dev.ryanhcode.sable.physics.impl.rapier.RapierPhysicsPipeline"));
+        RULES.put(pkg + "sable.RapierRopeHandleMixin",
+                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
+                        "dev.ryanhcode.sable.physics.impl.rapier.rope.RapierRopeHandle"));
+        RULES.put(pkg + "sable.RapierBoxHandleMixin",
+                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
+                        "dev.ryanhcode.sable.physics.impl.rapier.box.RapierBoxHandle"));
+        RULES.put(pkg + "mowziesmobs.MowzieModelAnimatorMixin",
+                new MixinRule("mowziesmobs", PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK, "1.8.2",
+                        "com.bobmowzie.mowziesmobs.client.model.tools.MMModelAnimator"));
     }
 
     @Override

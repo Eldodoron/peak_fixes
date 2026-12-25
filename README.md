@@ -11,9 +11,13 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Distant Horizons** (`3.5.0`) | `DhChunkPosHashMixin` | Replaces `Objects.hash(x, z)` in `DhChunkPos.hashCode()` with allocation-free `31 * (31 + x) + z`. |
 | **Distant Horizons** (`3.5.0`) | `DhPriorityTaskPickerQueueMixin` | Replaces `ConcurrentLinkedQueue` inside `PriorityTaskPicker$Executor` with `SizingConcurrentLinkedQueue` for O(1) `size()`. |
 | **Distant Horizons** (`3.5.0`) | `DhQueueSpinThrottleMixin` | Parks `DH-Chunk Update Queue` for 2 ms when `preUpdateQueue` is empty and `updateQueue` cannot dispatch due to debounce or executor backpressure, eliminating 100%-core busy-wait spinning. |
+| **Distant Horizons** (`3.5.0`) | `DhClientLevelWrapperUnloadMixin` + `DhClientLeakCleaner` | Clears `blockColorCacheByBlockState` on wrapper unload and purges stale wrappers from `ClientApi` waiting queues on dimension change and logout. |
 | **Punchy** (`3.2c`) | `PunchyClientMixin` | Suppresses redundant early retry and delayed settle reload passes triggered from the client tick handler, and logs elapsed time of the single legitimate `onResourceReloadBase` call. |
 | **Punchy** (`3.2c`) | `PunchyResourceCacheMixin` | Wraps `ResourceManager` during `onResourceReloadBase` with `CachingPunchyResourceManager` to cache repeated directory stack listings and log per-path scan timings. |
+| **Punchy** (`3.2c`) | `PunchyArmLooksMixin` + `PunchyArmLooksCleaner` | Nulls cached `player`, model, and render references on static `ArmLooks.DRAW` during `clear()`, level unload, player clone, and logout. |
 | **Simply Swords** (`1.70.2`) | `HivemindSwarmManagerMixin` | Tracks active `SimplySwordsBeeEntity` counts per level via NeoForge events and skips full-entity iteration in `hasActive(ServerLevel)` when zero bees are loaded. |
+| **Sable** (`2.0.6`) | `SubLevelPhysicsSystemMixin` + `Rapier*Mixin` | Skips `tickPipelinePhysics` and `ForgeSablePostPhysicsTickEvent` dispatch in dimensions with zero sublevels, contraptions, pending collisions/wake-ups, ropes, and boxes. |
+| **Mowzie's Mobs** (`1.8.2`) | `MowzieModelAnimatorMixin` + `MowzieAnimatorTracker` | Clears retained `MMModelAnimator.entity` references held on singleton entity renderers when their `ClientLevel` unloads or on logout. |
 
 ## Configuration
 
@@ -25,9 +29,13 @@ fix.shine.skip_when_bloom_disabled=true
 fix.dh.fast_chunk_pos_hash=true
 fix.dh.o1_priority_queue_size=true
 fix.dh.throttle_queue_spin=true
+fix.dh.fix_client_level_leak=true
 fix.punchy.boot_dedup=true
 fix.punchy.cache_resource_scans=true
+fix.punchy.fix_arm_looks_leak=true
 fix.simplyswords.fast_hivemind_check=true
+fix.sable.skip_empty_physics=true
+fix.mowziesmobs.fix_animator_leak=true
 ```
 
 ## Safety on Mod Updates
@@ -42,4 +50,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.1.jar`
+Output JAR: `build/libs/peak_fixes-1.0.2.jar`

@@ -8,13 +8,20 @@
     "dh.DhChunkPosHashMixin",
     "dh.DhPriorityTaskPickerQueueMixin",
     "dh.DhQueueSpinThrottleMixin",
-    "simplyswords.HivemindSwarmManagerMixin"
+    "simplyswords.HivemindSwarmManagerMixin",
+    "sable.SubLevelPhysicsSystemMixin",
+    "sable.RapierPhysicsPipelineMixin",
+    "sable.RapierRopeHandleMixin",
+    "sable.RapierBoxHandleMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
     "shine.BloomSelectionMixin",
     "punchy.PunchyClientMixin",
-    "punchy.PunchyResourceCacheMixin"
+    "punchy.PunchyResourceCacheMixin",
+    "punchy.PunchyArmLooksMixin",
+    "dh.DhClientLevelWrapperUnloadMixin",
+    "mowziesmobs.MowzieModelAnimatorMixin"
   ],
   "injectors": {
     "defaultRequire": 0
