@@ -12,7 +12,10 @@
     "sable.SubLevelPhysicsSystemMixin",
     "sable.RapierPhysicsPipelineMixin",
     "sable.RapierRopeHandleMixin",
-    "sable.RapierBoxHandleMixin"
+    "sable.RapierBoxHandleMixin",
+    "hollowmarch.HollowmarchBlessingMixin",
+    "twilightforest.TravellersGearEventsMixin",
+    "caelus.CaelusEventsMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",

@@ -18,6 +18,9 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Simply Swords** (`1.70.2`) | `HivemindSwarmManagerMixin` | Tracks active `SimplySwordsBeeEntity` counts per level via NeoForge events and skips full-entity iteration in `hasActive(ServerLevel)` when zero bees are loaded. |
 | **Sable** (`2.0.6`) | `SubLevelPhysicsSystemMixin` + `Rapier*Mixin` | Skips `tickPipelinePhysics` and `ForgeSablePostPhysicsTickEvent` dispatch in dimensions with zero sublevels, contraptions, pending collisions/wake-ups, ropes, and boxes. |
 | **Mowzie's Mobs** (`1.8.2`) | `MowzieModelAnimatorMixin` + `MowzieAnimatorTracker` | Clears retained `MMModelAnimator.entity` references held on singleton entity renderers when their `ClientLevel` unloads or on logout. |
+| **Hollowmarch** (`1.4.0`) | `HollowmarchBlessingMixin` | Checks for an enchanted helmet before `BlessingOfTheTidesHandler` calls `isInWaterRainOrBubble()` on every loaded entity. |
+| **Twilight Forest** (`4.8.3345`) | `TravellersGearEventsMixin` | Skips Traveller's Gear per-tick modifier and data-attachment checks on unarmored non-player mobs (with a single cleanup tick on unequip). |
+| **Caelus** (`7.0.1`) | `CaelusEventsMixin` | Skips `FALL_FLYING` attribute allocation and `canElytraFly` checks on non-player mobs with empty chest slots (with a single cleanup tick on unequip). |
 
 ## Configuration
 
@@ -36,6 +39,9 @@ fix.punchy.fix_arm_looks_leak=true
 fix.simplyswords.fast_hivemind_check=true
 fix.sable.skip_empty_physics=true
 fix.mowziesmobs.fix_animator_leak=true
+fix.hollowmarch.fast_blessing_check=true
+fix.twilightforest.skip_unarmored_travellers_gear=true
+fix.caelus.skip_empty_chest_mobs=true
 ```
 
 ## Safety on Mod Updates
@@ -50,4 +56,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.2.jar`
+Output JAR: `build/libs/peak_fixes-1.0.3.jar`

@@ -27,7 +27,7 @@ public class PeakFixesMod {
             ClientLeakCleanup.register();
         }
 
-        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}).",
+        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}, hollowmarch.fast_blessing_check={}, twilightforest.skip_unarmored_travellers_gear={}, caelus.skip_empty_chest_mobs={}).",
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_FAST_HASH),
@@ -39,6 +39,9 @@ public class PeakFixesMod {
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS),
-                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK));
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_HOLLOWMARCH_FAST_BLESSING),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TF_SKIP_UNARMORED_TRAVELLERS),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS));
     }
 }

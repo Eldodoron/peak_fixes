@@ -73,6 +73,15 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "mowziesmobs.MowzieModelAnimatorMixin",
                 new MixinRule("mowziesmobs", PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK, "1.8.2",
                         "com.bobmowzie.mowziesmobs.client.model.tools.MMModelAnimator"));
+        RULES.put(pkg + "hollowmarch.HollowmarchBlessingMixin",
+                new MixinRule("hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_BLESSING, "1.4.0",
+                        "com.overyourhead.hollowmarch.common.enchantment.BlessingOfTheTidesHandler"));
+        RULES.put(pkg + "twilightforest.TravellersGearEventsMixin",
+                new MixinRule("twilightforest", PeakFixesConfig.FIX_TF_SKIP_UNARMORED_TRAVELLERS, "4.8.3345",
+                        "twilightforest.events.TravellersGearEvents"));
+        RULES.put(pkg + "caelus.CaelusEventsMixin",
+                new MixinRule("caelus", PeakFixesConfig.FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "7.0.1",
+                        "com.illusivesoulworks.caelus.common.CaelusEvents"));
     }
 
     @Override
