@@ -32,6 +32,7 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Hollowmarch** (`1.4.0`) | `HollowmarchSeaObeliskMixin` | Replaces the chunk-loading `SeaObeliskLogic.isPlayerInRadius` scan with a non-loading, build-height-guarded, chunk-section palette-pruned check. |
 | **Spatial GUI** (`1.9.1`) | `SpatialGuiEssentialCompatMixin` | Short-circuits `EssentialCompat.isEssentialCaller()` `StackWalker` traversal when Essential is not installed. |
 | **Curios API** (`9.6.1`) | `CuriosItemCacheKeyMixin` + `CuriosKeyCache` | Caches default `ItemStack` instances and `Curios.itemCacheKey()` strings per `Item` inside `CurioInventoryCapability.findCurios(Item)` and `findFirstCurio(Item)`. |
+| **Northstar** (`0.6.6`) | `NorthstarSpaceSuitArmMixin` + `NorthstarPunchyCompat` | Skips Northstar's static duplicate space-suit first-person arm when Punchy is loaded with `renderArmorArmsFP` enabled, keeping Punchy's animated arm. |
 
 ## Configuration
 
@@ -64,6 +65,7 @@ fix.visuality.cache_block_emitters=true
 fix.hollowmarch.fast_sea_obelisk_check=true
 fix.spatial_gui.skip_absent_essential_stackwalk=true
 fix.curios.cache_item_lookup_keys=true
+fix.northstar.skip_duplicate_punchy_arm=true
 ```
 
 ## Safety on Mod Updates
@@ -78,4 +80,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.6.jar`
+Output JAR: `build/libs/peak_fixes-1.0.7.jar`

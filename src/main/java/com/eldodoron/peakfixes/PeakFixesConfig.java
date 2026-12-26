@@ -46,6 +46,7 @@ public final class PeakFixesConfig {
     public static final String FIX_HOLLOWMARCH_FAST_SEA_OBELISK = "fix.hollowmarch.fast_sea_obelisk_check";
     public static final String FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK = "fix.spatial_gui.skip_absent_essential_stackwalk";
     public static final String FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS = "fix.curios.cache_item_lookup_keys";
+    public static final String FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM = "fix.northstar.skip_duplicate_punchy_arm";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -73,7 +74,8 @@ public final class PeakFixesConfig {
             FIX_COSYCRITTERS_FAST_MOTH_CHECK,
             FIX_VISUALITY_CACHE_BLOCK_EMITTERS,
             FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK,
-            FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS
+            FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS,
+            FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM
     };
 
     private static Properties properties;
@@ -155,7 +157,8 @@ public final class PeakFixesConfig {
                 + FIX_VISUALITY_CACHE_BLOCK_EMITTERS + "=" + props.getProperty(FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "true") + "\n"
                 + FIX_HOLLOWMARCH_FAST_SEA_OBELISK + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_SEA_OBELISK, "true") + "\n"
                 + FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK + "=" + props.getProperty(FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK, "true") + "\n"
-                + FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS + "=" + props.getProperty(FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "true") + "\n";
+                + FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS + "=" + props.getProperty(FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "true") + "\n"
+                + FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM + "=" + props.getProperty(FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

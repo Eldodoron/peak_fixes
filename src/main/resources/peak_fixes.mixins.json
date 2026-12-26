@@ -32,7 +32,8 @@
     "fancymenu.FancyMenuSeamlessCaptureMixin",
     "cosycritters.CosyCrittersMothMixin",
     "visuality.VisualityEmitterCacheMixin",
-    "spatialgui.SpatialGuiEssentialCompatMixin"
+    "spatialgui.SpatialGuiEssentialCompatMixin",
+    "northstar.NorthstarSpaceSuitArmMixin"
   ],
   "injectors": {
     "defaultRequire": 0

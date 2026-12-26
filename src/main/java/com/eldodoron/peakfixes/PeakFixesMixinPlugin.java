@@ -106,6 +106,9 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "curios.CuriosItemCacheKeyMixin",
                 new MixinRule("curios", PeakFixesConfig.FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "9.6.1",
                         "top.theillusivec4.curios.common.capability.CurioInventoryCapability"));
+        RULES.put(pkg + "northstar.NorthstarSpaceSuitArmMixin",
+                new MixinRule("northstar", PeakFixesConfig.FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "0.6.6",
+                        "com.lightning.northstar.client.renderer.armor.SpaceSuitFirstPersonRenderer"));
     }
 
     @Override
