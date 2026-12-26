@@ -32,6 +32,7 @@ public final class PeakFixesConfig {
     public static final String FIX_SIMPLYSWORDS_HIVEMIND = "fix.simplyswords.fast_hivemind_check";
     public static final String FIX_SABLE_SKIP_EMPTY_PHYSICS = "fix.sable.skip_empty_physics";
     public static final String FIX_MOWZIE_ANIMATOR_LEAK = "fix.mowziesmobs.fix_animator_leak";
+    public static final String FIX_CITADEL_ANIMATOR_LEAK = "fix.citadel.fix_animator_leak";
     public static final String FIX_HOLLOWMARCH_FAST_BLESSING = "fix.hollowmarch.fast_blessing_check";
     public static final String FIX_TF_SKIP_UNARMORED_TRAVELLERS = "fix.twilightforest.skip_unarmored_travellers_gear";
     public static final String FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS = "fix.caelus.skip_empty_chest_mobs";
@@ -81,6 +82,7 @@ public final class PeakFixesConfig {
             FIX_SIMPLYSWORDS_HIVEMIND,
             FIX_SABLE_SKIP_EMPTY_PHYSICS,
             FIX_MOWZIE_ANIMATOR_LEAK,
+            FIX_CITADEL_ANIMATOR_LEAK,
             FIX_HOLLOWMARCH_FAST_BLESSING,
             FIX_HOLLOWMARCH_FAST_SEA_OBELISK,
             FIX_TF_SKIP_UNARMORED_TRAVELLERS,
@@ -186,6 +188,7 @@ public final class PeakFixesConfig {
                 + FIX_SIMPLYSWORDS_HIVEMIND + "=" + props.getProperty(FIX_SIMPLYSWORDS_HIVEMIND, "true") + "\n"
                 + FIX_SABLE_SKIP_EMPTY_PHYSICS + "=" + props.getProperty(FIX_SABLE_SKIP_EMPTY_PHYSICS, "true") + "\n"
                 + FIX_MOWZIE_ANIMATOR_LEAK + "=" + props.getProperty(FIX_MOWZIE_ANIMATOR_LEAK, "true") + "\n"
+                + FIX_CITADEL_ANIMATOR_LEAK + "=" + props.getProperty(FIX_CITADEL_ANIMATOR_LEAK, "true") + "\n"
                 + FIX_HOLLOWMARCH_FAST_BLESSING + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_BLESSING, "true") + "\n"
                 + FIX_TF_SKIP_UNARMORED_TRAVELLERS + "=" + props.getProperty(FIX_TF_SKIP_UNARMORED_TRAVELLERS, "true") + "\n"
                 + FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS + "=" + props.getProperty(FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "true") + "\n"

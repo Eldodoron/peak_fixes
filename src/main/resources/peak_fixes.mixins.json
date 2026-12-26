@@ -35,6 +35,7 @@
     "dh.DhClientLevelWrapperUnloadMixin",
     "dh.DhLodQuadTreeCloseMixin",
     "mowziesmobs.MowzieModelAnimatorMixin",
+    "citadel.CitadelModelAnimatorMixin",
     "remnantbosses.AltarPlacementGuideRendererMixin",
     "createsky.CreateSkySurfaceMapMixin",
     "fancymenu.FancyMenuSeamlessCaptureMixin",

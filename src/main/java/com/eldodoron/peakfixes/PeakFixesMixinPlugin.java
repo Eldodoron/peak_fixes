@@ -116,6 +116,10 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "mowziesmobs", PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK, "1.8.2", ModVersionRange.any(),
                 "com.bobmowzie.mowziesmobs.client.model.tools.MMModelAnimator", null, List.of());
 
+        register(pkg + "citadel.CitadelModelAnimatorMixin",
+                "citadel", PeakFixesConfig.FIX_CITADEL_ANIMATOR_LEAK, "2.7.6", ModVersionRange.any(),
+                "com.github.alexthe666.citadel.client.model.ModelAnimator", null, List.of());
+
         register(pkg + "hollowmarch.HollowmarchBlessingMixin",
                 "hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_BLESSING, "1.4.0", ModVersionRange.any(),
                 "com.overyourhead.hollowmarch.common.enchantment.BlessingOfTheTidesHandler", null, List.of());
