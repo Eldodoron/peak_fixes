@@ -36,6 +36,7 @@
     "dh.DhLodQuadTreeCloseMixin",
     "mowziesmobs.MowzieModelAnimatorMixin",
     "citadel.CitadelModelAnimatorMixin",
+    "unusualend.UnusualEndQueueMixin",
     "remnantbosses.AltarPlacementGuideRendererMixin",
     "createsky.CreateSkySurfaceMapMixin",
     "fancymenu.FancyMenuSeamlessCaptureMixin",

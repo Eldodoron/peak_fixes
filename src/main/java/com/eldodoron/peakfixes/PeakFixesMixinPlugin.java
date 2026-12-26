@@ -120,6 +120,10 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "citadel", PeakFixesConfig.FIX_CITADEL_ANIMATOR_LEAK, "2.7.6", ModVersionRange.any(),
                 "com.github.alexthe666.citadel.client.model.ModelAnimator", null, List.of());
 
+        register(pkg + "unusualend.UnusualEndQueueMixin",
+                "unusualend", PeakFixesConfig.FIX_UNUSUALEND_SAFE_WORK_QUEUE, "2.3.1-neo", ModVersionRange.any(),
+                "net.sweety.unusualend.UnusualEnd", null, List.of());
+
         register(pkg + "hollowmarch.HollowmarchBlessingMixin",
                 "hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_BLESSING, "1.4.0", ModVersionRange.any(),
                 "com.overyourhead.hollowmarch.common.enchantment.BlessingOfTheTidesHandler", null, List.of());

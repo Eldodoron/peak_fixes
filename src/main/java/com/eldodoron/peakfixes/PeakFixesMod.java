@@ -2,6 +2,7 @@ package com.eldodoron.peakfixes;
 
 import com.eldodoron.peakfixes.compat.ClientLeakCleanup;
 import com.eldodoron.peakfixes.compat.SimplySwordsTracker;
+import com.eldodoron.peakfixes.compat.UnusualEndClientWorkQueue;
 import com.eldodoron.peakfixes.guard.AsmTargetVerifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
@@ -26,6 +27,7 @@ public class PeakFixesMod {
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientLeakCleanup.register();
+            UnusualEndClientWorkQueue.register();
         }
 
         LOGGER.info("[PEAK Fixes] Initialized ({}).", PeakFixesMixinPlugin.formatStartupSummary());

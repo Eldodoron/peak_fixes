@@ -25,6 +25,7 @@ public final class ClientLeakCleanup {
     private static boolean dhEnabled;
     private static boolean mowzieEnabled;
     private static boolean citadelEnabled;
+    private static boolean bossRenderersEnabled;
     private static boolean tnmEnabled;
     private static boolean perceptionEnabled;
     private static boolean emfCompatEnabled;
@@ -48,6 +49,8 @@ public final class ClientLeakCleanup {
         dhEnabled = mods.isLoaded("distanthorizons") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK);
         mowzieEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK);
         citadelEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_CITADEL_ANIMATOR_LEAK);
+        bossRenderersEnabled = (mods.isLoaded("cataclysm") || mods.isLoaded("mowziesmobs") || mods.isLoaded("bosses_of_mass_destruction") || mods.isLoaded("lootbeams"))
+                && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_BOSS_RENDERER_LEAKS);
         tnmEnabled = mods.isLoaded("touch_n_motion") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TNM_ENTITY_STATES_LEAK);
         perceptionEnabled = mods.isLoaded("perception") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PERCEPTION_SHAKE_LEAK);
         emfCompatEnabled = mods.isLoaded("emf_compat_core") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK);
@@ -70,7 +73,7 @@ public final class ClientLeakCleanup {
         visualityEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
         sbRenderCacheEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO);
 
-        if (punchyEnabled || dhEnabled || mowzieEnabled || citadelEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
+        if (punchyEnabled || dhEnabled || mowzieEnabled || citadelEnabled || bossRenderersEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
                 || flywheelEnabled || ieEnabled || fancymenuWidgetLeakEnabled
                 || sophisticatedCoreEnabled || soundsEnabled
                 || remnantAltarEnabled || createSkyEnabled || visualityEnabled || sbRenderCacheEnabled) {
@@ -94,6 +97,10 @@ public final class ClientLeakCleanup {
         }
         if (citadelEnabled) {
             CitadelAnimatorTracker.clearForLevel(unloaded);
+            postUnloadSweepTicks = 60;
+        }
+        if (bossRenderersEnabled) {
+            BossRendererLeakCleaner.clearForLevel(unloaded);
             postUnloadSweepTicks = 60;
         }
         if (tnmEnabled) {
@@ -153,6 +160,9 @@ public final class ClientLeakCleanup {
             if (citadelEnabled) {
                 CitadelAnimatorTracker.sweepStaleLevels(active);
             }
+            if (bossRenderersEnabled) {
+                BossRendererLeakCleaner.sweepStaleLevels(active);
+            }
         }
     }
 
@@ -191,6 +201,9 @@ public final class ClientLeakCleanup {
         }
         if (citadelEnabled) {
             CitadelAnimatorTracker.clearAll();
+        }
+        if (bossRenderersEnabled) {
+            BossRendererLeakCleaner.clearAll();
         }
         if (tnmEnabled) {
             RemainingClientLeakCleaners.clearTouchNMotionStates();

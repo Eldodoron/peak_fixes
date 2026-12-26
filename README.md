@@ -19,6 +19,8 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Sable** (`2.0.6`) | `SubLevelPhysicsSystemMixin` + `Rapier*Mixin` | Skips `tickPipelinePhysics` and `ForgeSablePostPhysicsTickEvent` dispatch in dimensions with zero sublevels, contraptions, pending collisions/wake-ups, ropes, and boxes. |
 | **Mowzie's Mobs** (`1.8.2`) | `MowzieModelAnimatorMixin` + `MowzieAnimatorTracker` | Clears retained `MMModelAnimator.entity` references held on singleton entity renderers when their `ClientLevel` unloads or on logout. |
 | **Citadel** (`2.7.6`) | `CitadelModelAnimatorMixin` + `CitadelAnimatorTracker` | Clears retained `ModelAnimator.entity` references held on singleton entity renderers (Alex's Mobs, Alex's Caves, Ice and Fire, and other Citadel mods) on dimension unload, 60-tick post-unload sweep, and logout, and guards `setAnimation` against null `entity`. |
+| **Unusual End** (`2.3.1-neo`) | `UnusualEndQueueMixin` + `UnusualEndClientWorkQueue` | Routes client-thread calls to `UnusualEnd.queueServerWork` onto a dedicated client tick queue (cleared on unload/logout), fixing the singleplayer server crash under C2ME strict random access when `EndstoneGolemEntityDiesProcedure` (and 58 other procedures) invokes `ClientLevel.playLocalSound` on the server thread. |
+| **Cataclysm / Mowzie's / BoMD / Loot Beams** | `BossRendererLeakCleaner` | Clears stale entity references held by singleton boss renderers (`Wadjet_Model.tail`, `ModelNaga.tail`, `RenderUmvuthi`, `RenderGeomancyBase`, `GeckoItemlayer`, `GauntletEnergyRenderer`, `GauntletOverlay`, `ObsidilithArmorRenderer`, `ObsidilithBoneLight`, `NoRedOnDeathOverlay`, `VoidBlossomBoneLight`) and invalidates `LBItemEntityCache` on dimension unload, 60-tick post-unload sweep, and logout. |
 | **Hollowmarch** (`1.4.0`) | `HollowmarchBlessingMixin` | Checks for an enchanted helmet before `BlessingOfTheTidesHandler` calls `isInWaterRainOrBubble()` on every loaded entity. |
 | **Twilight Forest** (`4.8.3345`) | `TravellersGearEventsMixin` | Skips Traveller's Gear per-tick modifier and data-attachment checks on unarmored non-player mobs (with a single cleanup tick on unequip). |
 | **Caelus** (`7.0.1`) | `CaelusEventsMixin` | Skips `FALL_FLYING` attribute allocation and `canElytraFly` checks on non-player mobs with empty chest slots (with a single cleanup tick on unequip). |
@@ -73,6 +75,8 @@ fix.simplyswords.fast_hivemind_check=true
 fix.sable.skip_empty_physics=true
 fix.mowziesmobs.fix_animator_leak=true
 fix.citadel.fix_animator_leak=true
+fix.unusualend.safe_work_queue=true
+fix.boss_renderers.clear_stale_entities=true
 fix.hollowmarch.fast_blessing_check=true
 fix.twilightforest.skip_unarmored_travellers_gear=true
 fix.caelus.skip_empty_chest_mobs=true
@@ -123,7 +127,7 @@ Runtime-only cleaners in `ClientLeakCleanup` also use `ModVersionRange` (for exa
 Startup prints a concise summary line:
 
 ```text
-[PEAK Fixes] Initialized (applied=45, skipped_absent=0, skipped_version=0, skipped_signature=0, disabled=0).
+[PEAK Fixes] Initialized (applied=46, skipped_absent=0, skipped_version=0, skipped_signature=0, disabled=0).
 ```
 
 ## Building
@@ -134,4 +138,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.16.jar`
+Output JAR: `build/libs/peak_fixes-1.0.17.jar`
