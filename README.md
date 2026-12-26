@@ -11,7 +11,7 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Distant Horizons** (`3.5.0`) | `DhChunkPosHashMixin` | Replaces `Objects.hash(x, z)` in `DhChunkPos.hashCode()` with allocation-free `31 * (31 + x) + z`. |
 | **Distant Horizons** (`3.5.0`) | `DhPriorityTaskPickerQueueMixin` | Replaces `ConcurrentLinkedQueue` inside `PriorityTaskPicker$Executor` with `SizingConcurrentLinkedQueue` for O(1) `size()`. |
 | **Distant Horizons** (`3.5.0`) | `DhQueueSpinThrottleMixin` | Parks `DH-Chunk Update Queue` for 2 ms when `preUpdateQueue` is empty and `updateQueue` cannot dispatch due to debounce or executor backpressure, eliminating 100%-core busy-wait spinning. |
-| **Distant Horizons** (`3.5.0`) | `DhClientLevelWrapperUnloadMixin` + `DhClientLeakCleaner` | Clears `blockColorCacheByBlockState` on wrapper unload and purges stale wrappers, keyed level entries, and update-queue chunk caches from `ClientApi`, `ClientLevelWrapper_neoforge`, `KeyedClientLevelManager_neoforge`, and `SharedApi.WORLD_CHUNK_UPDATE_MANAGER` on dimension change and logout. |
+| **Distant Horizons** (`3.5.0`) | `DhClientLevelWrapperUnloadMixin` + `DhClientLeakCleaner` | Calls `ClientLevelWrapper_neoforge.tryUnloadFromWorld()` (plus `AbstractDhWorld.unloadLevel` safety net) before removing the wrapper ref from `LEVEL_WRAPPER_REF_BY_CLIENT_LEVEL`, clears `blockColorCacheByBlockState`, and purges stale entries from `ClientApi`, `KeyedClientLevelManager_neoforge`, and `SharedApi.WORLD_CHUNK_UPDATE_MANAGER`. |
 | **Punchy** (`3.2c`) | `PunchyClientMixin` | Suppresses redundant early retry and delayed settle reload passes triggered from the client tick handler, and logs elapsed time of the single legitimate `onResourceReloadBase` call. |
 | **Punchy** (`3.2c`) | `PunchyResourceCacheMixin` | Wraps `ResourceManager` during `onResourceReloadBase` with `CachingPunchyResourceManager` to cache repeated directory stack listings and log per-path scan timings. |
 | **Punchy** (`3.2c`) | `PunchyArmLooksMixin` + `PunchyArmLooksCleaner` | Nulls cached `player`, model, and render references on static `ArmLooks.DRAW` during `clear()`, level unload, player clone, and logout. |
@@ -33,6 +33,9 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Spatial GUI** (`1.9.1`) | `SpatialGuiEssentialCompatMixin` | Short-circuits `EssentialCompat.isEssentialCaller()` `StackWalker` traversal when Essential is not installed. |
 | **Curios API** (`9.6.1`) | `CuriosItemCacheKeyMixin` + `CuriosKeyCache` | Caches default `ItemStack` instances and `Curios.itemCacheKey()` strings per `Item` inside `CurioInventoryCapability.findCurios(Item)` and `findFirstCurio(Item)`. |
 | **Northstar** (`0.6.6`) | `NorthstarSpaceSuitArmMixin` + `NorthstarPunchyCompat` | Skips Northstar's static duplicate space-suit first-person arm when Punchy is loaded with `renderArmorArmsFP` enabled, keeping Punchy's animated arm. |
+| **Flywheel** (`1.0.6`) | `RemainingClientLeakCleaners` | Invalidates unloaded `ClientLevel` keys in `LevelAttached` at `EventPriority.LOWEST` and runs a one-shot next-tick sweep to catch post-unload re-insertions. |
+| **Immersive Engineering** (`12.4.2`) | `RemainingClientLeakCleaners` | Clears `GlobalWireNetwork.lastClientNet` and `lastClientWorld` on dimension unload and logout (fixing IE's broken `LevelAccessor == WeakReference` check). |
+| **FancyMenu** (`3.9.14`) | `RemainingClientLeakCleaners` | Clears stale `VanillaWidgetElement`, `vanillaWidgetElements`, `cachedScreenWidgetMetas`, and `cachedTabNavigationBar` references from inactive `ScreenCustomizationLayer` instances on dimension unload, player clone, and logout. |
 
 ## Configuration
 
@@ -66,6 +69,9 @@ fix.hollowmarch.fast_sea_obelisk_check=true
 fix.spatial_gui.skip_absent_essential_stackwalk=true
 fix.curios.cache_item_lookup_keys=true
 fix.northstar.skip_duplicate_punchy_arm=true
+fix.flywheel.fix_stale_level_leak=true
+fix.immersiveengineering.fix_client_wire_network_leak=true
+fix.fancymenu.fix_widget_cache_leak=true
 ```
 
 ## Safety on Mod Updates
@@ -80,4 +86,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.7.jar`
+Output JAR: `build/libs/peak_fixes-1.0.8.jar`

@@ -7,7 +7,9 @@ import org.slf4j.LoggerFactory;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,6 +33,11 @@ public final class DhClientLeakCleaner {
     private static Field pairFirstField;
 
     private static Field levelWrapperMapField;
+    private static Method wrapperTryUnloadMethod;
+    private static Method sharedApiGetWorldMethod;
+    private static Method abstractDhWorldUnloadMethod;
+    private static Field dhServerWorldLevelsField;
+    private static Field dhClientWorldWrappersField;
     private static Object keyedLevelManagerObj;
     private static Field keyedLevelsCacheField;
     private static Object worldChunkUpdateManagerObj;
@@ -76,6 +83,40 @@ public final class DhClientLeakCleaner {
             levelWrapperMapField.setAccessible(true);
         } catch (Throwable ignored) {
             levelWrapperMapField = null;
+        }
+
+        try {
+            wrapperTryUnloadMethod = wrapperClass.getDeclaredMethod("tryUnloadFromWorld");
+            wrapperTryUnloadMethod.setAccessible(true);
+        } catch (Throwable ignored) {
+            wrapperTryUnloadMethod = null;
+        }
+
+        try {
+            Class<?> sharedApiClass = Class.forName("com.seibel.distanthorizons.core.api.internal.SharedApi");
+            sharedApiGetWorldMethod = sharedApiClass.getMethod("getAbstractDhWorld");
+            Class<?> levelWrapperInterface = Class.forName("com.seibel.distanthorizons.core.wrapperInterfaces.world.ILevelWrapper");
+            abstractDhWorldUnloadMethod = Class.forName("com.seibel.distanthorizons.core.world.AbstractDhWorld")
+                    .getMethod("unloadLevel", levelWrapperInterface);
+        } catch (Throwable ignored) {
+            sharedApiGetWorldMethod = null;
+            abstractDhWorldUnloadMethod = null;
+        }
+
+        try {
+            dhServerWorldLevelsField = Class.forName("com.seibel.distanthorizons.core.world.AbstractDhServerWorld")
+                    .getDeclaredField("dhLevelByLevelWrapper");
+            dhServerWorldLevelsField.setAccessible(true);
+        } catch (Throwable ignored) {
+            dhServerWorldLevelsField = null;
+        }
+
+        try {
+            dhClientWorldWrappersField = Class.forName("com.seibel.distanthorizons.core.world.DhClientWorld")
+                    .getDeclaredField("clientLevelWrapperSetByDhId");
+            dhClientWorldWrappersField.setAccessible(true);
+        } catch (Throwable ignored) {
+            dhClientWorldWrappersField = null;
         }
 
         try {
@@ -138,7 +179,7 @@ public final class DhClientLeakCleaner {
         try {
             int removedChunks = 0;
             int removedLevels = 0;
-            int removedWrapperMap = 0;
+            int unloadedWrappers = 0;
             int removedKeyed = 0;
             int removedQueues = 0;
             int removedCachedChunks = 0;
@@ -179,12 +220,77 @@ public final class DhClientLeakCleaner {
                 try {
                     Map<Object, Object> wrapperMap = (Map<Object, Object>) levelWrapperMapField.get(null);
                     if (wrapperMap != null) {
-                        Object removedRef = wrapperMap.remove(unloaded);
-                        if (removedRef instanceof WeakReference<?> weak) {
+                        Object ref;
+                        synchronized (wrapperMap) {
+                            ref = wrapperMap.get(unloaded);
+                        }
+                        if (ref instanceof WeakReference<?> weak) {
                             Object target = weak.get();
                             if (target != null) {
+                                if (wrapperTryUnloadMethod != null) {
+                                    try {
+                                        wrapperTryUnloadMethod.invoke(target);
+                                    } catch (Throwable ignored) {
+                                    }
+                                }
                                 clearWrapperColors(target);
-                                removedWrapperMap++;
+                                unloadedWrappers++;
+                            }
+                            synchronized (wrapperMap) {
+                                if (wrapperMap.get(unloaded) == ref) {
+                                    wrapperMap.remove(unloaded);
+                                }
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
+            if (sharedApiGetWorldMethod != null && abstractDhWorldUnloadMethod != null) {
+                try {
+                    Object dhWorld = sharedApiGetWorldMethod.invoke(null);
+                    if (dhWorld != null) {
+                        if (dhServerWorldLevelsField != null && dhServerWorldLevelsField.getDeclaringClass().isInstance(dhWorld)) {
+                            Map<Object, Object> levelMap = (Map<Object, Object>) dhServerWorldLevelsField.get(dhWorld);
+                            if (levelMap != null && !levelMap.isEmpty()) {
+                                List<Object> keys = new ArrayList<>(levelMap.keySet());
+                                for (Object key : keys) {
+                                    if (isWrapperFor(key, unloaded)) {
+                                        try {
+                                            abstractDhWorldUnloadMethod.invoke(dhWorld, key);
+                                        } catch (Throwable ignored) {
+                                        }
+                                        clearWrapperColors(key);
+                                        unloadedWrappers++;
+                                    }
+                                }
+                            }
+                        } else if (dhClientWorldWrappersField != null && dhClientWorldWrappersField.getDeclaringClass().isInstance(dhWorld)) {
+                            Map<Object, Object> wrapperSets = (Map<Object, Object>) dhClientWorldWrappersField.get(dhWorld);
+                            if (wrapperSets != null && !wrapperSets.isEmpty()) {
+                                List<Object> toUnload = new ArrayList<>();
+                                synchronized (wrapperSets) {
+                                    for (Object value : wrapperSets.values()) {
+                                        if (value instanceof Set<?> set) {
+                                            synchronized (set) {
+                                                for (Object w : set) {
+                                                    if (isWrapperFor(w, unloaded)) {
+                                                        toUnload.add(w);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                for (Object w : toUnload) {
+                                    try {
+                                        abstractDhWorldUnloadMethod.invoke(dhWorld, w);
+                                    } catch (Throwable ignored) {
+                                    }
+                                    clearWrapperColors(w);
+                                    unloadedWrappers++;
+                                }
                             }
                         }
                     }
@@ -265,10 +371,10 @@ public final class DhClientLeakCleaner {
                 }
             }
 
-            if (removedChunks > 0 || removedLevels > 0 || removedWrapperMap > 0
+            if (removedChunks > 0 || removedLevels > 0 || unloadedWrappers > 0
                     || removedKeyed > 0 || removedQueues > 0 || removedCachedChunks > 0) {
-                LOGGER.info("[PEAK Fixes] Cleared stale DH client references on level unload (waitingChunks={}, waitingLevels={}, wrapperRefs={}, keyedLevels={}, queues={}, cachedChunks={}).",
-                        removedChunks, removedLevels, removedWrapperMap, removedKeyed, removedQueues, removedCachedChunks);
+                LOGGER.info("[PEAK Fixes] Cleared stale DH client references on level unload (waitingChunks={}, waitingLevels={}, unloadedWrappers={}, keyedLevels={}, queues={}, cachedChunks={}).",
+                        removedChunks, removedLevels, unloadedWrappers, removedKeyed, removedQueues, removedCachedChunks);
             }
         } catch (Throwable t) {
             disabled = true;

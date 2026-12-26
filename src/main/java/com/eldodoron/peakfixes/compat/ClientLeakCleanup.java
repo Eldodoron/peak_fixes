@@ -1,10 +1,13 @@
 package com.eldodoron.peakfixes.compat;
 
 import com.eldodoron.peakfixes.PeakFixesConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
@@ -19,9 +22,14 @@ public final class ClientLeakCleanup {
     private static boolean tnmEnabled;
     private static boolean perceptionEnabled;
     private static boolean emfCompatEnabled;
+    private static boolean flywheelEnabled;
+    private static boolean ieEnabled;
+    private static boolean fancymenuWidgetLeakEnabled;
     private static boolean remnantAltarEnabled;
     private static boolean createSkyEnabled;
     private static boolean visualityEnabled;
+
+    private static volatile boolean pendingFlywheelSweep = false;
 
     private ClientLeakCleanup() {}
 
@@ -33,17 +41,21 @@ public final class ClientLeakCleanup {
         tnmEnabled = mods.isLoaded("touch_n_motion") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TNM_ENTITY_STATES_LEAK);
         perceptionEnabled = mods.isLoaded("perception") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PERCEPTION_SHAKE_LEAK);
         emfCompatEnabled = mods.isLoaded("emf_compat_core") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK);
+        flywheelEnabled = mods.isLoaded("flywheel") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FLYWHEEL_STALE_LEVEL_LEAK);
+        ieEnabled = mods.isLoaded("immersiveengineering") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_IE_WIRE_NETWORK_LEAK);
+        fancymenuWidgetLeakEnabled = mods.isLoaded("fancymenu") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FANCYMENU_WIDGET_CACHE_LEAK);
         remnantAltarEnabled = mods.isLoaded("remnant_bosses") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE);
         createSkyEnabled = mods.isLoaded("createsky") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
         visualityEnabled = mods.isLoaded("visuality") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
 
         if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
+                || flywheelEnabled || ieEnabled || fancymenuWidgetLeakEnabled
                 || remnantAltarEnabled || createSkyEnabled || visualityEnabled) {
             NeoForge.EVENT_BUS.register(ClientLeakCleanup.class);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (!(event.getLevel() instanceof ClientLevel unloaded)) {
             return;
@@ -66,6 +78,16 @@ public final class ClientLeakCleanup {
         if (emfCompatEnabled) {
             RemainingClientLeakCleaners.clearEmfRidesForLevel(unloaded);
         }
+        if (flywheelEnabled) {
+            RemainingClientLeakCleaners.clearFlywheelForLevel(unloaded);
+            pendingFlywheelSweep = true;
+        }
+        if (ieEnabled) {
+            RemainingClientLeakCleaners.clearIeClientWireNetwork(unloaded);
+        }
+        if (fancymenuWidgetLeakEnabled) {
+            RemainingClientLeakCleaners.clearFancyMenuStaleWidgetCaches();
+        }
         if (remnantAltarEnabled) {
             AltarGuideCache.clear();
         }
@@ -78,6 +100,15 @@ public final class ClientLeakCleanup {
     }
 
     @SubscribeEvent
+    public static void onClientTickPost(ClientTickEvent.Post event) {
+        if (!pendingFlywheelSweep) {
+            return;
+        }
+        pendingFlywheelSweep = false;
+        RemainingClientLeakCleaners.sweepStaleFlywheelClientLevels(Minecraft.getInstance().level);
+    }
+
+    @SubscribeEvent
     public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
         if (punchyEnabled) {
             PunchyArmLooksCleaner.clearDrawRefs();
@@ -87,6 +118,9 @@ public final class ClientLeakCleanup {
         }
         if (perceptionEnabled) {
             RemainingClientLeakCleaners.clearPerceptionShakesForPlayer(event.getOldPlayer());
+        }
+        if (fancymenuWidgetLeakEnabled) {
+            RemainingClientLeakCleaners.clearFancyMenuStaleWidgetCaches();
         }
     }
 
@@ -109,6 +143,16 @@ public final class ClientLeakCleanup {
         }
         if (emfCompatEnabled) {
             RemainingClientLeakCleaners.clearAllEmfRides();
+        }
+        if (ieEnabled) {
+            RemainingClientLeakCleaners.clearIeClientWireNetwork(null);
+        }
+        if (fancymenuWidgetLeakEnabled) {
+            RemainingClientLeakCleaners.clearFancyMenuStaleWidgetCaches();
+        }
+        if (flywheelEnabled) {
+            pendingFlywheelSweep = true;
+            RemainingClientLeakCleaners.sweepStaleFlywheelClientLevels(null);
         }
         if (remnantAltarEnabled) {
             AltarGuideCache.clear();

@@ -1,19 +1,27 @@
 package com.eldodoron.peakfixes.compat;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.LevelAccessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Releases stale client references retained across dimension changes and disconnect by
- * Touch'n Motion ({@code EntityStates}), Perception ({@code ShakeManager.SHAKES}), and
- * EMF Compat: Core ({@code SubLevelHeight.RIDES}).
+ * Touch'n Motion ({@code EntityStates}), Perception ({@code ShakeManager.SHAKES}),
+ * EMF Compat: Core ({@code SubLevelHeight.RIDES}), Flywheel ({@code LevelAttached}),
+ * Immersive Engineering ({@code GlobalWireNetwork.lastClientNet}), and FancyMenu
+ * ({@code ScreenCustomizationLayer} widget caches).
  */
 public final class RemainingClientLeakCleaners {
     private static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
@@ -36,6 +44,32 @@ public final class RemainingClientLeakCleaners {
     private static volatile boolean emfDisabled = false;
     private static Field emfRidesField;
     private static Field emfRideLevelField;
+
+    // Flywheel
+    private static volatile boolean flywheelResolved = false;
+    private static volatile boolean flywheelDisabled = false;
+    private static Method flywheelInvalidateLevelMethod;
+    private static Field flywheelAllField;
+    private static Field flywheelCacheField;
+    private static Method flywheelRemoveMethod;
+    private static Method guavaCacheAsMapMethod;
+
+    // Immersive Engineering
+    private static volatile boolean ieResolved = false;
+    private static volatile boolean ieDisabled = false;
+    private static Field ieLastClientWorldField;
+    private static Field ieLastClientNetField;
+
+    // FancyMenu
+    private static volatile boolean fmResolved = false;
+    private static volatile boolean fmDisabled = false;
+    private static Field fmLayersField;
+    private static Method fmGetActiveLayerMethod;
+    private static Field fmAllElementsField;
+    private static Field fmVanillaWidgetElementsField;
+    private static Field fmCachedWidgetMetasField;
+    private static Field fmCachedTabNavBarField;
+    private static Class<?> fmVanillaWidgetElementClass;
 
     private RemainingClientLeakCleaners() {}
 
@@ -274,6 +308,228 @@ public final class RemainingClientLeakCleaners {
         } catch (Throwable t) {
             emfDisabled = true;
             LOGGER.warn("[PEAK Fixes] Disabling EMF Compat SubLevelHeight leak cleanup (logout purge failed): {}", t.toString());
+        }
+    }
+
+    private static synchronized void resolveFlywheel() {
+        if (flywheelResolved || flywheelDisabled) {
+            return;
+        }
+        try {
+            Class<?> levelAttachedClass = Class.forName("dev.engine_room.flywheel.lib.util.LevelAttached");
+            flywheelInvalidateLevelMethod = levelAttachedClass.getMethod("invalidateLevel", LevelAccessor.class);
+            flywheelAllField = levelAttachedClass.getDeclaredField("ALL");
+            flywheelAllField.setAccessible(true);
+            flywheelCacheField = levelAttachedClass.getDeclaredField("cache");
+            flywheelCacheField.setAccessible(true);
+            flywheelRemoveMethod = levelAttachedClass.getMethod("remove", LevelAccessor.class);
+            guavaCacheAsMapMethod = Class.forName("com.google.common.cache.Cache").getMethod("asMap");
+            flywheelResolved = true;
+        } catch (Throwable t) {
+            flywheelDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Flywheel LevelAttached leak cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    public static void clearFlywheelForLevel(ClientLevel unloaded) {
+        if (flywheelDisabled || unloaded == null) {
+            return;
+        }
+        if (!flywheelResolved) {
+            resolveFlywheel();
+            if (flywheelDisabled) {
+                return;
+            }
+        }
+        try {
+            flywheelInvalidateLevelMethod.invoke(null, unloaded);
+        } catch (Throwable t) {
+            flywheelDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Flywheel LevelAttached leak cleanup (unload purge failed): {}", t.toString());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void sweepStaleFlywheelClientLevels(ClientLevel activeLevel) {
+        if (flywheelDisabled) {
+            return;
+        }
+        if (!flywheelResolved) {
+            resolveFlywheel();
+            if (flywheelDisabled) {
+                return;
+            }
+        }
+        try {
+            Collection<?> all = (Collection<?>) flywheelAllField.get(null);
+            if (all == null) {
+                return;
+            }
+            int removed = 0;
+            for (Object refObj : all) {
+                if (!(refObj instanceof WeakReference<?> weak)) {
+                    continue;
+                }
+                Object levelAttached = weak.get();
+                if (levelAttached == null) {
+                    continue;
+                }
+                Object cacheObj = flywheelCacheField.get(levelAttached);
+                if (cacheObj == null) {
+                    continue;
+                }
+                Map<Object, Object> asMap = (Map<Object, Object>) guavaCacheAsMapMethod.invoke(cacheObj);
+                if (asMap == null || asMap.isEmpty()) {
+                    continue;
+                }
+                List<LevelAccessor> staleKeys = null;
+                for (Object key : new ArrayList<>(asMap.keySet())) {
+                    if (key instanceof ClientLevel clientLevel && clientLevel != activeLevel) {
+                        if (staleKeys == null) {
+                            staleKeys = new ArrayList<>();
+                        }
+                        staleKeys.add(clientLevel);
+                    }
+                }
+                if (staleKeys != null) {
+                    for (LevelAccessor stale : staleKeys) {
+                        flywheelRemoveMethod.invoke(levelAttached, stale);
+                        removed++;
+                    }
+                }
+            }
+            if (removed > 0) {
+                LOGGER.info("[PEAK Fixes] Swept {} stale Flywheel LevelAttached ClientLevel entry(s).", removed);
+            }
+        } catch (Throwable t) {
+            flywheelDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Flywheel LevelAttached leak cleanup (sweep failed): {}", t.toString());
+        }
+    }
+
+    private static synchronized void resolveIe() {
+        if (ieResolved || ieDisabled) {
+            return;
+        }
+        try {
+            Class<?> wireNetClass = Class.forName("blusunrize.immersiveengineering.api.wires.GlobalWireNetwork");
+            ieLastClientWorldField = wireNetClass.getDeclaredField("lastClientWorld");
+            ieLastClientWorldField.setAccessible(true);
+            ieLastClientNetField = wireNetClass.getDeclaredField("lastClientNet");
+            ieLastClientNetField.setAccessible(true);
+            ieResolved = true;
+        } catch (Throwable t) {
+            ieDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Immersive Engineering wire network leak cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    public static void clearIeClientWireNetwork(ClientLevel unloaded) {
+        if (ieDisabled) {
+            return;
+        }
+        if (!ieResolved) {
+            resolveIe();
+            if (ieDisabled) {
+                return;
+            }
+        }
+        try {
+            Object cachedNet = ieLastClientNetField.get(null);
+            if (cachedNet == null) {
+                return;
+            }
+            Object refObj = ieLastClientWorldField.get(null);
+            Object currentWorld = (refObj instanceof WeakReference<?> weak) ? weak.get() : null;
+            if (unloaded == null || currentWorld == unloaded || currentWorld == null) {
+                ieLastClientNetField.set(null, null);
+                ieLastClientWorldField.set(null, new WeakReference<>(null));
+                LOGGER.info("[PEAK Fixes] Cleared stale Immersive Engineering client wire network cache.");
+            }
+        } catch (Throwable t) {
+            ieDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Immersive Engineering wire network leak cleanup (purge failed): {}", t.toString());
+        }
+    }
+
+    private static synchronized void resolveFancyMenu() {
+        if (fmResolved || fmDisabled) {
+            return;
+        }
+        try {
+            Class<?> handlerClass = Class.forName("de.keksuccino.fancymenu.customization.layer.ScreenCustomizationLayerHandler");
+            fmLayersField = handlerClass.getDeclaredField("LAYERS");
+            fmLayersField.setAccessible(true);
+            fmGetActiveLayerMethod = handlerClass.getMethod("getActiveLayer");
+
+            Class<?> layerClass = Class.forName("de.keksuccino.fancymenu.customization.layer.ScreenCustomizationLayer");
+            fmAllElementsField = layerClass.getField("allElements");
+            fmVanillaWidgetElementsField = layerClass.getField("vanillaWidgetElements");
+            fmCachedWidgetMetasField = layerClass.getField("cachedScreenWidgetMetas");
+            fmCachedTabNavBarField = layerClass.getField("cachedTabNavigationBar");
+
+            fmVanillaWidgetElementClass = Class.forName(
+                    "de.keksuccino.fancymenu.customization.element.elements.button.vanillawidget.VanillaWidgetElement");
+            fmResolved = true;
+        } catch (Throwable t) {
+            fmDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling FancyMenu widget cache leak cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void clearFancyMenuStaleWidgetCaches() {
+        if (fmDisabled) {
+            return;
+        }
+        if (!fmResolved) {
+            resolveFancyMenu();
+            if (fmDisabled) {
+                return;
+            }
+        }
+        try {
+            Map<Object, Object> layers = (Map<Object, Object>) fmLayersField.get(null);
+            if (layers == null || layers.isEmpty()) {
+                return;
+            }
+            Object activeLayer = (Minecraft.getInstance().screen != null) ? fmGetActiveLayerMethod.invoke(null) : null;
+            int cleared = 0;
+            for (Object layer : new ArrayList<>(layers.values())) {
+                if (layer == null || layer == activeLayer) {
+                    continue;
+                }
+                List<Object> allElements = (List<Object>) fmAllElementsField.get(layer);
+                if (allElements != null && !allElements.isEmpty()) {
+                    Iterator<Object> it = allElements.iterator();
+                    while (it.hasNext()) {
+                        if (fmVanillaWidgetElementClass.isInstance(it.next())) {
+                            it.remove();
+                            cleared++;
+                        }
+                    }
+                }
+                List<Object> vanillaWidgets = (List<Object>) fmVanillaWidgetElementsField.get(layer);
+                if (vanillaWidgets != null && !vanillaWidgets.isEmpty()) {
+                    cleared += vanillaWidgets.size();
+                    vanillaWidgets.clear();
+                }
+                List<Object> widgetMetas = (List<Object>) fmCachedWidgetMetasField.get(layer);
+                if (widgetMetas != null && !widgetMetas.isEmpty()) {
+                    cleared += widgetMetas.size();
+                    widgetMetas.clear();
+                }
+                if (fmCachedTabNavBarField.get(layer) != null) {
+                    fmCachedTabNavBarField.set(layer, null);
+                    cleared++;
+                }
+            }
+            if (cleared > 0) {
+                LOGGER.info("[PEAK Fixes] Cleared {} stale FancyMenu widget cache entry(s) from inactive screen layers.", cleared);
+            }
+        } catch (Throwable t) {
+            fmDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling FancyMenu widget cache leak cleanup (purge failed): {}", t.toString());
         }
     }
 }

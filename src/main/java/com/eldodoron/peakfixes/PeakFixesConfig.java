@@ -47,6 +47,9 @@ public final class PeakFixesConfig {
     public static final String FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK = "fix.spatial_gui.skip_absent_essential_stackwalk";
     public static final String FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS = "fix.curios.cache_item_lookup_keys";
     public static final String FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM = "fix.northstar.skip_duplicate_punchy_arm";
+    public static final String FIX_FLYWHEEL_STALE_LEVEL_LEAK = "fix.flywheel.fix_stale_level_leak";
+    public static final String FIX_IE_WIRE_NETWORK_LEAK = "fix.immersiveengineering.fix_client_wire_network_leak";
+    public static final String FIX_FANCYMENU_WIDGET_CACHE_LEAK = "fix.fancymenu.fix_widget_cache_leak";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -75,7 +78,10 @@ public final class PeakFixesConfig {
             FIX_VISUALITY_CACHE_BLOCK_EMITTERS,
             FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK,
             FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS,
-            FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM
+            FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM,
+            FIX_FLYWHEEL_STALE_LEVEL_LEAK,
+            FIX_IE_WIRE_NETWORK_LEAK,
+            FIX_FANCYMENU_WIDGET_CACHE_LEAK
     };
 
     private static Properties properties;
@@ -158,7 +164,10 @@ public final class PeakFixesConfig {
                 + FIX_HOLLOWMARCH_FAST_SEA_OBELISK + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_SEA_OBELISK, "true") + "\n"
                 + FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK + "=" + props.getProperty(FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK, "true") + "\n"
                 + FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS + "=" + props.getProperty(FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "true") + "\n"
-                + FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM + "=" + props.getProperty(FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "true") + "\n";
+                + FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM + "=" + props.getProperty(FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "true") + "\n"
+                + FIX_FLYWHEEL_STALE_LEVEL_LEAK + "=" + props.getProperty(FIX_FLYWHEEL_STALE_LEVEL_LEAK, "true") + "\n"
+                + FIX_IE_WIRE_NETWORK_LEAK + "=" + props.getProperty(FIX_IE_WIRE_NETWORK_LEAK, "true") + "\n"
+                + FIX_FANCYMENU_WIDGET_CACHE_LEAK + "=" + props.getProperty(FIX_FANCYMENU_WIDGET_CACHE_LEAK, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }
