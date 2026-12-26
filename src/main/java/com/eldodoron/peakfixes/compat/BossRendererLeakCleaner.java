@@ -9,14 +9,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Releases stale boss entity references cached inside singleton entity renderers on dimension
+ * Releases stale boss entity references cached inside singleton entity renderers,
+ * Mowzie's Mobs {@code BossMusicPlayer} / {@code ClientProxy}, and Loot Beams cache on dimension
  * unload and logout:
  * <ul>
  *   <li>Cataclysm {@code Wadjet_Model.tail} (LionfishAPI {@code DynamicChain.entity})</li>
- *   <li>Mowzie's Mobs {@code ModelNaga.tail} ({@code DynamicChain.entity})</li>
+ *   <li>Mowzie's Mobs {@code ModelNaga.tail} ({@code DynamicChain.entity}), renderer/layer fields,
+ *       {@code BossMusicPlayer} ({@code BOSS_MUSICS}/{@code currentMusic}), and {@code ClientProxy}
+ *       ({@code referencedMob}/{@code sunblockSounds})</li>
  *   <li>Bosses of Mass Destruction {@code GauntletEnergyRenderer.gauntletEntity} / {@code geoModelProvider}</li>
  * </ul>
  */
@@ -30,12 +38,34 @@ public final class BossRendererLeakCleaner {
     private static final String BOMD_GEO_RENDERER = "com.cerbon.bosses_of_mass_destruction.entity.util.SimpleLivingGeoRenderer";
     private static final String BOMD_PACKAGE_PREFIX = "com.cerbon.bosses_of_mass_destruction.entity.custom.";
     private static final String LOOTBEAMS_CACHE_CLASS = "me.clefal.lootbeams.data.lbitementity.LBItemEntityCache";
+    private static final String MOWZIE_BOSS_MUSIC_PLAYER = "com.bobmowzie.mowziesmobs.client.sound.BossMusicPlayer";
+    private static final String MOWZIE_BOSS_MUSIC = "com.bobmowzie.mowziesmobs.client.sound.BossMusic";
+    private static final String MOWZIE_BOSS_MUSIC_SOUND = "com.bobmowzie.mowziesmobs.client.sound.BossMusicSound";
+    private static final String MOWZIE_COMMON = "com.bobmowzie.mowziesmobs.MMCommon";
+    private static final String MOWZIE_CLIENT_PROXY = "com.bobmowzie.mowziesmobs.client.ClientProxy";
+    private static final String MOWZIE_SUNBLOCK_SOUND = "com.bobmowzie.mowziesmobs.client.sound.SunblockSound";
 
     private static volatile boolean disabled = false;
     private static volatile boolean lootBeamsResolved = false;
     private static volatile boolean lootBeamsDisabled = false;
     private static Field lootBeamsCacheField;
-    private static java.lang.reflect.Method guavaInvalidateAllMethod;
+    private static Method guavaInvalidateAllMethod;
+
+    private static volatile boolean mowzieAudioResolved = false;
+    private static volatile boolean mowzieAudioDisabled = false;
+    private static Field bossMusicsField;
+    private static Field currentMusicField;
+    private static Field musicBossField;
+    private static Field musicSoundField;
+    private static Field musicIsPlayingField;
+    private static Method musicStopMethod;
+    private static Field soundBossField;
+    private static Method soundDoStopMethod;
+    private static Field mmCommonProxyField;
+    private static Class<?> clientProxyClass;
+    private static Field sunblockSoundsField;
+    private static Field sunblockEntityField;
+    private static Method sunblockStopMethod;
 
     private BossRendererLeakCleaner() {}
 
@@ -98,6 +128,7 @@ public final class BossRendererLeakCleaner {
             if (unloaded != null || clearAll) {
                 cleared += clearLootBeamsCache();
             }
+            cleared += clearMowzieBossMusicAndProxy(unloaded, activeLevel, clearAll);
             return cleared;
         } catch (Throwable t) {
             disabled = true;
@@ -286,6 +317,176 @@ public final class BossRendererLeakCleaner {
             LOGGER.warn("[PEAK Fixes] Disabling Loot Beams LBItemEntityCache cleanup: {}", t.toString());
         }
         return 0;
+    }
+
+    private static synchronized void resolveMowzieAudio() {
+        if (mowzieAudioResolved || mowzieAudioDisabled) {
+            return;
+        }
+        try {
+            Class<?> playerCls = Class.forName(MOWZIE_BOSS_MUSIC_PLAYER);
+            bossMusicsField = findField(playerCls, "BOSS_MUSICS");
+            currentMusicField = findField(playerCls, "currentMusic");
+            if (bossMusicsField != null) bossMusicsField.setAccessible(true);
+            if (currentMusicField != null) currentMusicField.setAccessible(true);
+
+            Class<?> musicCls = Class.forName(MOWZIE_BOSS_MUSIC);
+            musicBossField = findField(musicCls, "boss");
+            musicSoundField = findField(musicCls, "sound");
+            musicIsPlayingField = findField(musicCls, "isPlaying");
+            if (musicBossField != null) musicBossField.setAccessible(true);
+            if (musicSoundField != null) musicSoundField.setAccessible(true);
+            if (musicIsPlayingField != null) musicIsPlayingField.setAccessible(true);
+            try {
+                musicStopMethod = musicCls.getMethod("stop");
+            } catch (NoSuchMethodException ignored) {}
+
+            Class<?> musicSoundCls = Class.forName(MOWZIE_BOSS_MUSIC_SOUND);
+            soundBossField = findField(musicSoundCls, "boss");
+            if (soundBossField != null) soundBossField.setAccessible(true);
+            try {
+                soundDoStopMethod = musicSoundCls.getMethod("doStop");
+            } catch (NoSuchMethodException ignored) {}
+
+            Class<?> commonCls = Class.forName(MOWZIE_COMMON);
+            mmCommonProxyField = findField(commonCls, "PROXY");
+            if (mmCommonProxyField != null) mmCommonProxyField.setAccessible(true);
+
+            clientProxyClass = Class.forName(MOWZIE_CLIENT_PROXY);
+            sunblockSoundsField = findField(clientProxyClass, "sunblockSounds");
+            if (sunblockSoundsField != null) sunblockSoundsField.setAccessible(true);
+
+            Class<?> sunblockCls = Class.forName(MOWZIE_SUNBLOCK_SOUND);
+            sunblockEntityField = findField(sunblockCls, "entity");
+            if (sunblockEntityField != null) sunblockEntityField.setAccessible(true);
+            try {
+                sunblockStopMethod = findMethod(sunblockCls, "stop");
+                if (sunblockStopMethod != null) sunblockStopMethod.setAccessible(true);
+            } catch (Throwable ignored) {}
+
+            mowzieAudioResolved = true;
+        } catch (Throwable t) {
+            mowzieAudioDisabled = true;
+            LOGGER.info("[PEAK Fixes] Skipping Mowzie's Mobs audio/proxy cleanup: {}", t.toString());
+        }
+    }
+
+    private static int clearMowzieBossMusicAndProxy(ClientLevel unloaded, ClientLevel activeLevel, boolean clearAll) {
+        if (mowzieAudioDisabled) {
+            return 0;
+        }
+        if (!mowzieAudioResolved) {
+            resolveMowzieAudio();
+            if (mowzieAudioDisabled) {
+                return 0;
+            }
+        }
+        int cleared = 0;
+        try {
+            Set<Object> musicSet = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+            Object currentMusic = currentMusicField != null ? currentMusicField.get(null) : null;
+            if (currentMusic != null) {
+                musicSet.add(currentMusic);
+            }
+            if (bossMusicsField != null) {
+                Object arr = bossMusicsField.get(null);
+                if (arr instanceof Object[] musics) {
+                    for (Object m : musics) {
+                        if (m != null) {
+                            musicSet.add(m);
+                        }
+                    }
+                }
+            }
+
+            for (Object music : musicSet) {
+                Object bossObj = musicBossField != null ? musicBossField.get(music) : null;
+                Object soundObj = musicSoundField != null ? musicSoundField.get(music) : null;
+                Object soundBossObj = (soundObj != null && soundBossField != null) ? soundBossField.get(soundObj) : null;
+                boolean shouldClear = clearAll
+                        ? (bossObj != null || soundObj != null || soundBossObj != null || music == currentMusic)
+                        : (shouldClearEntity(bossObj, unloaded, activeLevel, false)
+                           || shouldClearEntity(soundBossObj, unloaded, activeLevel, false));
+                if (!shouldClear) {
+                    continue;
+                }
+                boolean isPlaying = musicIsPlayingField != null && Boolean.TRUE.equals(musicIsPlayingField.get(music));
+                if (isPlaying && musicStopMethod != null) {
+                    try {
+                        musicStopMethod.invoke(music);
+                    } catch (Throwable ignored) {}
+                } else if (soundObj != null && soundDoStopMethod != null) {
+                    try {
+                        soundDoStopMethod.invoke(soundObj);
+                    } catch (Throwable ignored) {}
+                }
+                if (soundObj != null && soundBossField != null) {
+                    soundBossField.set(soundObj, null);
+                }
+                if (musicSoundField != null && musicSoundField.get(music) != null) {
+                    musicSoundField.set(music, null);
+                }
+                if (musicBossField != null && musicBossField.get(music) != null) {
+                    musicBossField.set(music, null);
+                }
+                if (currentMusicField != null && currentMusicField.get(null) == music) {
+                    currentMusicField.set(null, null);
+                    currentMusic = null;
+                }
+                cleared++;
+            }
+
+            if (mmCommonProxyField != null && clientProxyClass != null) {
+                Object proxy = mmCommonProxyField.get(null);
+                if (proxy != null && clientProxyClass.isInstance(proxy)) {
+                    cleared += clearEntityFieldByName(proxy, "referencedMob", null, unloaded, activeLevel, clearAll);
+                }
+            }
+
+            if (sunblockSoundsField != null && sunblockEntityField != null) {
+                Object soundsObj = sunblockSoundsField.get(null);
+                if (soundsObj instanceof Collection<?> sounds && !sounds.isEmpty()) {
+                    synchronized (sounds) {
+                        Iterator<?> it = sounds.iterator();
+                        while (it.hasNext()) {
+                            Object s = it.next();
+                            if (s == null) {
+                                continue;
+                            }
+                            Object ent = sunblockEntityField.get(s);
+                            if (clearAll || shouldClearEntity(ent, unloaded, activeLevel, false)) {
+                                if (sunblockStopMethod != null) {
+                                    try {
+                                        sunblockStopMethod.invoke(s);
+                                    } catch (Throwable ignored) {}
+                                }
+                                try {
+                                    sunblockEntityField.set(s, null);
+                                } catch (Throwable ignored) {}
+                                it.remove();
+                                cleared++;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            mowzieAudioDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Mowzie's Mobs audio/proxy cleanup: {}", t.toString());
+        }
+        return cleared;
+    }
+
+    private static Method findMethod(Class<?> cls, String name) {
+        Class<?> cur = cls;
+        while (cur != null && cur != Object.class) {
+            try {
+                return cur.getDeclaredMethod(name);
+            } catch (NoSuchMethodException ignored) {
+                cur = cur.getSuperclass();
+            }
+        }
+        return null;
     }
 
     private static boolean shouldClearEntity(Object entityObj, ClientLevel unloaded, ClientLevel activeLevel, boolean clearAll) {

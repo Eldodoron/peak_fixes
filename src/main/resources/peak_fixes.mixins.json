@@ -24,7 +24,8 @@
     "minecraft.SharedZipFileAccessMixin",
     "minecraft.FilePackResourcesIndexMixin",
     "reliquary.ReliquaryPotionMapMixin",
-    "gnkinetics.GearsRemapperMixin"
+    "gnkinetics.GearsRemapperMixin",
+    "twilightforest.TwilightForestRainCheckMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
@@ -52,7 +53,8 @@
     "mekanism.MekanismModelBakeMixin",
     "alexscaves.AlexsCavesModelBakeMixin",
     "sophisticatedbackpacks.SophisticatedBackpacksRenderInfoMixin",
-    "spatialgui.SpatialGuiCaptureFastPathMixin"
+    "spatialgui.SpatialGuiCaptureFastPathMixin",
+    "whitecap.WhitecapDimensionMixin"
   ],
   "injectors": {
     "defaultRequire": 0

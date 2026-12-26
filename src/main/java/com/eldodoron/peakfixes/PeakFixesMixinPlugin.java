@@ -238,6 +238,14 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         register(pkg + "spatialgui.SpatialGuiCaptureFastPathMixin",
                 "spatial_gui", PeakFixesConfig.FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE, "1.9.1", ModVersionRange.any(),
                 "org.tastytrash.spatialGUI.render.SpatialGUIRenderer", null, List.of());
+
+        register(pkg + "twilightforest.TwilightForestRainCheckMixin",
+                "twilightforest", PeakFixesConfig.FIX_TF_FAST_RAIN_CHECK, "4.8.3345", ModVersionRange.any(),
+                "twilightforest.asmhooks.BlockHooks", null, List.of());
+
+        register(pkg + "whitecap.WhitecapDimensionMixin",
+                "whitecap", PeakFixesConfig.FIX_WHITECAP_SKIP_NON_OCEAN_DIMS, "2.4.3", ModVersionRange.any(),
+                "dev.fallingcloud.whitecap.Whitecap", null, List.of());
     }
 
     private static void register(

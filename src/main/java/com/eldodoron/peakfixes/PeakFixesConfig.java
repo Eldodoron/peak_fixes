@@ -70,6 +70,8 @@ public final class PeakFixesConfig {
     public static final String FIX_SIMPLYMORE_FAST_ITEM_USE = "fix.simplymore.fast_item_use_tick";
     public static final String FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO = "fix.sophisticatedbackpacks.cache_render_info";
     public static final String FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE = "fix.spatial_gui.fast_should_capture";
+    public static final String FIX_TF_FAST_RAIN_CHECK = "fix.twilightforest.fast_rain_check";
+    public static final String FIX_WHITECAP_SKIP_NON_OCEAN_DIMS = "fix.whitecap.skip_non_ocean_dims";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -121,7 +123,9 @@ public final class PeakFixesConfig {
             FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK,
             FIX_SIMPLYMORE_FAST_ITEM_USE,
             FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO,
-            FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE
+            FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE,
+            FIX_TF_FAST_RAIN_CHECK,
+            FIX_WHITECAP_SKIP_NON_OCEAN_DIMS
     };
 
     private static Properties properties;
@@ -229,7 +233,9 @@ public final class PeakFixesConfig {
                 + FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK, "true") + "\n"
                 + FIX_SIMPLYMORE_FAST_ITEM_USE + "=" + props.getProperty(FIX_SIMPLYMORE_FAST_ITEM_USE, "true") + "\n"
                 + FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO + "=" + props.getProperty(FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO, "true") + "\n"
-                + FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE + "=" + props.getProperty(FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE, "true") + "\n";
+                + FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE + "=" + props.getProperty(FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE, "true") + "\n"
+                + FIX_TF_FAST_RAIN_CHECK + "=" + props.getProperty(FIX_TF_FAST_RAIN_CHECK, "true") + "\n"
+                + FIX_WHITECAP_SKIP_NON_OCEAN_DIMS + "=" + props.getProperty(FIX_WHITECAP_SKIP_NON_OCEAN_DIMS, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

@@ -20,7 +20,7 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Mowzie's Mobs** (`1.8.2`) | `MowzieModelAnimatorMixin` + `MowzieAnimatorTracker` | Clears retained `MMModelAnimator.entity` references held on singleton entity renderers when their `ClientLevel` unloads or on logout. |
 | **Citadel** (`2.7.6`) | `CitadelModelAnimatorMixin` + `CitadelAnimatorTracker` | Clears retained `ModelAnimator.entity` references held on singleton entity renderers (Alex's Mobs, Alex's Caves, Ice and Fire, and other Citadel mods) on dimension unload, 60-tick post-unload sweep, and logout, and guards `setAnimation` against null `entity`. |
 | **Unusual End** (`2.3.1-neo`) | `UnusualEndQueueMixin` + `UnusualEndClientWorkQueue` | Routes client-thread calls to `UnusualEnd.queueServerWork` onto a dedicated client tick queue (cleared on unload/logout), fixing the singleplayer server crash under C2ME strict random access when `EndstoneGolemEntityDiesProcedure` (and 58 other procedures) invokes `ClientLevel.playLocalSound` on the server thread. |
-| **Cataclysm / Mowzie's / BoMD / Loot Beams** | `BossRendererLeakCleaner` | Clears stale entity references held by singleton boss renderers (`Wadjet_Model.tail`, `ModelNaga.tail`, `RenderUmvuthi`, `RenderGeomancyBase`, `GeckoItemlayer`, `GauntletEnergyRenderer`, `GauntletOverlay`, `ObsidilithArmorRenderer`, `ObsidilithBoneLight`, `NoRedOnDeathOverlay`, `VoidBlossomBoneLight`) and invalidates `LBItemEntityCache` on dimension unload, 60-tick post-unload sweep, and logout. |
+| **Cataclysm / Mowzie's / BoMD / Loot Beams** | `BossRendererLeakCleaner` | Clears stale entity references held by singleton boss renderers (`Wadjet_Model.tail`, `ModelNaga.tail`, `RenderUmvuthi`, `RenderGeomancyBase`, `GeckoItemlayer`, `GauntletEnergyRenderer`, `GauntletOverlay`, `ObsidilithArmorRenderer`, `ObsidilithBoneLight`, `NoRedOnDeathOverlay`, `VoidBlossomBoneLight`), Mowzie's `BossMusicPlayer` (`BOSS_MUSICS`/`currentMusic`) and `ClientProxy` (`referencedMob`/`sunblockSounds`), and invalidates `LBItemEntityCache` on dimension unload, 60-tick post-unload sweep, and logout. |
 | **Hollowmarch** (`1.4.0`) | `HollowmarchBlessingMixin` | Checks for an enchanted helmet before `BlessingOfTheTidesHandler` calls `isInWaterRainOrBubble()` on every loaded entity. |
 | **Twilight Forest** (`4.8.3345`) | `TravellersGearEventsMixin` | Skips Traveller's Gear per-tick modifier and data-attachment checks on unarmored non-player mobs (with a single cleanup tick on unequip). |
 | **Caelus** (`7.0.1`) | `CaelusEventsMixin` | Skips `FALL_FLYING` attribute allocation and `canElytraFly` checks on non-player mobs with empty chest slots (with a single cleanup tick on unequip). |
@@ -56,6 +56,8 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Simply More** (`1.3.0_alpha`) | `SimplyMoreItemUseMixin` | Skips per-tick `HashMap` and `Usage` allocations in `PlayerItemUseManager.tick` when no players are tracked or actively using an item. |
 | **Sophisticated Backpacks** (`3.26.27`) | `SophisticatedBackpacksRenderInfoMixin` + `SophisticatedBackpacksRenderCache` | Bounded LRU cache (256 entries, cleared on unload/logout) mapping immutable `RENDER_INFO_TAG` components to deserialized `BackpackRenderInfo` instances. |
 | **Spatial GUI** (`1.9.1`) | `SpatialGuiCaptureFastPathMixin` | Checks `hookedScreen == Minecraft.screen` before calling `SpatialGUIClient.shouldHookScreen(hookedScreen)` in `shouldCapture()`. |
+| **Twilight Forest** (`4.8.3345`) | `TwilightForestRainCheckMixin` | Adds a `WORLD_SURFACE` heightmap fast-exit and reuses a single `MutableBlockPos` inside `BlockHooks.isRainingAt`, removing the vertical air scan and per-step `BlockPos` allocations. |
+| **Whitecap** (`2.4.3`) | `WhitecapDimensionMixin` | Stands Whitecap down outside the Overworld when `oceanOnly` is enabled (and no manual wave test is running), skipping frame and tick work in the Nether, Twilight Forest, and other non-ocean dimensions. |
 
 ## Configuration
 
@@ -112,6 +114,8 @@ fix.hollowmarch.fast_levitation_obelisk_check=true
 fix.simplymore.fast_item_use_tick=true
 fix.sophisticatedbackpacks.cache_render_info=true
 fix.spatial_gui.fast_should_capture=true
+fix.twilightforest.fast_rain_check=true
+fix.whitecap.skip_non_ocean_dims=true
 ```
 
 ## Safety on Mod Updates
@@ -127,7 +131,7 @@ Runtime-only cleaners in `ClientLeakCleanup` also use `ModVersionRange` (for exa
 Startup prints a concise summary line:
 
 ```text
-[PEAK Fixes] Initialized (applied=46, skipped_absent=0, skipped_version=0, skipped_signature=0, disabled=0).
+[PEAK Fixes] Initialized (applied=48, skipped_absent=0, skipped_version=0, skipped_signature=0, disabled=0).
 ```
 
 ## Building
@@ -138,4 +142,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.17.jar`
+Output JAR: `build/libs/peak_fixes-1.0.18.jar`
