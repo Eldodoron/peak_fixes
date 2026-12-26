@@ -35,8 +35,9 @@ public final class ClientLeakCleanup {
     private static boolean remnantAltarEnabled;
     private static boolean createSkyEnabled;
     private static boolean visualityEnabled;
+    private static boolean sbRenderCacheEnabled;
 
-    private static volatile boolean pendingFlywheelSweep = false;
+    private static volatile int postUnloadSweepTicks = 0;
 
     private ClientLeakCleanup() {}
 
@@ -65,11 +66,12 @@ public final class ClientLeakCleanup {
         remnantAltarEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE);
         createSkyEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
         visualityEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
+        sbRenderCacheEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO);
 
         if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
                 || flywheelEnabled || ieEnabled || fancymenuWidgetLeakEnabled
                 || sophisticatedCoreEnabled || soundsEnabled
-                || remnantAltarEnabled || createSkyEnabled || visualityEnabled) {
+                || remnantAltarEnabled || createSkyEnabled || visualityEnabled || sbRenderCacheEnabled) {
             NeoForge.EVENT_BUS.register(ClientLeakCleanup.class);
         }
     }
@@ -96,10 +98,11 @@ public final class ClientLeakCleanup {
         }
         if (emfCompatEnabled) {
             RemainingClientLeakCleaners.clearEmfRidesForLevel(unloaded);
+            postUnloadSweepTicks = 60;
         }
         if (flywheelEnabled) {
             RemainingClientLeakCleaners.clearFlywheelForLevel(unloaded);
-            pendingFlywheelSweep = true;
+            postUnloadSweepTicks = 60;
         }
         if (ieEnabled) {
             RemainingClientLeakCleaners.clearIeClientWireNetwork(unloaded);
@@ -122,15 +125,26 @@ public final class ClientLeakCleanup {
         if (visualityEnabled) {
             VisualityCache.invalidate();
         }
+        if (sbRenderCacheEnabled) {
+            SophisticatedBackpacksRenderCache.clear();
+        }
     }
 
     @SubscribeEvent
     public static void onClientTickPost(ClientTickEvent.Post event) {
-        if (!pendingFlywheelSweep) {
+        if (postUnloadSweepTicks <= 0) {
             return;
         }
-        pendingFlywheelSweep = false;
-        RemainingClientLeakCleaners.sweepStaleFlywheelClientLevels(Minecraft.getInstance().level);
+        int remaining = --postUnloadSweepTicks;
+        if (remaining == 59 || remaining == 40 || remaining == 0) {
+            ClientLevel active = Minecraft.getInstance().level;
+            if (flywheelEnabled) {
+                RemainingClientLeakCleaners.sweepStaleFlywheelClientLevels(active);
+            }
+            if (emfCompatEnabled) {
+                RemainingClientLeakCleaners.sweepStaleEmfRides(active);
+            }
+        }
     }
 
     @SubscribeEvent
@@ -188,7 +202,7 @@ public final class ClientLeakCleanup {
             RemainingClientLeakCleaners.clearSoundsStaticSlots();
         }
         if (flywheelEnabled) {
-            pendingFlywheelSweep = true;
+            postUnloadSweepTicks = 60;
             RemainingClientLeakCleaners.sweepStaleFlywheelClientLevels(null);
         }
         if (remnantAltarEnabled) {
@@ -199,6 +213,9 @@ public final class ClientLeakCleanup {
         }
         if (visualityEnabled) {
             VisualityCache.invalidate();
+        }
+        if (sbRenderCacheEnabled) {
+            SophisticatedBackpacksRenderCache.clear();
         }
     }
 }

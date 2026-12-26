@@ -15,6 +15,9 @@
     "sable.RapierBoxHandleMixin",
     "hollowmarch.HollowmarchBlessingMixin",
     "hollowmarch.HollowmarchSeaObeliskMixin",
+    "hollowmarch.HollowmarchTravelerObeliskMixin",
+    "hollowmarch.HollowmarchLevitationObeliskMixin",
+    "simplymore.SimplyMoreItemUseMixin",
     "twilightforest.TravellersGearEventsMixin",
     "caelus.CaelusEventsMixin",
     "curios.CuriosItemCacheKeyMixin",
@@ -45,7 +48,9 @@
     "alexsmobs.AlexsMobsModelBakeMixin",
     "twilightforest.TwilightForestModelBakeMixin",
     "mekanism.MekanismModelBakeMixin",
-    "alexscaves.AlexsCavesModelBakeMixin"
+    "alexscaves.AlexsCavesModelBakeMixin",
+    "sophisticatedbackpacks.SophisticatedBackpacksRenderInfoMixin",
+    "spatialgui.SpatialGuiCaptureFastPathMixin"
   ],
   "injectors": {
     "defaultRequire": 0

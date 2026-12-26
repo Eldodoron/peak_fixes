@@ -208,6 +208,28 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_MODEL_BAKE, "2.0.10", ModVersionRange.any(),
                 "com.github.alexmodguy.alexscaves.client.ClientProxy", null,
                 List.of("com.github.alexmodguy.alexscaves.client.model.baked.BakedModelShadeLayerFullbright"));
+
+        register(pkg + "hollowmarch.HollowmarchTravelerObeliskMixin",
+                "hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_TRAVELER_OBELISK, "1.4.0", ModVersionRange.any(),
+                "com.overyourhead.hollowmarch.common.block.obelisk.TravelerObeliskBlock$TravelerObeliskLogic", null,
+                List.of("com.overyourhead.hollowmarch.common.block.obelisk.TravelerObeliskBlock"));
+        register(pkg + "hollowmarch.HollowmarchLevitationObeliskMixin",
+                "hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK, "1.4.0", ModVersionRange.any(),
+                "com.overyourhead.hollowmarch.common.block.obelisk.LevitationObeliskBlock$LevitationLogic", null,
+                List.of("com.overyourhead.hollowmarch.common.block.obelisk.LevitationObeliskBlock"));
+
+        register(pkg + "simplymore.SimplyMoreItemUseMixin",
+                "simplymore", PeakFixesConfig.FIX_SIMPLYMORE_FAST_ITEM_USE, "1.3.0_alpha", ModVersionRange.any(),
+                "net.rosemarythyme.simplymore.world.PlayerItemUseManager", null, List.of());
+
+        register(pkg + "sophisticatedbackpacks.SophisticatedBackpacksRenderInfoMixin",
+                "sophisticatedbackpacks", PeakFixesConfig.FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO, "3.26.27", ModVersionRange.any(),
+                "net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackRenderInfo", null,
+                List.of("net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents"));
+
+        register(pkg + "spatialgui.SpatialGuiCaptureFastPathMixin",
+                "spatial_gui", PeakFixesConfig.FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE, "1.9.1", ModVersionRange.any(),
+                "org.tastytrash.spatialGUI.render.SpatialGUIRenderer", null, List.of());
     }
 
     private static void register(

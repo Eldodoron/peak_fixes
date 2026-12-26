@@ -48,6 +48,11 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Twilight Forest** (`4.8.3345`) | `TwilightForestModelBakeMixin` | Redirects `Set.stream()` inside `bakeCustomModels` to iterate registered leaves/bush/oreberry blocks and items with `containsKey` checks instead of scanning all 100k+ baked models. |
 | **Mekanism** (`10.7.19`) | `MekanismModelBakeMixin` | Iterates `customModels` directly (and cancels early when empty) instead of calling `models.replaceAll(...)` across every baked model. |
 | **Alex's Caves** (`2.0.10`) | `AlexsCavesModelBakeMixin` | Replaces the `models.keySet()` stream scan in `bakeModels` with `containsKey`-guarded `BuiltInRegistries` lookups matching `FULLBRIGHTS` prefixes. |
+| **Hollowmarch** (`1.4.0`) | `HollowmarchTravelerObeliskMixin` | Replaces `TravelerObeliskLogic.isPlayerInRadius`'s chunk-loading scan with the shared non-loading, palette-pruned `HollowmarchObeliskHelper` check. |
+| **Hollowmarch** (`1.4.0`) | `HollowmarchLevitationObeliskMixin` | Replaces `LevitationLogic.isPlayerInRadius`'s chunk-loading scan with the shared non-loading, palette-pruned `HollowmarchObeliskHelper` check. |
+| **Simply More** (`1.3.0_alpha`) | `SimplyMoreItemUseMixin` | Skips per-tick `HashMap` and `Usage` allocations in `PlayerItemUseManager.tick` when no players are tracked or actively using an item. |
+| **Sophisticated Backpacks** (`3.26.27`) | `SophisticatedBackpacksRenderInfoMixin` + `SophisticatedBackpacksRenderCache` | Bounded LRU cache (256 entries, cleared on unload/logout) mapping immutable `RENDER_INFO_TAG` components to deserialized `BackpackRenderInfo` instances. |
+| **Spatial GUI** (`1.9.1`) | `SpatialGuiCaptureFastPathMixin` | Checks `hookedScreen == Minecraft.screen` before calling `SpatialGUIClient.shouldHookScreen(hookedScreen)` in `shouldCapture()`. |
 
 ## Configuration
 
@@ -96,6 +101,11 @@ fix.alexsmobs.fast_model_bake=true
 fix.twilightforest.fast_model_bake=true
 fix.mekanism.fast_model_bake=true
 fix.alexscaves.fast_model_bake=true
+fix.hollowmarch.fast_traveler_obelisk_check=true
+fix.hollowmarch.fast_levitation_obelisk_check=true
+fix.simplymore.fast_item_use_tick=true
+fix.sophisticatedbackpacks.cache_render_info=true
+fix.spatial_gui.fast_should_capture=true
 ```
 
 ## Safety on Mod Updates
@@ -122,4 +132,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.14.jar`
+Output JAR: `build/libs/peak_fixes-1.0.15.jar`

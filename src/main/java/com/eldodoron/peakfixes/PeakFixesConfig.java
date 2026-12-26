@@ -62,6 +62,11 @@ public final class PeakFixesConfig {
     public static final String FIX_TWILIGHTFOREST_FAST_MODEL_BAKE = "fix.twilightforest.fast_model_bake";
     public static final String FIX_MEKANISM_FAST_MODEL_BAKE = "fix.mekanism.fast_model_bake";
     public static final String FIX_ALEXSCAVES_FAST_MODEL_BAKE = "fix.alexscaves.fast_model_bake";
+    public static final String FIX_HOLLOWMARCH_FAST_TRAVELER_OBELISK = "fix.hollowmarch.fast_traveler_obelisk_check";
+    public static final String FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK = "fix.hollowmarch.fast_levitation_obelisk_check";
+    public static final String FIX_SIMPLYMORE_FAST_ITEM_USE = "fix.simplymore.fast_item_use_tick";
+    public static final String FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO = "fix.sophisticatedbackpacks.cache_render_info";
+    public static final String FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE = "fix.spatial_gui.fast_should_capture";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -105,7 +110,12 @@ public final class PeakFixesConfig {
             FIX_ALEXSMOBS_FAST_MODEL_BAKE,
             FIX_TWILIGHTFOREST_FAST_MODEL_BAKE,
             FIX_MEKANISM_FAST_MODEL_BAKE,
-            FIX_ALEXSCAVES_FAST_MODEL_BAKE
+            FIX_ALEXSCAVES_FAST_MODEL_BAKE,
+            FIX_HOLLOWMARCH_FAST_TRAVELER_OBELISK,
+            FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK,
+            FIX_SIMPLYMORE_FAST_ITEM_USE,
+            FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO,
+            FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE
     };
 
     private static Properties properties;
@@ -205,7 +215,12 @@ public final class PeakFixesConfig {
                 + FIX_ALEXSMOBS_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_ALEXSMOBS_FAST_MODEL_BAKE, "true") + "\n"
                 + FIX_TWILIGHTFOREST_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_TWILIGHTFOREST_FAST_MODEL_BAKE, "true") + "\n"
                 + FIX_MEKANISM_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_MEKANISM_FAST_MODEL_BAKE, "true") + "\n"
-                + FIX_ALEXSCAVES_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_ALEXSCAVES_FAST_MODEL_BAKE, "true") + "\n";
+                + FIX_ALEXSCAVES_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_ALEXSCAVES_FAST_MODEL_BAKE, "true") + "\n"
+                + FIX_HOLLOWMARCH_FAST_TRAVELER_OBELISK + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_TRAVELER_OBELISK, "true") + "\n"
+                + FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK + "=" + props.getProperty(FIX_HOLLOWMARCH_FAST_LEVITATION_OBELISK, "true") + "\n"
+                + FIX_SIMPLYMORE_FAST_ITEM_USE + "=" + props.getProperty(FIX_SIMPLYMORE_FAST_ITEM_USE, "true") + "\n"
+                + FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO + "=" + props.getProperty(FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO, "true") + "\n"
+                + FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE + "=" + props.getProperty(FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

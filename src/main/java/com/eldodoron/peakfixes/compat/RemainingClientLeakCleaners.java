@@ -304,6 +304,40 @@ public final class RemainingClientLeakCleaners {
     }
 
     @SuppressWarnings("unchecked")
+    public static void sweepStaleEmfRides(ClientLevel activeLevel) {
+        if (emfDisabled) {
+            return;
+        }
+        if (!emfResolved) {
+            resolveEmf();
+            if (emfDisabled) {
+                return;
+            }
+        }
+        try {
+            Map<Object, Object> rides = (Map<Object, Object>) emfRidesField.get(null);
+            if (rides == null || rides.isEmpty()) {
+                return;
+            }
+            int removed = 0;
+            Iterator<Map.Entry<Object, Object>> it = rides.entrySet().iterator();
+            while (it.hasNext()) {
+                Object ride = it.next().getValue();
+                if (ride != null && emfRideLevelField.get(ride) instanceof ClientLevel cl && cl != activeLevel) {
+                    it.remove();
+                    removed++;
+                }
+            }
+            if (removed > 0) {
+                LOGGER.info("[PEAK Fixes] Swept {} stale EMF Compat SubLevelHeight entry(s).", removed);
+            }
+        } catch (Throwable t) {
+            emfDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling EMF Compat SubLevelHeight leak cleanup (sweep failed): {}", t.toString());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     public static void clearAllEmfRides() {
         if (emfDisabled) {
             return;
