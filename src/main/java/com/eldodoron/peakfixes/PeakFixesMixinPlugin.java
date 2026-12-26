@@ -112,6 +112,15 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "northstar.NorthstarSpaceSuitArmMixin",
                 new MixinRule("northstar", PeakFixesConfig.FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "0.6.6",
                         "com.lightning.northstar.client.renderer.armor.SpaceSuitFirstPersonRenderer"));
+        RULES.put(pkg + "minecraft.SharedZipFileAccessMixin",
+                new MixinRule("minecraft", PeakFixesConfig.FIX_MC_INDEX_ZIP_PACKS, "1.21.1",
+                        "net.minecraft.server.packs.FilePackResources$SharedZipFileAccess"));
+        RULES.put(pkg + "minecraft.FilePackResourcesIndexMixin",
+                new MixinRule("minecraft", PeakFixesConfig.FIX_MC_INDEX_ZIP_PACKS, "1.21.1",
+                        "net.minecraft.server.packs.FilePackResources"));
+        RULES.put(pkg + "veil.VeilVanillaShaderCompilerMixin",
+                new MixinRule("veil", PeakFixesConfig.FIX_VEIL_PARALLEL_VANILLA_SHADERS, "4.3.2",
+                        "foundry.veil.impl.client.render.dynamicbuffer.VanillaShaderCompiler"));
     }
 
     @Override
@@ -141,16 +150,20 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
             return false;
         }
 
-        ModFileInfo modInfo = loadingList.getModFileById(rule.modId());
-        if (modInfo == null) {
-            LOGGER.debug("[PEAK Fixes] Skipping {} (mod '{}' not installed).", mixinClassName, rule.modId());
-            return false;
-        }
-
-        String installedVersion = modInfo.versionString();
-        if (!installedVersion.startsWith(rule.testedVersion())) {
-            LOGGER.warn("[PEAK Fixes] Mod '{}' version '{}' differs from tested version '{}'; verifying target class '{}' before applying {}.",
-                    rule.modId(), installedVersion, rule.testedVersion(), rule.targetClass(), mixinClassName);
+        String installedVersion;
+        if ("minecraft".equals(rule.modId())) {
+            installedVersion = "1.21.1";
+        } else {
+            ModFileInfo modInfo = loadingList.getModFileById(rule.modId());
+            if (modInfo == null) {
+                LOGGER.debug("[PEAK Fixes] Skipping {} (mod '{}' not installed).", mixinClassName, rule.modId());
+                return false;
+            }
+            installedVersion = modInfo.versionString();
+            if (!installedVersion.startsWith(rule.testedVersion())) {
+                LOGGER.warn("[PEAK Fixes] Mod '{}' version '{}' differs from tested version '{}'; verifying target class '{}' before applying {}.",
+                        rule.modId(), installedVersion, rule.testedVersion(), rule.targetClass(), mixinClassName);
+            }
         }
 
         try {

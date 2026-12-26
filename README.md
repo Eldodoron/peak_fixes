@@ -38,6 +38,8 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **FancyMenu** (`3.9.14`) | `RemainingClientLeakCleaners` | Clears stale `VanillaWidgetElement`, `vanillaWidgetElements`, `cachedScreenWidgetMetas`, and `cachedTabNavigationBar` references from inactive `ScreenCustomizationLayer` instances on dimension unload, player clone, and logout. |
 | **Sophisticated Core** (`1.5.1`) | `RemainingClientLeakCleaners` | Nulls `LinkerCraftingDiagnostics.lastRequestedMenu` and resets diagnostic state on dimension unload, player clone, and logout (fixed upstream in `1.21.1-1.5.51.2541`; auto-skips cleanly once updated). |
 | **Sounds** (`2.4.22`) | `RemainingClientLeakCleaners` | Nulls `MixinStatics.CURRENT_SLOT` and `DELETE_ITEM_SLOT` on dimension unload, player clone, and logout. |
+| **Minecraft** (`1.21.1`) | `SharedZipFileAccessMixin` + `FilePackResourcesIndexMixin` + `ZipPackDirectoryIndex` | Builds one immutable, lock-free directory tree index per open `SharedZipFileAccess` (shared across base packs and all overlays) to serve `getResource`, `getNamespaces`, and `listResources` without repeated `ZipFile.entries()` central-directory scans or monitor contention. Preserves `FilePackResources.prefix` for 1.21.1 pack overlays and empty-path root enumeration. |
+| **Veil** (`4.3.2`) | `VeilVanillaShaderCompilerMixin` | Parallelizes `VanillaShaderCompiler.reload()` to `max(orig, min(4, max(1, cores / 2)))` normal-priority worker threads (up from `max(1, cores / 6)` at `MIN_PRIORITY`), synchronizes task polling to avoid iterator races, and filters malformed double-prefixed `shaders/core/shaders/core/` shader source paths. |
 
 ## Configuration
 
@@ -76,6 +78,8 @@ fix.immersiveengineering.fix_client_wire_network_leak=true
 fix.fancymenu.fix_widget_cache_leak=true
 fix.sophisticatedcore.fix_linker_diagnostics_leak=true
 fix.sounds.fix_static_slot_leak=true
+fix.minecraft.index_zip_resource_packs=true
+fix.veil.parallel_vanilla_shader_compile=true
 ```
 
 ## Safety on Mod Updates
@@ -90,4 +94,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.9.jar`
+Output JAR: `build/libs/peak_fixes-1.0.10.jar`

@@ -52,6 +52,8 @@ public final class PeakFixesConfig {
     public static final String FIX_FANCYMENU_WIDGET_CACHE_LEAK = "fix.fancymenu.fix_widget_cache_leak";
     public static final String FIX_SOPHISTICATED_CORE_LINKER_LEAK = "fix.sophisticatedcore.fix_linker_diagnostics_leak";
     public static final String FIX_SOUNDS_SLOT_LEAK = "fix.sounds.fix_static_slot_leak";
+    public static final String FIX_MC_INDEX_ZIP_PACKS = "fix.minecraft.index_zip_resource_packs";
+    public static final String FIX_VEIL_PARALLEL_VANILLA_SHADERS = "fix.veil.parallel_vanilla_shader_compile";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -85,7 +87,9 @@ public final class PeakFixesConfig {
             FIX_IE_WIRE_NETWORK_LEAK,
             FIX_FANCYMENU_WIDGET_CACHE_LEAK,
             FIX_SOPHISTICATED_CORE_LINKER_LEAK,
-            FIX_SOUNDS_SLOT_LEAK
+            FIX_SOUNDS_SLOT_LEAK,
+            FIX_MC_INDEX_ZIP_PACKS,
+            FIX_VEIL_PARALLEL_VANILLA_SHADERS
     };
 
     private static Properties properties;
@@ -173,7 +177,9 @@ public final class PeakFixesConfig {
                 + FIX_IE_WIRE_NETWORK_LEAK + "=" + props.getProperty(FIX_IE_WIRE_NETWORK_LEAK, "true") + "\n"
                 + FIX_FANCYMENU_WIDGET_CACHE_LEAK + "=" + props.getProperty(FIX_FANCYMENU_WIDGET_CACHE_LEAK, "true") + "\n"
                 + FIX_SOPHISTICATED_CORE_LINKER_LEAK + "=" + props.getProperty(FIX_SOPHISTICATED_CORE_LINKER_LEAK, "true") + "\n"
-                + FIX_SOUNDS_SLOT_LEAK + "=" + props.getProperty(FIX_SOUNDS_SLOT_LEAK, "true") + "\n";
+                + FIX_SOUNDS_SLOT_LEAK + "=" + props.getProperty(FIX_SOUNDS_SLOT_LEAK, "true") + "\n"
+                + FIX_MC_INDEX_ZIP_PACKS + "=" + props.getProperty(FIX_MC_INDEX_ZIP_PACKS, "true") + "\n"
+                + FIX_VEIL_PARALLEL_VANILLA_SHADERS + "=" + props.getProperty(FIX_VEIL_PARALLEL_VANILLA_SHADERS, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

@@ -17,7 +17,9 @@
     "hollowmarch.HollowmarchSeaObeliskMixin",
     "twilightforest.TravellersGearEventsMixin",
     "caelus.CaelusEventsMixin",
-    "curios.CuriosItemCacheKeyMixin"
+    "curios.CuriosItemCacheKeyMixin",
+    "minecraft.SharedZipFileAccessMixin",
+    "minecraft.FilePackResourcesIndexMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
@@ -34,7 +36,8 @@
     "cosycritters.CosyCrittersMothMixin",
     "visuality.VisualityEmitterCacheMixin",
     "spatialgui.SpatialGuiEssentialCompatMixin",
-    "northstar.NorthstarSpaceSuitArmMixin"
+    "northstar.NorthstarSpaceSuitArmMixin",
+    "veil.VeilVanillaShaderCompilerMixin"
   ],
   "injectors": {
     "defaultRequire": 0
