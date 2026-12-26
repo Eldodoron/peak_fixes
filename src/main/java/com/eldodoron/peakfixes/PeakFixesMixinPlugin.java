@@ -1,5 +1,7 @@
 package com.eldodoron.peakfixes;
 
+import com.eldodoron.peakfixes.guard.AsmTargetVerifier;
+import com.eldodoron.peakfixes.guard.ModVersionRange;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
 import org.objectweb.asm.tree.ClassNode;
@@ -7,144 +9,281 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-import org.spongepowered.asm.service.MixinService;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Version-aware, presence-checked Mixin plugin.
- * Automatically skips patches when target mods are absent (e.g., on PEAK-Lite)
- * or when a target class has been removed or refactored in an upstream update.
+ * Version-range-gated, ASM-signature-verified Mixin plugin.
+ * Skips patches automatically when mods are absent, disabled by config, outside
+ * their supported version range, or refactored upstream in an incompatible way.
  */
 public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
 
-    private record MixinRule(String modId, String configKey, String testedVersion, String targetClass) {}
+    private enum Status {
+        APPLIED,
+        DISABLED,
+        SKIPPED_ABSENT,
+        SKIPPED_VERSION,
+        SKIPPED_SIGNATURE
+    }
 
-    private static final Map<String, MixinRule> RULES = new HashMap<>();
+    public record MixinRule(
+            String mixinClass,
+            String modId,
+            String configKey,
+            String testedVersion,
+            ModVersionRange versionRange,
+            String targetClass,
+            String groupId,
+            List<String> extraClasses
+    ) {}
+
+    private record Decision(Status status, String logLevel, String message) {
+        boolean applied() {
+            return this.status == Status.APPLIED;
+        }
+    }
+
+    private static final Map<String, MixinRule> RULES = new LinkedHashMap<>();
+    private static final Map<String, List<MixinRule>> GROUPS = new LinkedHashMap<>();
+    private static final Map<String, Decision> DECISIONS = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> GROUP_RESULTS = new ConcurrentHashMap<>();
+    private static final Set<String> LOGGED_GROUPS = ConcurrentHashMap.newKeySet();
+
+    private static final String MINECRAFT_VERSION = "1.21.1";
 
     static {
         String pkg = "com.eldodoron.peakfixes.mixin.";
-        RULES.put(pkg + "shine.ShineResourceDefaultsMixin",
-                new MixinRule("shine", PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION, "2.0.2",
-                        "com.bloom.client.resource.ShineResourceDefaults"));
-        RULES.put(pkg + "shine.BloomSelectionMixin",
-                new MixinRule("shine", PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM, "2.0.2",
-                        "com.bloom.client.selection.BloomSelection"));
-        RULES.put(pkg + "dh.DhChunkPosHashMixin",
-                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_FAST_HASH, "3.5.0",
-                        "com.seibel.distanthorizons.core.pos.DhChunkPos"));
-        RULES.put(pkg + "dh.DhPriorityTaskPickerQueueMixin",
-                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_O1_QUEUE_SIZE, "3.5.0",
-                        "com.seibel.distanthorizons.core.util.threading.PriorityTaskPicker$Executor"));
-        RULES.put(pkg + "dh.DhQueueSpinThrottleMixin",
-                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_THROTTLE_QUEUE_SPIN, "3.5.0",
-                        "com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager"));
-        RULES.put(pkg + "dh.DhClientLevelWrapperUnloadMixin",
-                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0",
-                        "com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper_neoforge"));
-        RULES.put(pkg + "dh.DhLodQuadTreeCloseMixin",
-                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0",
-                        "com.seibel.distanthorizons.core.render.QuadTree.LodQuadTree"));
-        RULES.put(pkg + "punchy.PunchyClientMixin",
-                new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP, "3.2c",
-                        "punchy.client.PunchyClient"));
-        RULES.put(pkg + "punchy.PunchyResourceCacheMixin",
-                new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_CACHE_RESOURCE_SCANS, "3.2c",
-                        "punchy.client.PunchyClient"));
-        RULES.put(pkg + "punchy.PunchyArmLooksMixin",
-                new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK, "3.2c",
-                        "punchy.client.api.ArmLooks"));
-        RULES.put(pkg + "simplyswords.HivemindSwarmManagerMixin",
-                new MixinRule("simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND, "1.70.2",
-                        "net.sweenus.simplyswords.world.HivemindSwarmManager"));
-        RULES.put(pkg + "sable.SubLevelPhysicsSystemMixin",
-                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
-                        "dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem"));
-        RULES.put(pkg + "sable.RapierPhysicsPipelineMixin",
-                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
-                        "dev.ryanhcode.sable.physics.impl.rapier.RapierPhysicsPipeline"));
-        RULES.put(pkg + "sable.RapierRopeHandleMixin",
-                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
-                        "dev.ryanhcode.sable.physics.impl.rapier.rope.RapierRopeHandle"));
-        RULES.put(pkg + "sable.RapierBoxHandleMixin",
-                new MixinRule("sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6",
-                        "dev.ryanhcode.sable.physics.impl.rapier.box.RapierBoxHandle"));
-        RULES.put(pkg + "mowziesmobs.MowzieModelAnimatorMixin",
-                new MixinRule("mowziesmobs", PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK, "1.8.2",
-                        "com.bobmowzie.mowziesmobs.client.model.tools.MMModelAnimator"));
-        RULES.put(pkg + "hollowmarch.HollowmarchBlessingMixin",
-                new MixinRule("hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_BLESSING, "1.4.0",
-                        "com.overyourhead.hollowmarch.common.enchantment.BlessingOfTheTidesHandler"));
-        RULES.put(pkg + "twilightforest.TravellersGearEventsMixin",
-                new MixinRule("twilightforest", PeakFixesConfig.FIX_TF_SKIP_UNARMORED_TRAVELLERS, "4.8.3345",
-                        "twilightforest.events.TravellersGearEvents"));
-        RULES.put(pkg + "caelus.CaelusEventsMixin",
-                new MixinRule("caelus", PeakFixesConfig.FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "7.0.1",
-                        "com.illusivesoulworks.caelus.common.CaelusEvents"));
-        RULES.put(pkg + "remnantbosses.AltarPlacementGuideRendererMixin",
-                new MixinRule("remnant_bosses", PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE, "2.2.0",
-                        "com.nightbeam.remnants.client.AltarPlacementGuideRenderer"));
-        RULES.put(pkg + "createsky.CreateSkySurfaceMapMixin",
-                new MixinRule("createsky", PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN, "0.1.2",
-                        "com.createsky.client.SurfaceMap"));
-        RULES.put(pkg + "fancymenu.FancyMenuSeamlessCaptureMixin",
-                new MixinRule("fancymenu", PeakFixesConfig.FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE, "3.9.14",
-                        "de.keksuccino.fancymenu.customization.global.SeamlessWorldLoadingHandler"));
-        RULES.put(pkg + "cosycritters.CosyCrittersMothMixin",
-                new MixinRule("cosycritters", PeakFixesConfig.FIX_COSYCRITTERS_FAST_MOTH_CHECK, "0.3.3",
-                        "pigcart.cosycritters.CosyCritters"));
-        RULES.put(pkg + "visuality.VisualityEmitterCacheMixin",
-                new MixinRule("visuality", PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "3.0.0",
-                        "plus.dragons.visuality.config.BlockAmbientParticleConfig"));
-        RULES.put(pkg + "hollowmarch.HollowmarchSeaObeliskMixin",
-                new MixinRule("hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_SEA_OBELISK, "1.4.0",
-                        "com.overyourhead.hollowmarch.common.block.obelisk.SeaObeliskBlock$SeaObeliskLogic"));
-        RULES.put(pkg + "spatialgui.SpatialGuiEssentialCompatMixin",
-                new MixinRule("spatial_gui", PeakFixesConfig.FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK, "1.9.1",
-                        "org.tastytrash.spatialGUI.compat.EssentialCompat"));
-        RULES.put(pkg + "curios.CuriosItemCacheKeyMixin",
-                new MixinRule("curios", PeakFixesConfig.FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "9.6.1",
-                        "top.theillusivec4.curios.common.capability.CurioInventoryCapability"));
-        RULES.put(pkg + "northstar.NorthstarSpaceSuitArmMixin",
-                new MixinRule("northstar", PeakFixesConfig.FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "0.6.6",
-                        "com.lightning.northstar.client.renderer.armor.SpaceSuitFirstPersonRenderer"));
-        RULES.put(pkg + "minecraft.SharedZipFileAccessMixin",
-                new MixinRule("minecraft", PeakFixesConfig.FIX_MC_INDEX_ZIP_PACKS, "1.21.1",
-                        "net.minecraft.server.packs.FilePackResources$SharedZipFileAccess"));
-        RULES.put(pkg + "minecraft.FilePackResourcesIndexMixin",
-                new MixinRule("minecraft", PeakFixesConfig.FIX_MC_INDEX_ZIP_PACKS, "1.21.1",
-                        "net.minecraft.server.packs.FilePackResources"));
-        RULES.put(pkg + "veil.VeilVanillaShaderCompilerMixin",
-                new MixinRule("veil", PeakFixesConfig.FIX_VEIL_PARALLEL_VANILLA_SHADERS, "4.3.2",
-                        "foundry.veil.impl.client.render.dynamicbuffer.VanillaShaderCompiler"));
-        RULES.put(pkg + "reliquary.ReliquaryPotionMapMixin",
-                new MixinRule("reliquary", PeakFixesConfig.FIX_RELIQUARY_FAST_POTION_MAP, "2.0.77",
-                        "reliquary.util.potions.PotionMap"));
-        RULES.put(pkg + "multiplayerbosses.MultiplayerBossesConfigMixin",
-                new MixinRule("multiplayerbosses", PeakFixesConfig.FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "1.0.0",
-                        "co.basin.multiplayerbosses.client.ClientConfig"));
-        RULES.put(pkg + "gnkinetics.GearsRemapperMixin",
-                new MixinRule("gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0",
-                        "dev.lopyluna.gnkinetics.content.utils.GearsRemapper"));
-        RULES.put(pkg + "vanillabackport.VanillaBackportEmissiveModelMixin",
-                new MixinRule("vanillabackport", PeakFixesConfig.FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "1.1.7",
-                        "com.blackgear.vanillabackport.core.neoforge.emissive.EmissiveModelHandler"));
-        RULES.put(pkg + "alexsmobs.AlexsMobsModelBakeMixin",
-                new MixinRule("alexsmobs", PeakFixesConfig.FIX_ALEXSMOBS_FAST_MODEL_BAKE, "1.22.17",
-                        "com.github.alexthe666.alexsmobs.ClientProxy"));
-        RULES.put(pkg + "twilightforest.TwilightForestModelBakeMixin",
-                new MixinRule("twilightforest", PeakFixesConfig.FIX_TWILIGHTFOREST_FAST_MODEL_BAKE, "4.8.3345",
-                        "twilightforest.client.event.ClientRegistrationEvents"));
-        RULES.put(pkg + "mekanism.MekanismModelBakeMixin",
-                new MixinRule("mekanism", PeakFixesConfig.FIX_MEKANISM_FAST_MODEL_BAKE, "10.7",
-                        "mekanism.client.ClientRegistration"));
-        RULES.put(pkg + "alexscaves.AlexsCavesModelBakeMixin",
-                new MixinRule("alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_MODEL_BAKE, "2.0.10",
-                        "com.github.alexmodguy.alexscaves.client.ClientProxy"));
+
+        register(pkg + "shine.ShineResourceDefaultsMixin",
+                "shine", PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION, "2.0.2", ModVersionRange.any(),
+                "com.bloom.client.resource.ShineResourceDefaults", null, List.of());
+        register(pkg + "shine.BloomSelectionMixin",
+                "shine", PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM, "2.0.2", ModVersionRange.any(),
+                "com.bloom.client.selection.BloomSelection", null, List.of());
+
+        register(pkg + "dh.DhChunkPosHashMixin",
+                "distanthorizons", PeakFixesConfig.FIX_DH_FAST_HASH, "3.5.0", ModVersionRange.any(),
+                "com.seibel.distanthorizons.core.pos.DhChunkPos", null, List.of());
+        register(pkg + "dh.DhPriorityTaskPickerQueueMixin",
+                "distanthorizons", PeakFixesConfig.FIX_DH_O1_QUEUE_SIZE, "3.5.0", ModVersionRange.any(),
+                "com.seibel.distanthorizons.core.util.threading.PriorityTaskPicker$Executor", null, List.of());
+        register(pkg + "dh.DhQueueSpinThrottleMixin",
+                "distanthorizons", PeakFixesConfig.FIX_DH_THROTTLE_QUEUE_SPIN, "3.5.0", ModVersionRange.any(),
+                "com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager", null, List.of());
+        register(pkg + "dh.DhClientLevelWrapperUnloadMixin",
+                "distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0", ModVersionRange.any(),
+                "com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper_neoforge", null, List.of());
+        register(pkg + "dh.DhLodQuadTreeCloseMixin",
+                "distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0", ModVersionRange.any(),
+                "com.seibel.distanthorizons.core.render.QuadTree.LodQuadTree", null, List.of());
+
+        register(pkg + "punchy.PunchyClientMixin",
+                "punchy", PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP, "3.2c", ModVersionRange.any(),
+                "punchy.client.PunchyClient", null, List.of());
+        register(pkg + "punchy.PunchyResourceCacheMixin",
+                "punchy", PeakFixesConfig.FIX_PUNCHY_CACHE_RESOURCE_SCANS, "3.2c", ModVersionRange.any(),
+                "punchy.client.PunchyClient", null, List.of());
+        register(pkg + "punchy.PunchyArmLooksMixin",
+                "punchy", PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK, "3.2c", ModVersionRange.any(),
+                "punchy.client.api.ArmLooks", null, List.of());
+
+        register(pkg + "simplyswords.HivemindSwarmManagerMixin",
+                "simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_HIVEMIND, "1.70.2", ModVersionRange.any(),
+                "net.sweenus.simplyswords.world.HivemindSwarmManager", null, List.of());
+
+        register(pkg + "sable.SubLevelPhysicsSystemMixin",
+                "sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6", ModVersionRange.any(),
+                "dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem", "sable_empty_physics", List.of());
+        register(pkg + "sable.RapierPhysicsPipelineMixin",
+                "sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6", ModVersionRange.any(),
+                "dev.ryanhcode.sable.physics.impl.rapier.RapierPhysicsPipeline", "sable_empty_physics", List.of());
+        register(pkg + "sable.RapierRopeHandleMixin",
+                "sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6", ModVersionRange.any(),
+                "dev.ryanhcode.sable.physics.impl.rapier.rope.RapierRopeHandle", "sable_empty_physics", List.of());
+        register(pkg + "sable.RapierBoxHandleMixin",
+                "sable", PeakFixesConfig.FIX_SABLE_SKIP_EMPTY_PHYSICS, "2.0.6", ModVersionRange.any(),
+                "dev.ryanhcode.sable.physics.impl.rapier.box.RapierBoxHandle", "sable_empty_physics", List.of());
+
+        register(pkg + "mowziesmobs.MowzieModelAnimatorMixin",
+                "mowziesmobs", PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK, "1.8.2", ModVersionRange.any(),
+                "com.bobmowzie.mowziesmobs.client.model.tools.MMModelAnimator", null, List.of());
+
+        register(pkg + "hollowmarch.HollowmarchBlessingMixin",
+                "hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_BLESSING, "1.4.0", ModVersionRange.any(),
+                "com.overyourhead.hollowmarch.common.enchantment.BlessingOfTheTidesHandler", null, List.of());
+        register(pkg + "hollowmarch.HollowmarchSeaObeliskMixin",
+                "hollowmarch", PeakFixesConfig.FIX_HOLLOWMARCH_FAST_SEA_OBELISK, "1.4.0", ModVersionRange.any(),
+                "com.overyourhead.hollowmarch.common.block.obelisk.SeaObeliskBlock$SeaObeliskLogic", null, List.of());
+
+        register(pkg + "twilightforest.TravellersGearEventsMixin",
+                "twilightforest", PeakFixesConfig.FIX_TF_SKIP_UNARMORED_TRAVELLERS, "4.8.3345", ModVersionRange.any(),
+                "twilightforest.events.TravellersGearEvents", null, List.of());
+        register(pkg + "twilightforest.TwilightForestModelBakeMixin",
+                "twilightforest", PeakFixesConfig.FIX_TWILIGHTFOREST_FAST_MODEL_BAKE, "4.8.3345", ModVersionRange.any(),
+                "twilightforest.client.event.ClientRegistrationEvents", null, List.of());
+
+        register(pkg + "caelus.CaelusEventsMixin",
+                "caelus", PeakFixesConfig.FIX_CAELUS_SKIP_EMPTY_CHEST_MOBS, "7.0.1", ModVersionRange.any(),
+                "com.illusivesoulworks.caelus.common.CaelusEvents", null, List.of());
+
+        register(pkg + "remnantbosses.AltarPlacementGuideRendererMixin",
+                "remnant_bosses", PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE, "2.2.0", ModVersionRange.any(),
+                "com.nightbeam.remnants.client.AltarPlacementGuideRenderer", null, List.of());
+
+        register(pkg + "createsky.CreateSkySurfaceMapMixin",
+                "createsky", PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN, "0.1.2", ModVersionRange.any(),
+                "com.createsky.client.SurfaceMap", null, List.of());
+
+        register(pkg + "fancymenu.FancyMenuSeamlessCaptureMixin",
+                "fancymenu", PeakFixesConfig.FIX_FANCYMENU_THROTTLE_SEAMLESS_CAPTURE, "3.9.14", ModVersionRange.any(),
+                "de.keksuccino.fancymenu.customization.global.SeamlessWorldLoadingHandler", null, List.of());
+
+        register(pkg + "cosycritters.CosyCrittersMothMixin",
+                "cosycritters", PeakFixesConfig.FIX_COSYCRITTERS_FAST_MOTH_CHECK, "0.3.3", ModVersionRange.any(),
+                "pigcart.cosycritters.CosyCritters", null, List.of());
+
+        register(pkg + "visuality.VisualityEmitterCacheMixin",
+                "visuality", PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS, "3.0.0", ModVersionRange.any(),
+                "plus.dragons.visuality.config.BlockAmbientParticleConfig", null, List.of());
+
+        register(pkg + "spatialgui.SpatialGuiEssentialCompatMixin",
+                "spatial_gui", PeakFixesConfig.FIX_SPATIAL_GUI_SKIP_ESSENTIAL_STACKWALK, "1.9.1", ModVersionRange.any(),
+                "org.tastytrash.spatialGUI.compat.EssentialCompat", null, List.of());
+
+        register(pkg + "curios.CuriosItemCacheKeyMixin",
+                "curios", PeakFixesConfig.FIX_CURIOS_CACHE_ITEM_LOOKUP_KEYS, "9.6.1", ModVersionRange.any(),
+                "top.theillusivec4.curios.common.capability.CurioInventoryCapability", null, List.of());
+
+        register(pkg + "northstar.NorthstarSpaceSuitArmMixin",
+                "northstar", PeakFixesConfig.FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "0.6.6", ModVersionRange.any(),
+                "com.lightning.northstar.client.renderer.armor.SpaceSuitFirstPersonRenderer", null, List.of());
+
+        register(pkg + "minecraft.SharedZipFileAccessMixin",
+                "minecraft", PeakFixesConfig.FIX_MC_INDEX_ZIP_PACKS, "1.21.1", ModVersionRange.exact("1.21.1"),
+                "net.minecraft.server.packs.FilePackResources$SharedZipFileAccess", "mc_zip_index", List.of());
+        register(pkg + "minecraft.FilePackResourcesIndexMixin",
+                "minecraft", PeakFixesConfig.FIX_MC_INDEX_ZIP_PACKS, "1.21.1", ModVersionRange.exact("1.21.1"),
+                "net.minecraft.server.packs.FilePackResources", "mc_zip_index", List.of());
+
+        register(pkg + "veil.VeilVanillaShaderCompilerMixin",
+                "veil", PeakFixesConfig.FIX_VEIL_PARALLEL_VANILLA_SHADERS, "4.3.2", ModVersionRange.any(),
+                "foundry.veil.impl.client.render.dynamicbuffer.VanillaShaderCompiler", null, List.of());
+
+        register(pkg + "reliquary.ReliquaryPotionMapMixin",
+                "reliquary", PeakFixesConfig.FIX_RELIQUARY_FAST_POTION_MAP, "2.0.77", ModVersionRange.any(),
+                "reliquary.util.potions.PotionMap", null, List.of());
+
+        register(pkg + "multiplayerbosses.MultiplayerBossesConfigMixin",
+                "multiplayerbosses", PeakFixesConfig.FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "1.0.0", ModVersionRange.any(),
+                "co.basin.multiplayerbosses.client.ClientConfig", null, List.of());
+
+        register(pkg + "gnkinetics.GearsRemapperMixin",
+                "gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0m", ModVersionRange.any(),
+                "dev.lopyluna.gnkinetics.content.utils.GearsRemapper", null, List.of());
+
+        register(pkg + "vanillabackport.VanillaBackportEmissiveModelMixin",
+                "vanillabackport", PeakFixesConfig.FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "1.1.7.10", ModVersionRange.any(),
+                "com.blackgear.vanillabackport.core.neoforge.emissive.EmissiveModelHandler", null,
+                List.of("com.blackgear.vanillabackport.core.neoforge.emissive.EmissiveModelWrapper"));
+
+        register(pkg + "alexsmobs.AlexsMobsModelBakeMixin",
+                "alexsmobs", PeakFixesConfig.FIX_ALEXSMOBS_FAST_MODEL_BAKE, "1.22.17", ModVersionRange.any(),
+                "com.github.alexthe666.alexsmobs.ClientProxy", null,
+                List.of("com.github.alexthe666.alexsmobs.client.render.item.GhostlyPickaxeBakedModel"));
+
+        register(pkg + "mekanism.MekanismModelBakeMixin",
+                "mekanism", PeakFixesConfig.FIX_MEKANISM_FAST_MODEL_BAKE, "10.7.19", ModVersionRange.any(),
+                "mekanism.client.ClientRegistration", null,
+                List.of("mekanism.client.ClientRegistration$CustomModelRegistryObject"));
+
+        register(pkg + "alexscaves.AlexsCavesModelBakeMixin",
+                "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_MODEL_BAKE, "2.0.10", ModVersionRange.any(),
+                "com.github.alexmodguy.alexscaves.client.ClientProxy", null,
+                List.of("com.github.alexmodguy.alexscaves.client.model.baked.BakedModelShadeLayerFullbright"));
+    }
+
+    private static void register(
+            String mixinClass,
+            String modId,
+            String configKey,
+            String testedVersion,
+            ModVersionRange versionRange,
+            String targetClass,
+            String groupId,
+            List<String> extraClasses
+    ) {
+        MixinRule rule = new MixinRule(
+                mixinClass,
+                modId,
+                configKey,
+                testedVersion,
+                versionRange != null ? versionRange : ModVersionRange.any(),
+                targetClass,
+                groupId,
+                extraClasses != null ? extraClasses : Collections.emptyList()
+        );
+        RULES.put(mixinClass, rule);
+        if (groupId != null && !groupId.isEmpty()) {
+            GROUPS.computeIfAbsent(groupId, k -> new ArrayList<>()).add(rule);
+        }
+    }
+
+    public static boolean isConfigPatchApplied(String configKey) {
+        for (MixinRule rule : RULES.values()) {
+            if (rule.configKey().equals(configKey)) {
+                Decision decision = DECISIONS.get(rule.mixinClass());
+                if (decision != null && decision.applied()) {
+                    if (rule.groupId() == null) {
+                        return true;
+                    }
+                    if (Boolean.TRUE.equals(GROUP_RESULTS.get(rule.groupId()))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static String formatStartupSummary() {
+        int applied = 0;
+        int disabled = 0;
+        int skippedAbsent = 0;
+        int skippedVersion = 0;
+        int skippedSignature = 0;
+
+        for (MixinRule rule : RULES.values()) {
+            Decision decision = DECISIONS.get(rule.mixinClass());
+            if (decision == null) {
+                continue;
+            }
+            if (rule.groupId() != null && Boolean.FALSE.equals(GROUP_RESULTS.get(rule.groupId()))) {
+                if (decision.applied()) {
+                    skippedSignature++;
+                    continue;
+                }
+            }
+            switch (decision.status()) {
+                case APPLIED -> applied++;
+                case DISABLED -> disabled++;
+                case SKIPPED_ABSENT -> skippedAbsent++;
+                case SKIPPED_VERSION -> skippedVersion++;
+                case SKIPPED_SIGNATURE -> skippedSignature++;
+            }
+        }
+        return "applied=" + applied
+                + ", skipped_absent=" + skippedAbsent
+                + ", skipped_version=" + skippedVersion
+                + ", skipped_signature=" + skippedSignature
+                + ", disabled=" + disabled;
     }
 
     @Override
@@ -164,46 +303,126 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
             return true;
         }
 
+        if (rule.groupId() != null) {
+            boolean groupOk = evaluateGroup(rule.groupId());
+            if (!groupOk) {
+                return false;
+            }
+            Decision d = DECISIONS.get(mixinClassName);
+            return d != null && d.applied();
+        }
+
+        Decision d = evaluateRule(rule);
+        logDecision(d);
+        return d.applied();
+    }
+
+    private boolean evaluateGroup(String groupId) {
+        Boolean cached = GROUP_RESULTS.get(groupId);
+        if (cached != null) {
+            return cached;
+        }
+
+        List<MixinRule> members = GROUPS.getOrDefault(groupId, Collections.emptyList());
+        String failReason = null;
+        String failLevel = "INFO";
+        boolean allOk = true;
+
+        for (MixinRule member : members) {
+            Decision d = evaluateRule(member);
+            if (!d.applied() && allOk) {
+                allOk = false;
+                failReason = d.message();
+                failLevel = d.logLevel();
+            }
+        }
+
+        GROUP_RESULTS.put(groupId, allOk);
+        if (LOGGED_GROUPS.add(groupId)) {
+            if (allOk) {
+                for (MixinRule member : members) {
+                    Decision d = DECISIONS.get(member.mixinClass());
+                    if (d != null) {
+                        logDecision(d);
+                    }
+                }
+            } else if ("WARN".equals(failLevel)) {
+                LOGGER.warn("[PEAK Fixes] Skipping group '{}' ({} member(s)): {}", groupId, members.size(), failReason);
+            } else if ("DEBUG".equals(failLevel)) {
+                LOGGER.debug("[PEAK Fixes] Skipping group '{}' ({} member(s)): {}", groupId, members.size(), failReason);
+            } else {
+                LOGGER.info("[PEAK Fixes] Skipping group '{}' ({} member(s)): {}", groupId, members.size(), failReason);
+            }
+        }
+        return allOk;
+    }
+
+    private Decision evaluateRule(MixinRule rule) {
+        Decision cached = DECISIONS.get(rule.mixinClass());
+        if (cached != null) {
+            return cached;
+        }
+
+        Decision decision = computeDecision(rule);
+        DECISIONS.put(rule.mixinClass(), decision);
+        return decision;
+    }
+
+    private Decision computeDecision(MixinRule rule) {
         if (!PeakFixesConfig.isEnabled(rule.configKey())) {
-            LOGGER.info("[PEAK Fixes] Skipping {} (disabled by config key {}).", mixinClassName, rule.configKey());
-            return false;
+            return new Decision(Status.DISABLED, "INFO",
+                    "Skipping " + rule.mixinClass() + " (disabled by config key " + rule.configKey() + ").");
         }
 
         LoadingModList loadingList = LoadingModList.get();
         if (loadingList == null) {
-            return false;
+            return new Decision(Status.SKIPPED_ABSENT, "DEBUG",
+                    "Skipping " + rule.mixinClass() + " (LoadingModList unavailable).");
         }
 
+        boolean isMinecraft = "minecraft".equals(rule.modId());
         String installedVersion;
-        if ("minecraft".equals(rule.modId())) {
-            installedVersion = "1.21.1";
+        if (isMinecraft) {
+            installedVersion = MINECRAFT_VERSION;
         } else {
             ModFileInfo modInfo = loadingList.getModFileById(rule.modId());
             if (modInfo == null) {
-                LOGGER.debug("[PEAK Fixes] Skipping {} (mod '{}' not installed).", mixinClassName, rule.modId());
-                return false;
+                return new Decision(Status.SKIPPED_ABSENT, "DEBUG",
+                        "Skipping " + rule.mixinClass() + " (mod '" + rule.modId() + "' not installed).");
             }
             installedVersion = modInfo.versionString();
-            if (!installedVersion.startsWith(rule.testedVersion())) {
-                LOGGER.warn("[PEAK Fixes] Mod '{}' version '{}' differs from tested version '{}'; verifying target class '{}' before applying {}.",
-                        rule.modId(), installedVersion, rule.testedVersion(), rule.targetClass(), mixinClassName);
-            }
         }
 
-        try {
-            ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(rule.targetClass());
-            if (node == null) {
-                LOGGER.warn("[PEAK Fixes] Skipping {} (target class '{}' returned null).", mixinClassName, rule.targetClass());
-                return false;
-            }
-        } catch (Exception e) {
-            LOGGER.warn("[PEAK Fixes] Skipping {} (target class '{}' not accessible: {}).",
-                    mixinClassName, rule.targetClass(), e.getMessage());
-            return false;
+        if (!rule.versionRange().matches(installedVersion, isMinecraft)) {
+            return new Decision(Status.SKIPPED_VERSION, "INFO",
+                    "Skipping " + rule.mixinClass() + " (mod '" + rule.modId() + "' v" + installedVersion
+                            + " outside supported range " + rule.versionRange() + ").");
         }
 
-        LOGGER.info("[PEAK Fixes] Applying {} (mod '{}' v{}).", mixinClassName, rule.modId(), installedVersion);
-        return true;
+        AsmTargetVerifier.Result result = AsmTargetVerifier.verify(
+                rule.targetClass(), rule.mixinClass(), rule.extraClasses());
+        if (!result.ok()) {
+            return new Decision(Status.SKIPPED_SIGNATURE, "WARN",
+                    "Skipping " + rule.mixinClass() + " (mod '" + rule.modId() + "' v" + installedVersion
+                            + " bytecode mismatch: " + result.reason() + ").");
+        }
+
+        boolean exactMatch = rule.versionRange().matchesExactVersion(installedVersion, rule.testedVersion(), isMinecraft);
+        if (exactMatch) {
+            return new Decision(Status.APPLIED, "INFO",
+                    "Applying " + rule.mixinClass() + " (mod '" + rule.modId() + "' v" + installedVersion + ").");
+        }
+        return new Decision(Status.APPLIED, "INFO",
+                "Applying " + rule.mixinClass() + " (mod '" + rule.modId() + "' v" + installedVersion
+                        + ", tested on " + rule.testedVersion() + ", bytecode signatures verified).");
+    }
+
+    private static void logDecision(Decision d) {
+        switch (d.logLevel()) {
+            case "WARN" -> LOGGER.warn("[PEAK Fixes] {}", d.message());
+            case "DEBUG" -> LOGGER.debug("[PEAK Fixes] {}", d.message());
+            default -> LOGGER.info("[PEAK Fixes] {}", d.message());
+        }
     }
 
     @Override

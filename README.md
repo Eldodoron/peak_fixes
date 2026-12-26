@@ -100,7 +100,19 @@ fix.alexscaves.fast_model_bake=true
 
 ## Safety on Mod Updates
 
-`PeakFixesMixinPlugin` checks both `LoadingModList` presence and target class existence via ASM before applying any Mixin. Missing mods (for example on PEAK-Lite) or refactored upstream classes are skipped cleanly with a log message instead of crashing startup.
+`PeakFixesMixinPlugin` combines three layers before applying any patch:
+
+1. **Version-range gating (`ModVersionRange`)**: Supports SemVer, Maven-style bounds (`[min,max)`, `(,max)`, `[exact]`, `*`), and Minecraft mod version formats (`3.2c`, `1.21.1-1.5.53.2551`, `2.0.2+1.21.1-neoforge`, `1.70.2-1.21.1`). Patches for bugs fixed upstream can be kept gated to `(,fixedVersion)` so older modpacks still get the fix while updated packs skip it cleanly. When a mod refactors a class while keeping a bug, a V1 (`(,refactor)`) and V2 (`[refactor,)`) Mixin can coexist under the same config toggle.
+2. **Pure-ASM bytecode verification (`AsmTargetVerifier`)**: Without loading target classes into the JVM, inspects `@Shadow` fields/methods, `@Overwrite` methods, `@Inject`/`@Redirect`/`@ModifyArgs`/`@ModifyConstant`/`@ModifyVariable` target methods, `INVOKE`/`NEW` targets, constants, and reflective helper classes. The temporary `ClassNode` cache is cleared right after Mixin loading in `PeakFixesMod`.
+3. **Atomic multi-Mixin groups**: Coupled Mixins (currently `sable_empty_physics` and `mc_zip_index`) are evaluated together; if any member is disabled, absent, out of range, or fails bytecode verification, the entire group skips together.
+
+Runtime-only cleaners in `ClientLeakCleanup` also use `ModVersionRange` (for example, Sophisticated Core is gated to `(,1.5.51)`), and event trackers like `SimplySwordsTracker` only register when their backing Mixin actually applied.
+
+Startup prints a concise summary line:
+
+```text
+[PEAK Fixes] Initialized (applied=39, skipped_absent=0, skipped_version=0, skipped_signature=0, disabled=0).
+```
 
 ## Building
 
@@ -110,4 +122,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.13.jar`
+Output JAR: `build/libs/peak_fixes-1.0.14.jar`

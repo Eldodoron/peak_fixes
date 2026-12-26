@@ -1,6 +1,9 @@
 package com.eldodoron.peakfixes.compat;
 
 import com.eldodoron.peakfixes.PeakFixesConfig;
+import com.eldodoron.peakfixes.PeakFixesMixinPlugin;
+import com.eldodoron.peakfixes.PeakFixesMod;
+import com.eldodoron.peakfixes.guard.ModVersionRange;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.bus.api.EventPriority;
@@ -16,6 +19,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
  * {@code LocalPlayer} references on dimension changes and disconnect.
  */
 public final class ClientLeakCleanup {
+    private static final ModVersionRange SOPHISTICATED_CORE_RANGE = ModVersionRange.below("1.5.51");
+
     private static boolean punchyEnabled;
     private static boolean dhEnabled;
     private static boolean mowzieEnabled;
@@ -37,20 +42,29 @@ public final class ClientLeakCleanup {
 
     public static void register() {
         ModList mods = ModList.get();
-        punchyEnabled = mods.isLoaded("punchy") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK);
+        punchyEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_PUNCHY_ARM_LOOKS_LEAK);
         dhEnabled = mods.isLoaded("distanthorizons") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK);
-        mowzieEnabled = mods.isLoaded("mowziesmobs") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK);
+        mowzieEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_MOWZIE_ANIMATOR_LEAK);
         tnmEnabled = mods.isLoaded("touch_n_motion") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_TNM_ENTITY_STATES_LEAK);
         perceptionEnabled = mods.isLoaded("perception") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_PERCEPTION_SHAKE_LEAK);
         emfCompatEnabled = mods.isLoaded("emf_compat_core") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_EMF_COMPAT_RIDE_LEAK);
         flywheelEnabled = mods.isLoaded("flywheel") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FLYWHEEL_STALE_LEVEL_LEAK);
         ieEnabled = mods.isLoaded("immersiveengineering") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_IE_WIRE_NETWORK_LEAK);
         fancymenuWidgetLeakEnabled = mods.isLoaded("fancymenu") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FANCYMENU_WIDGET_CACHE_LEAK);
-        sophisticatedCoreEnabled = mods.isLoaded("sophisticatedcore") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOPHISTICATED_CORE_LINKER_LEAK);
+        if (mods.isLoaded("sophisticatedcore") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOPHISTICATED_CORE_LINKER_LEAK)) {
+            if (ModVersionRange.isLoadedModInRange("sophisticatedcore", SOPHISTICATED_CORE_RANGE)) {
+                sophisticatedCoreEnabled = true;
+            } else {
+                String scVersion = ModVersionRange.getLoadedModVersion("sophisticatedcore");
+                PeakFixesMod.LOGGER.info("[PEAK Fixes] Skipping Sophisticated Core cleaner (mod 'sophisticatedcore' v{} outside supported range {}; fixed upstream).",
+                        scVersion, SOPHISTICATED_CORE_RANGE);
+                sophisticatedCoreEnabled = false;
+            }
+        }
         soundsEnabled = mods.isLoaded("sounds") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOUNDS_SLOT_LEAK);
-        remnantAltarEnabled = mods.isLoaded("remnant_bosses") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE);
-        createSkyEnabled = mods.isLoaded("createsky") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
-        visualityEnabled = mods.isLoaded("visuality") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
+        remnantAltarEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE);
+        createSkyEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
+        visualityEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
 
         if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
                 || flywheelEnabled || ieEnabled || fancymenuWidgetLeakEnabled
