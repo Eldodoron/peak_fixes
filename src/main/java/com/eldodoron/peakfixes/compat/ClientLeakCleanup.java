@@ -25,6 +25,8 @@ public final class ClientLeakCleanup {
     private static boolean flywheelEnabled;
     private static boolean ieEnabled;
     private static boolean fancymenuWidgetLeakEnabled;
+    private static boolean sophisticatedCoreEnabled;
+    private static boolean soundsEnabled;
     private static boolean remnantAltarEnabled;
     private static boolean createSkyEnabled;
     private static boolean visualityEnabled;
@@ -44,12 +46,15 @@ public final class ClientLeakCleanup {
         flywheelEnabled = mods.isLoaded("flywheel") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FLYWHEEL_STALE_LEVEL_LEAK);
         ieEnabled = mods.isLoaded("immersiveengineering") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_IE_WIRE_NETWORK_LEAK);
         fancymenuWidgetLeakEnabled = mods.isLoaded("fancymenu") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FANCYMENU_WIDGET_CACHE_LEAK);
+        sophisticatedCoreEnabled = mods.isLoaded("sophisticatedcore") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOPHISTICATED_CORE_LINKER_LEAK);
+        soundsEnabled = mods.isLoaded("sounds") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOUNDS_SLOT_LEAK);
         remnantAltarEnabled = mods.isLoaded("remnant_bosses") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_REMNANT_CACHE_ALTAR_GUIDE);
         createSkyEnabled = mods.isLoaded("createsky") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
         visualityEnabled = mods.isLoaded("visuality") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
 
         if (punchyEnabled || dhEnabled || mowzieEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
                 || flywheelEnabled || ieEnabled || fancymenuWidgetLeakEnabled
+                || sophisticatedCoreEnabled || soundsEnabled
                 || remnantAltarEnabled || createSkyEnabled || visualityEnabled) {
             NeoForge.EVENT_BUS.register(ClientLeakCleanup.class);
         }
@@ -88,6 +93,12 @@ public final class ClientLeakCleanup {
         if (fancymenuWidgetLeakEnabled) {
             RemainingClientLeakCleaners.clearFancyMenuStaleWidgetCaches();
         }
+        if (sophisticatedCoreEnabled) {
+            RemainingClientLeakCleaners.clearSophisticatedCoreLinkerDiagnostics();
+        }
+        if (soundsEnabled) {
+            RemainingClientLeakCleaners.clearSoundsStaticSlots();
+        }
         if (remnantAltarEnabled) {
             AltarGuideCache.clear();
         }
@@ -122,6 +133,12 @@ public final class ClientLeakCleanup {
         if (fancymenuWidgetLeakEnabled) {
             RemainingClientLeakCleaners.clearFancyMenuStaleWidgetCaches();
         }
+        if (sophisticatedCoreEnabled) {
+            RemainingClientLeakCleaners.clearSophisticatedCoreLinkerDiagnostics();
+        }
+        if (soundsEnabled) {
+            RemainingClientLeakCleaners.clearSoundsStaticSlots();
+        }
     }
 
     @SubscribeEvent
@@ -149,6 +166,12 @@ public final class ClientLeakCleanup {
         }
         if (fancymenuWidgetLeakEnabled) {
             RemainingClientLeakCleaners.clearFancyMenuStaleWidgetCaches();
+        }
+        if (sophisticatedCoreEnabled) {
+            RemainingClientLeakCleaners.clearSophisticatedCoreLinkerDiagnostics();
+        }
+        if (soundsEnabled) {
+            RemainingClientLeakCleaners.clearSoundsStaticSlots();
         }
         if (flywheelEnabled) {
             pendingFlywheelSweep = true;

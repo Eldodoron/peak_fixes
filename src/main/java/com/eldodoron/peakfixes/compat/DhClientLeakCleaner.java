@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Purges stale {@code ClientLevelWrapper_neoforge} entries from Distant Horizons'
@@ -46,6 +47,17 @@ public final class DhClientLeakCleaner {
     private static Field queuedChunkCacheField;
     private static Method cacheAsMapMethod;
     private static Field chunkWrappedLevelField;
+
+    private static volatile boolean quadTreeResolved = false;
+    private static volatile boolean quadTreeDisabled = false;
+    private static Field qtTreeTickLockField;
+    private static Field qtEnabledSectionLockField;
+    private static Field qtEnabledSectionsField;
+    private static Field qtAltEnabledSectionsField;
+    private static Field qtDebugNodeListField;
+    private static Field qtBeaconListField;
+    private static Field qtTickNodeHolderField;
+    private static Method qtTickNodeHolderClearMethod;
 
     private DhClientLeakCleaner() {}
 
@@ -438,6 +450,102 @@ public final class DhClientLeakCleaner {
         try {
             wrapperClearColorCacheMethod.invoke(wrapper);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static synchronized void resolveQuadTreeFields() {
+        if (quadTreeResolved || quadTreeDisabled) {
+            return;
+        }
+        try {
+            Class<?> quadTreeClass = Class.forName("com.seibel.distanthorizons.core.render.QuadTree.LodQuadTree");
+            qtTreeTickLockField = quadTreeClass.getDeclaredField("treeTickLock");
+            qtTreeTickLockField.setAccessible(true);
+            qtEnabledSectionLockField = quadTreeClass.getDeclaredField("enabledRenderSectionLock");
+            qtEnabledSectionLockField.setAccessible(true);
+            qtEnabledSectionsField = quadTreeClass.getDeclaredField("enabledSections");
+            qtEnabledSectionsField.setAccessible(true);
+            qtAltEnabledSectionsField = quadTreeClass.getDeclaredField("altEnabledSections");
+            qtAltEnabledSectionsField.setAccessible(true);
+            qtDebugNodeListField = quadTreeClass.getDeclaredField("debugNodeList");
+            qtDebugNodeListField.setAccessible(true);
+            qtBeaconListField = quadTreeClass.getDeclaredField("beaconList");
+            qtBeaconListField.setAccessible(true);
+            qtTickNodeHolderField = quadTreeClass.getDeclaredField("tickNodeHolder");
+            qtTickNodeHolderField.setAccessible(true);
+            qtTickNodeHolderClearMethod = qtTickNodeHolderField.getType().getMethod("clear");
+            quadTreeResolved = true;
+        } catch (Throwable t) {
+            quadTreeDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling DH LodQuadTree close cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    public static void clearClosedQuadTree(Object quadTree) {
+        if (quadTreeDisabled || quadTree == null) {
+            return;
+        }
+        if (!quadTreeResolved) {
+            resolveQuadTreeFields();
+            if (quadTreeDisabled) {
+                return;
+            }
+        }
+        try {
+            int cleared = 0;
+
+            ReentrantLock enabledLock = (ReentrantLock) qtEnabledSectionLockField.get(quadTree);
+            if (enabledLock != null) {
+                enabledLock.lock();
+                try {
+                    List<?> enabled = (List<?>) qtEnabledSectionsField.get(quadTree);
+                    if (enabled != null && !enabled.isEmpty()) {
+                        cleared += enabled.size();
+                        enabled.clear();
+                    }
+                    List<?> altEnabled = (List<?>) qtAltEnabledSectionsField.get(quadTree);
+                    if (altEnabled != null && !altEnabled.isEmpty()) {
+                        cleared += altEnabled.size();
+                        altEnabled.clear();
+                    }
+                } finally {
+                    enabledLock.unlock();
+                }
+            }
+
+            ReentrantLock tickLock = (ReentrantLock) qtTreeTickLockField.get(quadTree);
+            if (tickLock != null) {
+                tickLock.lock();
+                try {
+                    List<?> debugNodes = (List<?>) qtDebugNodeListField.get(quadTree);
+                    if (debugNodes != null && !debugNodes.isEmpty()) {
+                        cleared += debugNodes.size();
+                        debugNodes.clear();
+                    }
+                    Object holder = qtTickNodeHolderField.get(quadTree);
+                    if (holder != null) {
+                        qtTickNodeHolderClearMethod.invoke(holder);
+                    }
+                } finally {
+                    tickLock.unlock();
+                }
+            }
+
+            Object beacons = qtBeaconListField.get(quadTree);
+            if (beacons instanceof List<?> beaconList) {
+                synchronized (beaconList) {
+                    if (!beaconList.isEmpty()) {
+                        beaconList.clear();
+                    }
+                }
+            }
+
+            if (cleared > 0) {
+                LOGGER.info("[PEAK Fixes] Cleared {} retained DH LodQuadTree render section reference(s) on close.", cleared);
+            }
+        } catch (Throwable t) {
+            quadTreeDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling DH LodQuadTree close cleanup (purge failed): {}", t.toString());
         }
     }
 }

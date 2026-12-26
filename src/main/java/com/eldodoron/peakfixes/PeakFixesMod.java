@@ -27,7 +27,7 @@ public class PeakFixesMod {
             ClientLeakCleanup.register();
         }
 
-        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}, hollowmarch.fast_blessing_check={}, hollowmarch.fast_sea_obelisk_check={}, twilightforest.skip_unarmored_travellers_gear={}, caelus.skip_empty_chest_mobs={}, touch_n_motion.fix_entity_states_leak={}, perception.fix_shake_leak={}, emf_compat_core.fix_sublevel_height_leak={}, remnant_bosses.cache_altar_guide={}, createsky.fast_surface_scan={}, fancymenu.throttle_seamless_capture={}, cosycritters.fast_moth_check={}, visuality.cache_block_emitters={}, spatial_gui.skip_absent_essential_stackwalk={}, curios.cache_item_lookup_keys={}, northstar.skip_duplicate_punchy_arm={}, flywheel.fix_stale_level_leak={}, immersiveengineering.fix_client_wire_network_leak={}, fancymenu.fix_widget_cache_leak={}).",
+        LOGGER.info("[PEAK Fixes] Initialized (shine.lock_free_version={}, shine.skip_when_bloom_disabled={}, dh.fast_chunk_pos_hash={}, dh.o1_priority_queue_size={}, dh.throttle_queue_spin={}, dh.fix_client_level_leak={}, punchy.boot_dedup={}, punchy.cache_resource_scans={}, punchy.fix_arm_looks_leak={}, simplyswords.fast_hivemind_check={}, sable.skip_empty_physics={}, mowziesmobs.fix_animator_leak={}, hollowmarch.fast_blessing_check={}, hollowmarch.fast_sea_obelisk_check={}, twilightforest.skip_unarmored_travellers_gear={}, caelus.skip_empty_chest_mobs={}, touch_n_motion.fix_entity_states_leak={}, perception.fix_shake_leak={}, emf_compat_core.fix_sublevel_height_leak={}, remnant_bosses.cache_altar_guide={}, createsky.fast_surface_scan={}, fancymenu.throttle_seamless_capture={}, cosycritters.fast_moth_check={}, visuality.cache_block_emitters={}, spatial_gui.skip_absent_essential_stackwalk={}, curios.cache_item_lookup_keys={}, northstar.skip_duplicate_punchy_arm={}, flywheel.fix_stale_level_leak={}, immersiveengineering.fix_client_wire_network_leak={}, fancymenu.fix_widget_cache_leak={}, sophisticatedcore.fix_linker_diagnostics_leak={}, sounds.fix_static_slot_leak={}).",
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_LOCK_FREE_VERSION),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_DH_FAST_HASH),
@@ -57,6 +57,8 @@ public class PeakFixesMod {
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FLYWHEEL_STALE_LEVEL_LEAK),
                 PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_IE_WIRE_NETWORK_LEAK),
-                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FANCYMENU_WIDGET_CACHE_LEAK));
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_FANCYMENU_WIDGET_CACHE_LEAK),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOPHISTICATED_CORE_LINKER_LEAK),
+                PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_SOUNDS_SLOT_LEAK));
     }
 }

@@ -50,6 +50,8 @@ public final class PeakFixesConfig {
     public static final String FIX_FLYWHEEL_STALE_LEVEL_LEAK = "fix.flywheel.fix_stale_level_leak";
     public static final String FIX_IE_WIRE_NETWORK_LEAK = "fix.immersiveengineering.fix_client_wire_network_leak";
     public static final String FIX_FANCYMENU_WIDGET_CACHE_LEAK = "fix.fancymenu.fix_widget_cache_leak";
+    public static final String FIX_SOPHISTICATED_CORE_LINKER_LEAK = "fix.sophisticatedcore.fix_linker_diagnostics_leak";
+    public static final String FIX_SOUNDS_SLOT_LEAK = "fix.sounds.fix_static_slot_leak";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -81,7 +83,9 @@ public final class PeakFixesConfig {
             FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM,
             FIX_FLYWHEEL_STALE_LEVEL_LEAK,
             FIX_IE_WIRE_NETWORK_LEAK,
-            FIX_FANCYMENU_WIDGET_CACHE_LEAK
+            FIX_FANCYMENU_WIDGET_CACHE_LEAK,
+            FIX_SOPHISTICATED_CORE_LINKER_LEAK,
+            FIX_SOUNDS_SLOT_LEAK
     };
 
     private static Properties properties;
@@ -167,7 +171,9 @@ public final class PeakFixesConfig {
                 + FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM + "=" + props.getProperty(FIX_NORTHSTAR_SKIP_DUPLICATE_PUNCHY_ARM, "true") + "\n"
                 + FIX_FLYWHEEL_STALE_LEVEL_LEAK + "=" + props.getProperty(FIX_FLYWHEEL_STALE_LEVEL_LEAK, "true") + "\n"
                 + FIX_IE_WIRE_NETWORK_LEAK + "=" + props.getProperty(FIX_IE_WIRE_NETWORK_LEAK, "true") + "\n"
-                + FIX_FANCYMENU_WIDGET_CACHE_LEAK + "=" + props.getProperty(FIX_FANCYMENU_WIDGET_CACHE_LEAK, "true") + "\n";
+                + FIX_FANCYMENU_WIDGET_CACHE_LEAK + "=" + props.getProperty(FIX_FANCYMENU_WIDGET_CACHE_LEAK, "true") + "\n"
+                + FIX_SOPHISTICATED_CORE_LINKER_LEAK + "=" + props.getProperty(FIX_SOPHISTICATED_CORE_LINKER_LEAK, "true") + "\n"
+                + FIX_SOUNDS_SLOT_LEAK + "=" + props.getProperty(FIX_SOUNDS_SLOT_LEAK, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

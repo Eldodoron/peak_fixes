@@ -26,6 +26,7 @@
     "punchy.PunchyResourceCacheMixin",
     "punchy.PunchyArmLooksMixin",
     "dh.DhClientLevelWrapperUnloadMixin",
+    "dh.DhLodQuadTreeCloseMixin",
     "mowziesmobs.MowzieModelAnimatorMixin",
     "remnantbosses.AltarPlacementGuideRendererMixin",
     "createsky.CreateSkySurfaceMapMixin",

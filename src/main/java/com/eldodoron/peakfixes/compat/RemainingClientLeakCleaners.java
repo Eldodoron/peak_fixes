@@ -20,8 +20,10 @@ import java.util.Map;
  * Releases stale client references retained across dimension changes and disconnect by
  * Touch'n Motion ({@code EntityStates}), Perception ({@code ShakeManager.SHAKES}),
  * EMF Compat: Core ({@code SubLevelHeight.RIDES}), Flywheel ({@code LevelAttached}),
- * Immersive Engineering ({@code GlobalWireNetwork.lastClientNet}), and FancyMenu
- * ({@code ScreenCustomizationLayer} widget caches).
+ * Immersive Engineering ({@code GlobalWireNetwork.lastClientNet}), FancyMenu
+ * ({@code ScreenCustomizationLayer} widget caches), Sophisticated Core
+ * ({@code LinkerCraftingDiagnostics.lastRequestedMenu}), and Sounds
+ * ({@code MixinStatics.CURRENT_SLOT} / {@code DELETE_ITEM_SLOT}).
  */
 public final class RemainingClientLeakCleaners {
     private static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
@@ -70,6 +72,20 @@ public final class RemainingClientLeakCleaners {
     private static Field fmCachedWidgetMetasField;
     private static Field fmCachedTabNavBarField;
     private static Class<?> fmVanillaWidgetElementClass;
+
+    // Sophisticated Core
+    private static volatile boolean scResolved = false;
+    private static volatile boolean scDisabled = false;
+    private static Field scLastRequestedMenuField;
+    private static Field scLastRequestedContainerIdField;
+    private static Field scLastRequestedSignatureField;
+    private static Field scDiagnosticsField;
+
+    // Sounds
+    private static volatile boolean soundsResolved = false;
+    private static volatile boolean soundsDisabled = false;
+    private static Field soundsCurrentSlotField;
+    private static Field soundsDeleteItemSlotField;
 
     private RemainingClientLeakCleaners() {}
 
@@ -530,6 +546,136 @@ public final class RemainingClientLeakCleaners {
         } catch (Throwable t) {
             fmDisabled = true;
             LOGGER.warn("[PEAK Fixes] Disabling FancyMenu widget cache leak cleanup (purge failed): {}", t.toString());
+        }
+    }
+
+    private static synchronized void resolveSophisticatedCore() {
+        if (scResolved || scDisabled) {
+            return;
+        }
+        try {
+            Class<?> diagClass = Class.forName("net.p3pp3rf1y.sophisticatedcore.client.LinkerCraftingDiagnostics");
+            try {
+                scLastRequestedMenuField = diagClass.getDeclaredField("lastRequestedMenu");
+            } catch (NoSuchFieldException e) {
+                scDisabled = true;
+                LOGGER.info("[PEAK Fixes] Sophisticated Core LinkerCraftingDiagnostics.lastRequestedMenu not present (fixed upstream); skipping cleaner.");
+                return;
+            }
+            scLastRequestedMenuField.setAccessible(true);
+            try {
+                scLastRequestedContainerIdField = diagClass.getDeclaredField("lastRequestedContainerId");
+                scLastRequestedContainerIdField.setAccessible(true);
+            } catch (NoSuchFieldException ignored) {
+                scLastRequestedContainerIdField = null;
+            }
+            try {
+                scLastRequestedSignatureField = diagClass.getDeclaredField("lastRequestedSignature");
+                scLastRequestedSignatureField.setAccessible(true);
+            } catch (NoSuchFieldException ignored) {
+                scLastRequestedSignatureField = null;
+            }
+            try {
+                scDiagnosticsField = diagClass.getDeclaredField("diagnostics");
+                scDiagnosticsField.setAccessible(true);
+            } catch (NoSuchFieldException ignored) {
+                scDiagnosticsField = null;
+            }
+            scResolved = true;
+        } catch (Throwable t) {
+            scDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Sophisticated Core LinkerCraftingDiagnostics leak cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    public static void clearSophisticatedCoreLinkerDiagnostics() {
+        if (scDisabled) {
+            return;
+        }
+        if (!scResolved) {
+            resolveSophisticatedCore();
+            if (scDisabled) {
+                return;
+            }
+        }
+        try {
+            if (scLastRequestedMenuField.get(null) == null) {
+                return;
+            }
+            scLastRequestedMenuField.set(null, null);
+            if (scLastRequestedContainerIdField != null) {
+                scLastRequestedContainerIdField.setInt(null, -1);
+            }
+            if (scLastRequestedSignatureField != null) {
+                scLastRequestedSignatureField.setInt(null, 0);
+            }
+            if (scDiagnosticsField != null) {
+                Object mapObj = scDiagnosticsField.get(null);
+                if (mapObj instanceof Map<?, ?> map) {
+                    map.clear();
+                }
+            }
+            LOGGER.info("[PEAK Fixes] Cleared stale Sophisticated Core LinkerCraftingDiagnostics menu reference.");
+        } catch (Throwable t) {
+            scDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Sophisticated Core LinkerCraftingDiagnostics leak cleanup (purge failed): {}", t.toString());
+        }
+    }
+
+    private static synchronized void resolveSounds() {
+        if (soundsResolved || soundsDisabled) {
+            return;
+        }
+        try {
+            Class<?> staticsClass = Class.forName("dev.imb11.sounds.util.MixinStatics");
+            try {
+                soundsCurrentSlotField = staticsClass.getField("CURRENT_SLOT");
+            } catch (NoSuchFieldException ignored) {
+                soundsCurrentSlotField = null;
+            }
+            try {
+                soundsDeleteItemSlotField = staticsClass.getField("DELETE_ITEM_SLOT");
+            } catch (NoSuchFieldException ignored) {
+                soundsDeleteItemSlotField = null;
+            }
+            if (soundsCurrentSlotField == null && soundsDeleteItemSlotField == null) {
+                soundsDisabled = true;
+                LOGGER.info("[PEAK Fixes] Sounds MixinStatics slot fields not present; skipping cleaner.");
+                return;
+            }
+            soundsResolved = true;
+        } catch (Throwable t) {
+            soundsDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Sounds static slot leak cleanup (reflection failed): {}", t.toString());
+        }
+    }
+
+    public static void clearSoundsStaticSlots() {
+        if (soundsDisabled) {
+            return;
+        }
+        if (!soundsResolved) {
+            resolveSounds();
+            if (soundsDisabled) {
+                return;
+            }
+        }
+        try {
+            int cleared = 0;
+            if (soundsCurrentSlotField != null && soundsCurrentSlotField.get(null) != null) {
+                soundsCurrentSlotField.set(null, null);
+                cleared++;
+            }
+            if (soundsDeleteItemSlotField != null && soundsDeleteItemSlotField.get(null) != null) {
+                soundsDeleteItemSlotField.set(null, null);
+                cleared++;
+            }
+            if (cleared > 0) {
+                LOGGER.info("[PEAK Fixes] Cleared {} stale Sounds static slot reference(s).", cleared);
+            }
+        } catch (Throwable t) {
+            soundsDisabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Sounds static slot leak cleanup (purge failed): {}", t.toString());
         }
     }
 }

@@ -46,6 +46,9 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "dh.DhClientLevelWrapperUnloadMixin",
                 new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0",
                         "com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper_neoforge"));
+        RULES.put(pkg + "dh.DhLodQuadTreeCloseMixin",
+                new MixinRule("distanthorizons", PeakFixesConfig.FIX_DH_CLIENT_LEVEL_LEAK, "3.5.0",
+                        "com.seibel.distanthorizons.core.render.QuadTree.LodQuadTree"));
         RULES.put(pkg + "punchy.PunchyClientMixin",
                 new MixinRule("punchy", PeakFixesConfig.FIX_PUNCHY_BOOT_DEDUP, "3.2c",
                         "punchy.client.PunchyClient"));
