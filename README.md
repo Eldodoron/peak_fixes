@@ -40,6 +40,14 @@ Targeted, version-aware performance and stability patches for the PEAK modpack (
 | **Sounds** (`2.4.22`) | `RemainingClientLeakCleaners` | Nulls `MixinStatics.CURRENT_SLOT` and `DELETE_ITEM_SLOT` on dimension unload, player clone, and logout. |
 | **Minecraft** (`1.21.1`) | `SharedZipFileAccessMixin` + `FilePackResourcesIndexMixin` + `ZipPackDirectoryIndex` | Builds one immutable, lock-free directory tree index per open `SharedZipFileAccess` (shared across base packs and all overlays) to serve `getResource`, `getNamespaces`, and `listResources` without repeated `ZipFile.entries()` central-directory scans or monitor contention. Preserves `FilePackResources.prefix` for 1.21.1 pack overlays and empty-path root enumeration. |
 | **Veil** (`4.3.2`) | `VeilVanillaShaderCompilerMixin` | Parallelizes `VanillaShaderCompiler.reload()` to `max(orig, min(4, max(1, cores / 2)))` normal-priority worker threads (up from `max(1, cores / 6)` at `MIN_PRIORITY`), synchronizes task polling to avoid iterator races, and filters malformed double-prefixed `shaders/core/shaders/core/` shader source paths. |
+| **Reliquary** (`2.0.77`) | `ReliquaryPotionMapMixin` | Replaces O(n^2) `PotionMap.loadPotionCombinations` / `loadUniquePotions` loops with O(1) hash-key deduplication and pre-checks `seenIngredients` before reflective `combineIngredients` calls (keeps exact 3,465 combinations, 1,235 unique essences, 1,235 unique potions). |
+| **Multiplayer Bosses** (`1.0.0`) | `MultiplayerBossesConfigMixin` | Updates `ClientConfig.validateLootbagTints` to accept both inner 3-string entries and outer lists of 3-element entries, stopping the repeated startup config rewrite and `.bak` loop. |
+| **Create: Gears n' Kinetics** (`1.0m`) | `GearsRemapperMixin` | Replaces `remapItem`/`remapBlock` with allocation-free `@Overwrite` methods backed by a `volatile` empty fast-path and `IdentityHashMap` snapshots built after `buildItemRemap`/`buildBlockRemap`. |
+| **Vanilla Backport** (`1.1.7.10`) | `VanillaBackportEmissiveModelMixin` | Replaces full baked-model iteration with O(1) `containsKey`-guarded direct lookups for `EMISSIVE_BLOCKS` during `ModifyBakingResult`. |
+| **Alex's Mobs** (`1.22.17`) | `AlexsMobsModelBakeMixin` | Replaces full baked-model string matching with O(1) `containsKey`-guarded direct lookups for `alexsmobs:ghostly_pickaxe`. |
+| **Twilight Forest** (`4.8.3345`) | `TwilightForestModelBakeMixin` | Redirects `Set.stream()` inside `bakeCustomModels` to iterate registered leaves/bush/oreberry blocks and items with `containsKey` checks instead of scanning all 100k+ baked models. |
+| **Mekanism** (`10.7.19`) | `MekanismModelBakeMixin` | Iterates `customModels` directly (and cancels early when empty) instead of calling `models.replaceAll(...)` across every baked model. |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesModelBakeMixin` | Replaces the `models.keySet()` stream scan in `bakeModels` with `containsKey`-guarded `BuiltInRegistries` lookups matching `FULLBRIGHTS` prefixes. |
 
 ## Configuration
 
@@ -80,6 +88,14 @@ fix.sophisticatedcore.fix_linker_diagnostics_leak=true
 fix.sounds.fix_static_slot_leak=true
 fix.minecraft.index_zip_resource_packs=true
 fix.veil.parallel_vanilla_shader_compile=true
+fix.reliquary.fast_potion_map=true
+fix.multiplayerbosses.fix_config_validator=true
+fix.gnkinetics.fast_remapper=true
+fix.vanillabackport.fast_emissive_model_bake=true
+fix.alexsmobs.fast_model_bake=true
+fix.twilightforest.fast_model_bake=true
+fix.mekanism.fast_model_bake=true
+fix.alexscaves.fast_model_bake=true
 ```
 
 ## Safety on Mod Updates
@@ -94,4 +110,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.10.jar`
+Output JAR: `build/libs/peak_fixes-1.0.13.jar`

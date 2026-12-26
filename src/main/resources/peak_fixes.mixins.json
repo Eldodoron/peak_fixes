@@ -19,7 +19,9 @@
     "caelus.CaelusEventsMixin",
     "curios.CuriosItemCacheKeyMixin",
     "minecraft.SharedZipFileAccessMixin",
-    "minecraft.FilePackResourcesIndexMixin"
+    "minecraft.FilePackResourcesIndexMixin",
+    "reliquary.ReliquaryPotionMapMixin",
+    "gnkinetics.GearsRemapperMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
@@ -37,7 +39,13 @@
     "visuality.VisualityEmitterCacheMixin",
     "spatialgui.SpatialGuiEssentialCompatMixin",
     "northstar.NorthstarSpaceSuitArmMixin",
-    "veil.VeilVanillaShaderCompilerMixin"
+    "veil.VeilVanillaShaderCompilerMixin",
+    "multiplayerbosses.MultiplayerBossesConfigMixin",
+    "vanillabackport.VanillaBackportEmissiveModelMixin",
+    "alexsmobs.AlexsMobsModelBakeMixin",
+    "twilightforest.TwilightForestModelBakeMixin",
+    "mekanism.MekanismModelBakeMixin",
+    "alexscaves.AlexsCavesModelBakeMixin"
   ],
   "injectors": {
     "defaultRequire": 0

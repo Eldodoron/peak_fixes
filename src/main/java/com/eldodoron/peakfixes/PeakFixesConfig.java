@@ -54,6 +54,14 @@ public final class PeakFixesConfig {
     public static final String FIX_SOUNDS_SLOT_LEAK = "fix.sounds.fix_static_slot_leak";
     public static final String FIX_MC_INDEX_ZIP_PACKS = "fix.minecraft.index_zip_resource_packs";
     public static final String FIX_VEIL_PARALLEL_VANILLA_SHADERS = "fix.veil.parallel_vanilla_shader_compile";
+    public static final String FIX_RELIQUARY_FAST_POTION_MAP = "fix.reliquary.fast_potion_map";
+    public static final String FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR = "fix.multiplayerbosses.fix_config_validator";
+    public static final String FIX_GNKINETICS_FAST_REMAPPER = "fix.gnkinetics.fast_remapper";
+    public static final String FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE = "fix.vanillabackport.fast_emissive_model_bake";
+    public static final String FIX_ALEXSMOBS_FAST_MODEL_BAKE = "fix.alexsmobs.fast_model_bake";
+    public static final String FIX_TWILIGHTFOREST_FAST_MODEL_BAKE = "fix.twilightforest.fast_model_bake";
+    public static final String FIX_MEKANISM_FAST_MODEL_BAKE = "fix.mekanism.fast_model_bake";
+    public static final String FIX_ALEXSCAVES_FAST_MODEL_BAKE = "fix.alexscaves.fast_model_bake";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -89,7 +97,15 @@ public final class PeakFixesConfig {
             FIX_SOPHISTICATED_CORE_LINKER_LEAK,
             FIX_SOUNDS_SLOT_LEAK,
             FIX_MC_INDEX_ZIP_PACKS,
-            FIX_VEIL_PARALLEL_VANILLA_SHADERS
+            FIX_VEIL_PARALLEL_VANILLA_SHADERS,
+            FIX_RELIQUARY_FAST_POTION_MAP,
+            FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR,
+            FIX_GNKINETICS_FAST_REMAPPER,
+            FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE,
+            FIX_ALEXSMOBS_FAST_MODEL_BAKE,
+            FIX_TWILIGHTFOREST_FAST_MODEL_BAKE,
+            FIX_MEKANISM_FAST_MODEL_BAKE,
+            FIX_ALEXSCAVES_FAST_MODEL_BAKE
     };
 
     private static Properties properties;
@@ -101,10 +117,6 @@ public final class PeakFixesConfig {
             return;
         }
         Properties loaded = new Properties();
-        for (String key : ALL_KEYS) {
-            loaded.setProperty(key, "true");
-        }
-
         try {
             if (Files.exists(CONFIG_PATH)) {
                 try (InputStream in = Files.newInputStream(CONFIG_PATH)) {
@@ -121,9 +133,15 @@ public final class PeakFixesConfig {
                     writeDefaultFile(loaded);
                 }
             } else {
+                for (String key : ALL_KEYS) {
+                    loaded.setProperty(key, "true");
+                }
                 writeDefaultFile(loaded);
             }
         } catch (IOException e) {
+            for (String key : ALL_KEYS) {
+                loaded.putIfAbsent(key, "true");
+            }
             LOGGER.warn("[PEAK Fixes] Failed to read/write {}, using defaults: {}", CONFIG_PATH, e.getMessage());
         }
 
@@ -179,7 +197,15 @@ public final class PeakFixesConfig {
                 + FIX_SOPHISTICATED_CORE_LINKER_LEAK + "=" + props.getProperty(FIX_SOPHISTICATED_CORE_LINKER_LEAK, "true") + "\n"
                 + FIX_SOUNDS_SLOT_LEAK + "=" + props.getProperty(FIX_SOUNDS_SLOT_LEAK, "true") + "\n"
                 + FIX_MC_INDEX_ZIP_PACKS + "=" + props.getProperty(FIX_MC_INDEX_ZIP_PACKS, "true") + "\n"
-                + FIX_VEIL_PARALLEL_VANILLA_SHADERS + "=" + props.getProperty(FIX_VEIL_PARALLEL_VANILLA_SHADERS, "true") + "\n";
+                + FIX_VEIL_PARALLEL_VANILLA_SHADERS + "=" + props.getProperty(FIX_VEIL_PARALLEL_VANILLA_SHADERS, "true") + "\n"
+                + FIX_RELIQUARY_FAST_POTION_MAP + "=" + props.getProperty(FIX_RELIQUARY_FAST_POTION_MAP, "true") + "\n"
+                + FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR + "=" + props.getProperty(FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "true") + "\n"
+                + FIX_GNKINETICS_FAST_REMAPPER + "=" + props.getProperty(FIX_GNKINETICS_FAST_REMAPPER, "true") + "\n"
+                + FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE + "=" + props.getProperty(FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "true") + "\n"
+                + FIX_ALEXSMOBS_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_ALEXSMOBS_FAST_MODEL_BAKE, "true") + "\n"
+                + FIX_TWILIGHTFOREST_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_TWILIGHTFOREST_FAST_MODEL_BAKE, "true") + "\n"
+                + FIX_MEKANISM_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_MEKANISM_FAST_MODEL_BAKE, "true") + "\n"
+                + FIX_ALEXSCAVES_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_ALEXSCAVES_FAST_MODEL_BAKE, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

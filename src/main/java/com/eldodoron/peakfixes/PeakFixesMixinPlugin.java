@@ -121,6 +121,30 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         RULES.put(pkg + "veil.VeilVanillaShaderCompilerMixin",
                 new MixinRule("veil", PeakFixesConfig.FIX_VEIL_PARALLEL_VANILLA_SHADERS, "4.3.2",
                         "foundry.veil.impl.client.render.dynamicbuffer.VanillaShaderCompiler"));
+        RULES.put(pkg + "reliquary.ReliquaryPotionMapMixin",
+                new MixinRule("reliquary", PeakFixesConfig.FIX_RELIQUARY_FAST_POTION_MAP, "2.0.77",
+                        "reliquary.util.potions.PotionMap"));
+        RULES.put(pkg + "multiplayerbosses.MultiplayerBossesConfigMixin",
+                new MixinRule("multiplayerbosses", PeakFixesConfig.FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "1.0.0",
+                        "co.basin.multiplayerbosses.client.ClientConfig"));
+        RULES.put(pkg + "gnkinetics.GearsRemapperMixin",
+                new MixinRule("gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0",
+                        "dev.lopyluna.gnkinetics.content.utils.GearsRemapper"));
+        RULES.put(pkg + "vanillabackport.VanillaBackportEmissiveModelMixin",
+                new MixinRule("vanillabackport", PeakFixesConfig.FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "1.1.7",
+                        "com.blackgear.vanillabackport.core.neoforge.emissive.EmissiveModelHandler"));
+        RULES.put(pkg + "alexsmobs.AlexsMobsModelBakeMixin",
+                new MixinRule("alexsmobs", PeakFixesConfig.FIX_ALEXSMOBS_FAST_MODEL_BAKE, "1.22.17",
+                        "com.github.alexthe666.alexsmobs.ClientProxy"));
+        RULES.put(pkg + "twilightforest.TwilightForestModelBakeMixin",
+                new MixinRule("twilightforest", PeakFixesConfig.FIX_TWILIGHTFOREST_FAST_MODEL_BAKE, "4.8.3345",
+                        "twilightforest.client.event.ClientRegistrationEvents"));
+        RULES.put(pkg + "mekanism.MekanismModelBakeMixin",
+                new MixinRule("mekanism", PeakFixesConfig.FIX_MEKANISM_FAST_MODEL_BAKE, "10.7",
+                        "mekanism.client.ClientRegistration"));
+        RULES.put(pkg + "alexscaves.AlexsCavesModelBakeMixin",
+                new MixinRule("alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_MODEL_BAKE, "2.0.10",
+                        "com.github.alexmodguy.alexscaves.client.ClientProxy"));
     }
 
     @Override
