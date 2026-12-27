@@ -1,8 +1,39 @@
 # PEAK Fixes Changelog
 
 **Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
-**Current Build:** `v1.0.18` (`48` Mixins / `52` config toggles in `config/peak_fixes-mixins.properties`)
+**Current Build:** `v1.0.20` (`52` Mixins / `60` config toggles in `config/peak_fixes-mixins.properties`)
 **Author:** `eldodoron`
+
+---
+
+## `v1.0.20` - 2026-12-27
+
+### Performance Patches
+- **Alex's Caves (`2.0.10`) - `AlexsCavesLockfreeSeedMixin` (`fix.alexscaves.lockfree_world_seed`):** Removes the global `synchronized` monitor on `ACWorldSeedHolder.setSeed(long)` and skips redundant volatile writes when `initialized && worldSeed == seed`. Eliminated lock contention and cache-line bouncing on every `WorldOptions.seed()` call across server, client, and worldgen threads (`allthemodium:the_other` `qGJdtvmZLK -> amHTcrMQFD`: `10,300 ms / 45.4%` active server -> `0 ms`; active server time `22,708 ms -> 11,844 ms`, `-47.8%`; MSPT mean `25.31 -> 16.20`, p95 `86.15 -> 48.08`).
+- **Twilight Forest (`4.8.3345`) - `TwilightForestPotentialSpawnsMixin` + `TwilightForestSpawnCache` (`fix.twilightforest.cache_controlled_spawns`):** Per-level negative chunk cache (capped at 16,384 entries, cleared on `LevelEvent.Unload`) skipping `structureSpecialSpawns` `startsForStructure` checks in generated chunks verified to contain zero `ControlledSpawns` structure starts. Structure chunks continue running the original check dynamically so `isConquered()` boss-defeat and bounding-box rules stay exact. (`tf_forest` server MSPT `16.81 -> 14.16`, `-15.8%`; `tf_swamp` active server `13,700 ms -> 8,620 ms`, `-37.1%`.)
+- **Sable (`2.0.6`) - `SableEmptyContainerMixin` (`fix.sable.fast_empty_container`) + `SableFastPath`:** Short-circuits `SubLevelContainer.getPlot(int, int)`, `getPlot(ChunkPos)`, and `queryIntersecting(BoundingBox3dc)` when `allSubLevels.isEmpty()`, avoiding plot-bounds math and filter-iterator allocations. Also moved `SableFastPath` `MethodHandle` fields into a lazy `static final` holder class so C2 inlines `invokeExact` without `invokeExact_MT` overhead.
+
+### Build & Config
+- Added config toggles `fix.alexscaves.lockfree_world_seed`, `fix.twilightforest.cache_controlled_spawns`, and `fix.sable.fast_empty_container` (all default `true`).
+
+---
+
+## `v1.0.19` - 2026-12-27
+
+### Performance Patches
+- **Alex's Caves (`2.0.10`) - `AlexsCavesMovingBlockCollisionMixin` + `AlexsCavesMovingBlockTracker` (`fix.alexscaves.fast_moving_block_collisions`):** Tracks active `AbstractMovingBlockEntity` counts per level and skips `MagnetUtil.getMovingBlockCollisions` entity scans when a level holds zero moving blocks.
+- **Alex's Caves (`2.0.10`) - `AlexsCavesMagnetPoiCacheMixin` + `AlexsCavesPoiManagerMixin` + `AlexsCavesMagnetCache` (`fix.alexscaves.cache_magnet_pois`):** Caches 3x3 chunk `PoiManager.getInChunk` magnet checks with a 40-tick TTL and instant invalidation on matching magnet POI add/remove (atomic group `alexscaves_magnet_poi_cache`).
+- **Sable (`2.0.6`) - `SableEmptyEntityGetterMixin` + `SableFastPath` (`fix.sable.fast_empty_entity_getter`):** Delegates `SubLevelInclusiveLevelEntityGetter.get` directly to the underlying vanilla getter when the level has zero active sublevels, skipping `getContaining`, `BoundingBox3d`, `Matrix4d`, and `getAllIntersecting` allocations.
+- **Simply Swords (`1.70.2`) - `SimplySwordsIncapacitatedMixin` (`fix.simplyswords.fast_incapacitated_check`):** Removes the global `synchronized` monitor and `Stream` allocations from `IncapacitatingStatusEffectRegistry.isIncapacitated`, replacing them with a `volatile` `Set<ResourceLocation>` snapshot and an empty-effects fast-exit.
+- **Simply Swords (`1.70.2`) - `SimplySwordsAwakeningFastPathMixin` (`fix.simplyswords.fast_awakening_empty_check`):** Early `false` return in `AwakeningApi.isAbilityUnlocked(ItemStack)` for empty stacks.
+
+### Verified Multi-Dimension Results (vs `v1.0.18` Round 1)
+- `tf_forest`: `39.3 -> 54.8` avg FPS (`+39.4%`, `461` vs `437` ents), `gt50ms` `54 -> 30` (`-44%`).
+- `nether_wastes`: `47.2 -> 59.3` avg FPS (`+25.6%`, `261` vs `266` ents), 1% low `15.9 -> 22.9` (`+44%`), `gt50ms` `20 -> 6` (`-70%`).
+- `nether_incendium`: `40.0 -> 49.3` avg FPS (`+23.3%`, `332` vs `195` ents), `gt50ms` `32 -> 12` (`-62.5%`).
+- `tf_dark_forest`: `43.3 -> 48.9` avg FPS (`+12.9%`, `219` vs `220` ents), `gt50ms` `62 -> 41` (`-34%`).
+- `otherside_echoing` / `otherside_deeplands`: `59.2 / 59.1` avg FPS, 1% low `+13% / +23%`, `gt50ms` `-38% / -56%`.
+- End-of-sweep Overworld leak audit (`83zxVMBOmv`): `ClientLevel=1` (from `2`), `LocalPlayer=1` (from `2`), `LevelChunk=5` (from `1,441`).
 
 ---
 

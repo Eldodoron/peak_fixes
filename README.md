@@ -2,7 +2,7 @@
 
 Targeted, version-aware performance and stability patches for the PEAK modpack (Minecraft `1.21.1`, NeoForge `21.1.265`).
 
-See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.18`).
+See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.20`).
 
 ## Included Fixes
 
@@ -60,6 +60,14 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through 
 | **Spatial GUI** (`1.9.1`) | `SpatialGuiCaptureFastPathMixin` | Checks `hookedScreen == Minecraft.screen` before calling `SpatialGUIClient.shouldHookScreen(hookedScreen)` in `shouldCapture()`. |
 | **Twilight Forest** (`4.8.3345`) | `TwilightForestRainCheckMixin` | Adds a `WORLD_SURFACE` heightmap fast-exit and reuses a single `MutableBlockPos` inside `BlockHooks.isRainingAt`, removing the vertical air scan and per-step `BlockPos` allocations. |
 | **Whitecap** (`2.4.3`) | `WhitecapDimensionMixin` | Stands Whitecap down outside the Overworld when `oceanOnly` is enabled (and no manual wave test is running), skipping frame and tick work in the Nether, Twilight Forest, and other non-ocean dimensions. |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesMovingBlockCollisionMixin` + `AlexsCavesMovingBlockTracker` | Tracks active `AbstractMovingBlockEntity` counts per level and skips `MagnetUtil.getMovingBlockCollisions` entity scans when none exist. |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesMagnetPoiCacheMixin` + `AlexsCavesPoiManagerMixin` + `AlexsCavesMagnetCache` | Caches 3x3 chunk `PoiManager.getInChunk` magnet checks (40-tick TTL, instant invalidation on matching magnet POI add/remove). |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesLockfreeSeedMixin` | Removes the global `synchronized` monitor and skips redundant volatile writes inside `ACWorldSeedHolder.setSeed(long)`. |
+| **Sable** (`2.0.6`) | `SableEmptyEntityGetterMixin` + `SableFastPath` | Delegates `SubLevelInclusiveLevelEntityGetter.get` directly to the vanilla getter when a level has zero active sublevels (uses constant-folded `static final` `MethodHandle`s). |
+| **Sable** (`2.0.6`) | `SableEmptyContainerMixin` | Short-circuits `SubLevelContainer.getPlot` and `queryIntersecting` when `allSubLevels.isEmpty()`. |
+| **Simply Swords** (`1.70.2`) | `SimplySwordsIncapacitatedMixin` | Replaces the synchronized monitor and `Stream` scan in `IncapacitatingStatusEffectRegistry.isIncapacitated` with a `volatile` snapshot set and empty-effects fast-exit. |
+| **Simply Swords** (`1.70.2`) | `SimplySwordsAwakeningFastPathMixin` | Returns `false` immediately from `AwakeningApi.isAbilityUnlocked(ItemStack)` on empty stacks. |
+| **Twilight Forest** (`4.8.3345`) | `TwilightForestPotentialSpawnsMixin` + `TwilightForestSpawnCache` | Per-level negative chunk cache skipping `structureSpecialSpawns` `startsForStructure` lookups in chunks with zero `ControlledSpawns` starts while keeping structure chunks dynamic. |
 
 ## Configuration
 
@@ -118,6 +126,14 @@ fix.sophisticatedbackpacks.cache_render_info=true
 fix.spatial_gui.fast_should_capture=true
 fix.twilightforest.fast_rain_check=true
 fix.whitecap.skip_non_ocean_dims=true
+fix.alexscaves.fast_moving_block_collisions=true
+fix.alexscaves.cache_magnet_pois=true
+fix.sable.fast_empty_entity_getter=true
+fix.simplyswords.fast_incapacitated_check=true
+fix.simplyswords.fast_awakening_empty_check=true
+fix.alexscaves.lockfree_world_seed=true
+fix.twilightforest.cache_controlled_spawns=true
+fix.sable.fast_empty_container=true
 ```
 
 ## Safety on Mod Updates
@@ -133,7 +149,7 @@ Runtime-only cleaners in `ClientLeakCleanup` also use `ModVersionRange` (for exa
 Startup prints a concise summary line:
 
 ```text
-[PEAK Fixes] Initialized (applied=48, skipped_absent=0, skipped_version=0, skipped_signature=0, disabled=0).
+[PEAK Fixes] Initialized (applied=52, skipped_absent=5, skipped_version=0, skipped_signature=0, disabled=0).
 ```
 
 ## Building
@@ -144,4 +160,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.18.jar`
+Output JAR: `build/libs/peak_fixes-1.0.20.jar`

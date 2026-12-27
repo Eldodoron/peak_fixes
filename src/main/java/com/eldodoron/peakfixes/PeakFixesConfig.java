@@ -72,6 +72,14 @@ public final class PeakFixesConfig {
     public static final String FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE = "fix.spatial_gui.fast_should_capture";
     public static final String FIX_TF_FAST_RAIN_CHECK = "fix.twilightforest.fast_rain_check";
     public static final String FIX_WHITECAP_SKIP_NON_OCEAN_DIMS = "fix.whitecap.skip_non_ocean_dims";
+    public static final String FIX_ALEXSCAVES_FAST_MOVING_BLOCKS = "fix.alexscaves.fast_moving_block_collisions";
+    public static final String FIX_ALEXSCAVES_CACHE_MAGNET_POIS = "fix.alexscaves.cache_magnet_pois";
+    public static final String FIX_SABLE_FAST_EMPTY_ENTITY_GETTER = "fix.sable.fast_empty_entity_getter";
+    public static final String FIX_SIMPLYSWORDS_FAST_INCAPACITATED = "fix.simplyswords.fast_incapacitated_check";
+    public static final String FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY = "fix.simplyswords.fast_awakening_empty_check";
+    public static final String FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED = "fix.alexscaves.lockfree_world_seed";
+    public static final String FIX_TF_CACHE_CONTROLLED_SPAWNS = "fix.twilightforest.cache_controlled_spawns";
+    public static final String FIX_SABLE_FAST_EMPTY_CONTAINER = "fix.sable.fast_empty_container";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -125,7 +133,15 @@ public final class PeakFixesConfig {
             FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO,
             FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE,
             FIX_TF_FAST_RAIN_CHECK,
-            FIX_WHITECAP_SKIP_NON_OCEAN_DIMS
+            FIX_WHITECAP_SKIP_NON_OCEAN_DIMS,
+            FIX_ALEXSCAVES_FAST_MOVING_BLOCKS,
+            FIX_ALEXSCAVES_CACHE_MAGNET_POIS,
+            FIX_SABLE_FAST_EMPTY_ENTITY_GETTER,
+            FIX_SIMPLYSWORDS_FAST_INCAPACITATED,
+            FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY,
+            FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED,
+            FIX_TF_CACHE_CONTROLLED_SPAWNS,
+            FIX_SABLE_FAST_EMPTY_CONTAINER
     };
 
     private static Properties properties;
@@ -235,7 +251,15 @@ public final class PeakFixesConfig {
                 + FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO + "=" + props.getProperty(FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO, "true") + "\n"
                 + FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE + "=" + props.getProperty(FIX_SPATIAL_GUI_FAST_SHOULD_CAPTURE, "true") + "\n"
                 + FIX_TF_FAST_RAIN_CHECK + "=" + props.getProperty(FIX_TF_FAST_RAIN_CHECK, "true") + "\n"
-                + FIX_WHITECAP_SKIP_NON_OCEAN_DIMS + "=" + props.getProperty(FIX_WHITECAP_SKIP_NON_OCEAN_DIMS, "true") + "\n";
+                + FIX_WHITECAP_SKIP_NON_OCEAN_DIMS + "=" + props.getProperty(FIX_WHITECAP_SKIP_NON_OCEAN_DIMS, "true") + "\n"
+                + FIX_ALEXSCAVES_FAST_MOVING_BLOCKS + "=" + props.getProperty(FIX_ALEXSCAVES_FAST_MOVING_BLOCKS, "true") + "\n"
+                + FIX_ALEXSCAVES_CACHE_MAGNET_POIS + "=" + props.getProperty(FIX_ALEXSCAVES_CACHE_MAGNET_POIS, "true") + "\n"
+                + FIX_SABLE_FAST_EMPTY_ENTITY_GETTER + "=" + props.getProperty(FIX_SABLE_FAST_EMPTY_ENTITY_GETTER, "true") + "\n"
+                + FIX_SIMPLYSWORDS_FAST_INCAPACITATED + "=" + props.getProperty(FIX_SIMPLYSWORDS_FAST_INCAPACITATED, "true") + "\n"
+                + FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY + "=" + props.getProperty(FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY, "true") + "\n"
+                + FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED + "=" + props.getProperty(FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED, "true") + "\n"
+                + FIX_TF_CACHE_CONTROLLED_SPAWNS + "=" + props.getProperty(FIX_TF_CACHE_CONTROLLED_SPAWNS, "true") + "\n"
+                + FIX_SABLE_FAST_EMPTY_CONTAINER + "=" + props.getProperty(FIX_SABLE_FAST_EMPTY_CONTAINER, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

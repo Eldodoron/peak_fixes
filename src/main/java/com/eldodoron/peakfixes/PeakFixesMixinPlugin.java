@@ -246,6 +246,47 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         register(pkg + "whitecap.WhitecapDimensionMixin",
                 "whitecap", PeakFixesConfig.FIX_WHITECAP_SKIP_NON_OCEAN_DIMS, "2.4.3", ModVersionRange.any(),
                 "dev.fallingcloud.whitecap.Whitecap", null, List.of());
+
+        register(pkg + "alexscaves.AlexsCavesMovingBlockCollisionMixin",
+                "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_MOVING_BLOCKS, "2.0.10", ModVersionRange.any(),
+                "com.github.alexmodguy.alexscaves.server.entity.util.MagnetUtil", null,
+                List.of("com.github.alexmodguy.alexscaves.server.entity.item.AbstractMovingBlockEntity"));
+
+        register(pkg + "alexscaves.AlexsCavesMagnetPoiCacheMixin",
+                "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_CACHE_MAGNET_POIS, "2.0.10", ModVersionRange.any(),
+                "com.github.alexmodguy.alexscaves.server.entity.util.MagnetUtil", "alexscaves_magnet_poi_cache",
+                List.of());
+        register(pkg + "alexscaves.AlexsCavesPoiManagerMixin",
+                "minecraft", PeakFixesConfig.FIX_ALEXSCAVES_CACHE_MAGNET_POIS, "1.21.1", ModVersionRange.exact("1.21.1"),
+                "net.minecraft.world.entity.ai.village.poi.PoiManager", "alexscaves_magnet_poi_cache",
+                List.of());
+
+        register(pkg + "sable.SableEmptyEntityGetterMixin",
+                "sable", PeakFixesConfig.FIX_SABLE_FAST_EMPTY_ENTITY_GETTER, "2.0.6", ModVersionRange.any(),
+                "dev.ryanhcode.sable.util.SubLevelInclusiveLevelEntityGetter", null,
+                List.of("dev.ryanhcode.sable.mixinterface.plot.SubLevelContainerHolder",
+                        "dev.ryanhcode.sable.api.sublevel.SubLevelContainer"));
+
+        register(pkg + "simplyswords.SimplySwordsIncapacitatedMixin",
+                "simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_FAST_INCAPACITATED, "1.70.2", ModVersionRange.any(),
+                "net.sweenus.simplyswords.api.IncapacitatingStatusEffectRegistry", null, List.of());
+
+        register(pkg + "simplyswords.SimplySwordsAwakeningFastPathMixin",
+                "simplyswords", PeakFixesConfig.FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY, "1.70.2", ModVersionRange.any(),
+                "net.sweenus.simplyswords.api.AwakeningApi", null, List.of());
+
+        register(pkg + "alexscaves.AlexsCavesLockfreeSeedMixin",
+                "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED, "2.0.10", ModVersionRange.any(),
+                "com.github.alexmodguy.alexscaves.server.level.biome.ACWorldSeedHolder", null, List.of());
+
+        register(pkg + "twilightforest.TwilightForestPotentialSpawnsMixin",
+                "twilightforest", PeakFixesConfig.FIX_TF_CACHE_CONTROLLED_SPAWNS, "4.8.3345", ModVersionRange.any(),
+                "twilightforest.events.EntityEvents", null,
+                List.of("twilightforest.world.components.structures.util.ControlledSpawns"));
+
+        register(pkg + "sable.SableEmptyContainerMixin",
+                "sable", PeakFixesConfig.FIX_SABLE_FAST_EMPTY_CONTAINER, "2.0.6", ModVersionRange.any(),
+                "dev.ryanhcode.sable.api.sublevel.SubLevelContainer", null, List.of());
     }
 
     private static void register(

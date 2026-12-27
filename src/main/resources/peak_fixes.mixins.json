@@ -25,7 +25,16 @@
     "minecraft.FilePackResourcesIndexMixin",
     "reliquary.ReliquaryPotionMapMixin",
     "gnkinetics.GearsRemapperMixin",
-    "twilightforest.TwilightForestRainCheckMixin"
+    "twilightforest.TwilightForestRainCheckMixin",
+    "alexscaves.AlexsCavesMovingBlockCollisionMixin",
+    "alexscaves.AlexsCavesMagnetPoiCacheMixin",
+    "alexscaves.AlexsCavesPoiManagerMixin",
+    "sable.SableEmptyEntityGetterMixin",
+    "simplyswords.SimplySwordsIncapacitatedMixin",
+    "simplyswords.SimplySwordsAwakeningFastPathMixin",
+    "alexscaves.AlexsCavesLockfreeSeedMixin",
+    "twilightforest.TwilightForestPotentialSpawnsMixin",
+    "sable.SableEmptyContainerMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
