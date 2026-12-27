@@ -1,8 +1,15 @@
 # PEAK Fixes Changelog
 
 **Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
-**Current Build:** `v1.0.20` (`52` Mixins / `60` config toggles in `config/peak_fixes-mixins.properties`)
+**Current Build:** `v1.0.21` (`52` Mixins / `60` config toggles in `config/peak_fixes-mixins.properties`)
 **Author:** `eldodoron`
+
+---
+
+## `v1.0.21` - 2026-12-27
+
+### Performance Patches
+- **Alex's Caves (`2.0.10`) - `AlexsCavesLockfreeSeedMixin` (`fix.alexscaves.lockfree_world_seed`):** Extended the lock-free `ACWorldSeedHolder` patch to also cover `setDimension(ResourceKey<Level>)`, removing its global `synchronized` monitor and skipping redundant volatile `currentDimension` writes and `ThreadLocal.set` updates when the dimension is unchanged (`allthemodium:the_other` `amHTcrMQFD -> 5IAu9fxam7`: `ACWorldSeedHolder.setDimension` `2,944 ms -> 0 ms`; combined `setSeed` + `setDimension` `12,928 ms -> 0 ms` vs `qGJdtvmZLK`).
 
 ---
 

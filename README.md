@@ -2,7 +2,7 @@
 
 Targeted, version-aware performance and stability patches for the PEAK modpack (Minecraft `1.21.1`, NeoForge `21.1.265`).
 
-See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.20`).
+See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.21`).
 
 ## Included Fixes
 
@@ -62,7 +62,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through 
 | **Whitecap** (`2.4.3`) | `WhitecapDimensionMixin` | Stands Whitecap down outside the Overworld when `oceanOnly` is enabled (and no manual wave test is running), skipping frame and tick work in the Nether, Twilight Forest, and other non-ocean dimensions. |
 | **Alex's Caves** (`2.0.10`) | `AlexsCavesMovingBlockCollisionMixin` + `AlexsCavesMovingBlockTracker` | Tracks active `AbstractMovingBlockEntity` counts per level and skips `MagnetUtil.getMovingBlockCollisions` entity scans when none exist. |
 | **Alex's Caves** (`2.0.10`) | `AlexsCavesMagnetPoiCacheMixin` + `AlexsCavesPoiManagerMixin` + `AlexsCavesMagnetCache` | Caches 3x3 chunk `PoiManager.getInChunk` magnet checks (40-tick TTL, instant invalidation on matching magnet POI add/remove). |
-| **Alex's Caves** (`2.0.10`) | `AlexsCavesLockfreeSeedMixin` | Removes the global `synchronized` monitor and skips redundant volatile writes inside `ACWorldSeedHolder.setSeed(long)`. |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesLockfreeSeedMixin` | Removes the global `synchronized` monitors and skips redundant volatile and `ThreadLocal` writes inside `ACWorldSeedHolder.setSeed(long)` and `setDimension(ResourceKey)`. |
 | **Sable** (`2.0.6`) | `SableEmptyEntityGetterMixin` + `SableFastPath` | Delegates `SubLevelInclusiveLevelEntityGetter.get` directly to the vanilla getter when a level has zero active sublevels (uses constant-folded `static final` `MethodHandle`s). |
 | **Sable** (`2.0.6`) | `SableEmptyContainerMixin` | Short-circuits `SubLevelContainer.getPlot` and `queryIntersecting` when `allSubLevels.isEmpty()`. |
 | **Simply Swords** (`1.70.2`) | `SimplySwordsIncapacitatedMixin` | Replaces the synchronized monitor and `Stream` scan in `IncapacitatingStatusEffectRegistry.isIncapacitated` with a `volatile` snapshot set and empty-effects fast-exit. |
