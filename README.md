@@ -2,6 +2,8 @@
 
 Targeted, version-aware performance and stability patches for the PEAK modpack (Minecraft `1.21.1`, NeoForge `21.1.265`).
 
+See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.18`).
+
 ## Included Fixes
 
 | Mod | Mixin | Effect |

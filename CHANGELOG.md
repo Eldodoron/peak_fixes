@@ -1,0 +1,209 @@
+# PEAK Fixes Changelog
+
+**Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
+**Current Build:** `v1.0.18` (`48` Mixins / `52` config toggles in `config/peak_fixes-mixins.properties`)
+**Author:** `eldodoron`
+
+---
+
+## `v1.0.18` — 2026-12-26
+Commit: `3ae0c91`
+
+### Memory Leak Fixes
+- **Mowzie's Mobs (`1.8.2`) — `BossMusicPlayer` & `ClientProxy` (`BossRendererLeakCleaner`):** Extended the boss cleanup routine to stop and clear `BossMusicPlayer.BOSS_MUSICS` / `currentMusic`, `BossMusicSound.boss`, `ClientProxy.referencedMob`, and `ClientProxy.sunblockSounds` on dimension unload, during the 60-tick post-unload sweep, and on logout. Previously, `BossMusic.stop()` never cleared `this.boss` and `BossMusicPlayer.tick()` skipped inactive tracks, pinning `EntityWroughtnaut` and its `ClientLevel` after multi-boss fights.
+  - Verified live after fighting `ferrous_wroughtnaut`, `umvuthi`, and `frostmaw` together and hopping `overworld -> the_nether -> overworld`: `ClientLevel=1`, `LocalPlayer=1`, `LevelRenderer=1`, `ClientPacketListener=1`, `0` surviving Mowzie bosses, `LevelChunk=1,531`, `3,568.3 MB` accounted heap.
+
+### Performance Patches
+- **Twilight Forest (`4.8.3345`) — `TwilightForestRainCheckMixin` (`fix.twilightforest.fast_rain_check`):** Added a `WORLD_SURFACE` heightmap fast-exit and reused a single `MutableBlockPos` inside `BlockHooks.isRainingAt`, eliminating the vertical air scan and per-step `BlockPos` allocations (`16.7%` / `4,108 ms` of Twilight Forest Server thread -> `<0.2%`).
+- **Whitecap (`2.4.3`) — `WhitecapDimensionMixin` (`fix.whitecap.skip_non_ocean_dims`):** Stands Whitecap down outside `minecraft:overworld` when `oceanOnly` is enabled and no manual wave test is active, skipping frame and tick work in non-ocean dimensions (Nether `1.8%` and Twilight Forest `4.2%` Render thread -> `<0.2%`).
+
+### Build & Config
+- Added `compileOnly` dependencies for `twilightforest-1.21.1-4.8.3345-universal.jar` and `whitecap-neoforge-1.21.1.jar`.
+- Added config toggles `fix.twilightforest.fast_rain_check` and `fix.whitecap.skip_non_ocean_dims` (both default `true`).
+
+---
+
+## `v1.0.17` — 2026-12-26
+Commit: `046a7a9`
+
+### Crash Fixes
+- **Unusual End (`2.3.1-neo`) — `UnusualEndQueueMixin` + `UnusualEndClientWorkQueue` (`fix.unusualend.safe_work_queue`):** Routes client-thread calls to `UnusualEnd.queueServerWork(...)` onto a dedicated client tick queue (cleared on dimension unload and logout). Fixes an integrated-server crash under C2ME strict `CheckedThreadLocalRandom` ownership checks when `EndstoneGolemEntityDiesProcedure` (and 58 other MCreator procedures) invoked `ClientLevel.playLocalSound` on the Server thread.
+
+### Memory Leak Fixes
+- **Cataclysm / Mowzie's Mobs / Bosses of Mass Destruction / Loot Beams Refork — `BossRendererLeakCleaner` (`fix.boss_renderers.clear_stale_entities`):** Clears stale entity references retained by singleton boss renderers and caches on dimension unload, during the 60-tick post-unload sweep, and on logout:
+  - **Cataclysm (`3.33`):** `Wadjet_Model.tail` (`LionfishAPI` `DynamicChain.entity`).
+  - **Mowzie's Mobs (`1.8.2`):** `ModelNaga.tail` (`DynamicChain.entity`), `RenderUmvuthi.entity`/`source`, `RenderGeomancyBase.entity`/`multiBufferSource`, and `GeckoItemlayer.entity`.
+  - **Bosses of Mass Destruction (`1.3.3`):** `SimpleLivingGeoRenderer` delegates (`GauntletEnergyRenderer`, `GauntletOverlay`, `ObsidilithArmorRenderer`, `ObsidilithBoneLight`, `NoRedOnDeathOverlay`, `VoidBlossomBoneLight`).
+  - **Loot Beams Refork (`3.4.7`):** Invalidates `LBItemEntityCache.cache` (strong `ItemStack` keys holding `entityRepresentation -> ItemEntity -> ClientLevel`).
+- Verified in a 116-entity boss arena and mob sweep: `0` crashes, `0` surviving `Wadjet`, `Naga`, `Umvuthi`, `Gauntlet`, or `VoidBlossom` entities post-unload.
+
+---
+
+## `v1.0.16` — 2026-12-26
+Commit: `7c3c31e`
+
+### Memory Leak Fixes
+- **Citadel (`2.7.6`) — `CitadelModelAnimatorMixin` + `CitadelAnimatorTracker` + `PeakFixesCitadelAnimator` (`fix.citadel.fix_animator_leak`):** Tracks each `ModelAnimator` in a `WeakHashMap`, clears retained `entity` and `correctAnimation` references on `LevelEvent.Unload`, during the 60-tick post-unload sweep, and on logout, and guards `setAnimation` against null `entity` (upstream `ModelAnimator.setAnimation` lacked a null check).
+- Eliminated the final cross-dimension `ClientLevel` / `LocalPlayer` leak retained through singleton renderers (Alex's Mobs `RenderEmu`, Alex's Caves, Ice and Fire, and other Citadel mods): after 6 dimension hops plus death/respawn, `ClientLevel` dropped `2 -> 1`, `LocalPlayer` `2 -> 1`, and `LevelChunk` `3,010 -> 2,216` (`-26.4%`).
+
+---
+
+## `v1.0.15` — 2026-12-26
+Commit: `10539e9`
+
+### Performance Patches
+- **Hollowmarch (`1.4.0`) — `HollowmarchObeliskHelper` + `HollowmarchTravelerObeliskMixin` + `HollowmarchLevitationObeliskMixin`:** Extracted shared non-loading (`getChunkNow`), build-height-guarded, chunk-section palette-pruned obelisk lookup logic and applied it to `TravelerObeliskLogic.isPlayerInRadius` (`2,404 ms / 14.19%` active -> `16 ms / 0.13%`, `-99.3%`) and `LevitationLogic.isPlayerInRadius` (`12 ms -> 4 ms / 0 ms`). Refactored `HollowmarchSeaObeliskMixin` onto the same helper.
+- **Simply More (`1.3.0_alpha`) — `SimplyMoreItemUseMixin` (`fix.simplymore.fast_item_use_tick`):** Added an idle fast-path in `PlayerItemUseManager.tick` to skip per-tick `HashMap` and `Usage` allocations when no players are tracked or actively using an item (`184 ms / 116 ms self -> 76 ms / 12 ms self`, `-90%` self time).
+- **Sophisticated Backpacks (`3.26.27`) — `SophisticatedBackpacksRenderInfoMixin` + `SophisticatedBackpacksRenderCache` (`fix.sophisticatedbackpacks.cache_render_info`):** Added a bounded 256-entry LRU cache (cleared on unload/logout) mapping immutable `RENDER_INFO_TAG` components to deserialized `BackpackRenderInfo` instances. Reduced `fromPhysicalStack` by `-92%` to `-95%` (`560 ms -> 44 ms`, `256 ms -> 12 ms`), `ItemOverrideList.resolve` by `-86%` to `-89%`, and `renderByItem` by `-44%` to `-47%`.
+- **Spatial GUI (`1.9.1`) — `SpatialGuiCaptureFastPathMixin` (`fix.spatial_gui.fast_should_capture`):** Checks `hookedScreen == Minecraft.screen` before calling `SpatialGUIClient.shouldHookScreen(hookedScreen)` inside `shouldCapture()` (`140 ms / 120 ms -> 0 ms`, `-100%`).
+
+### Memory Leak Fixes
+- **Delayed Post-Unload Sweep (`ClientLeakCleanup` + `RemainingClientLeakCleaners.sweepStaleEmfRides`):** Added a multi-stage 60-tick post-unload sweep to catch late-retained references (reducing `EMF Compat` logout cleanup entries `3 -> 1` and dropping active server load by `-26.4%` in Overworld flight and `-25.7%` in mob stress tests).
+
+---
+
+## `v1.0.14` — 2026-12-26
+Commit: `5bedbc8`
+
+### Multi-Version Safety & Guard Layer (`com.eldodoron.peakfixes.guard`)
+- **`ModVersionRange`:** Parses SemVer and Maven-style version ranges (`*`, `[v]`, `[min,max)`, `(,max)`, `(,max]`, `[min,)`) and normalizes Minecraft mod version formats (`3.2c`, `1.21.1-1.5.53.2551`, `2.0.2+1.21.1-neoforge`, `1.70.2-1.21.1`). Verified with 31 standalone assertion checks.
+- **`AsmTargetVerifier`:** Pure-ASM bytecode verifier (zero JVM classloading) validating `@Shadow` fields/methods (including hierarchy), `@Overwrite` methods, injector targets, `INVOKE`/`NEW` references, `@ModifyConstant` constants, and reflective helper classes before applying any Mixin. Clears its temporary `ClassNode` cache in `PeakFixesMod` right after Mixin loading.
+- **Atomic Multi-Mixin Groups (`PeakFixesMixinPlugin`):** Evaluates coupled Mixin groups (`sable_empty_physics` and `mc_zip_index`) together so partial application cannot happen if any member is disabled, missing, out of range, or fails verification.
+- **Version-Gated Runtime Cleaners & Conditional Listeners:** `ClientLeakCleanup` gates Sophisticated Core cleanup to `(,1.5.51)` (auto-skips cleanly at `INFO` level on `1.5.53+`), gates Mixin-coupled cleanup hooks on `isConfigPatchApplied(...)`, and `PeakFixesMod` registers `SimplySwordsTracker` only when `HivemindSwarmManagerMixin` applied.
+- Added concise startup summary log: `[PEAK Fixes] Initialized (applied=..., skipped_absent=..., skipped_version=..., skipped_signature=..., disabled=...).`
+
+---
+
+## `v1.0.13` — 2026-12-26
+Commit: `999cb66`
+
+### Boot-Speed Optimization Patches
+- **Reliquary (`2.0.77`) — `ReliquaryPotionMapMixin` (`fix.reliquary.fast_potion_map`):** Replaced O(n^2) `PotionMap.loadPotionCombinations` / `loadUniquePotions` loops with O(1) hash-key deduplication and `seenIngredients` pre-checks before reflective `combineIngredients` calls. Preserves the exact `3,465` combinations, `1,235` unique essences, and `1,235` unique potions while cutting startup time from `5.93 s` (`11.7 GB` allocations) to `184–605 ms`.
+- **Multiplayer Bosses (`1.0.0`) — `MultiplayerBossesConfigMixin` (`fix.multiplayerbosses.fix_config_validator`):** Fixed `ClientConfig.validateLootbagTints` to accept both inner 3-string entries and outer lists of 3-element entries, eliminating the `75x` startup config rewrite and `.bak` file loop.
+- **Create: Gears n' Kinetics (`1.0m`) — `GearsRemapperMixin` (`fix.gnkinetics.fast_remapper`):** Replaced `remapItem` and `remapBlock` with allocation-free `@Overwrite` methods backed by a `volatile` empty fast-path and `IdentityHashMap` snapshots.
+- **O(1) `ModifyBakingResult` Model Bake Lookups:** Replaced full 100k+ baked-model scans with direct `containsKey`-guarded lookups across five mods:
+  - **Vanilla Backport (`1.1.7.10`) — `VanillaBackportEmissiveModelMixin` (`fix.vanillabackport.fast_emissive_model_bake`)**
+  - **Alex's Mobs (`1.22.17`) — `AlexsMobsModelBakeMixin` (`fix.alexsmobs.fast_model_bake`)**
+  - **Twilight Forest (`4.8.3345`) — `TwilightForestModelBakeMixin` (`fix.twilightforest.fast_model_bake`)**
+  - **Mekanism (`10.7.19`) — `MekanismModelBakeMixin` (`fix.mekanism.fast_model_bake`)** — iterates `customModels` directly and cancels early when empty, removing the `models.replaceAll(...)` warning and scan.
+  - **Alex's Caves (`2.0.10`) — `AlexsCavesModelBakeMixin` (`fix.alexscaves.fast_model_bake`)**
+
+### Bug Fixes
+- **`PeakFixesConfig` Persistence Fix:** Loads existing properties before inserting missing defaults so newly introduced toggles are always persisted into `config/peak_fixes-mixins.properties`.
+
+---
+
+## `v1.0.10` — 2026-12-26
+Commit: `7ef9de6`
+
+### Boot-Speed & Shader Compilation Patches
+- **Minecraft (`1.21.1`) — `SharedZipFileAccessMixin` + `FilePackResourcesIndexMixin` + `ZipPackDirectoryIndex` (`fix.minecraft.index_zip_resource_packs`):** Builds a single immutable, lock-free directory tree index per open `SharedZipFileAccess` shared across base packs and all 1.21.1 pack overlays. Eliminates repeated `ZipFile.entries()` central-directory scans and `ZipFile` monitor contention (`45,778 ms` JFR wait), preserving `FilePackResources.prefix` and empty-path root enumeration.
+  - Cut `PEAK-dev` cold boot from `201.94 s` -> `88.75–90.80 s` (`2.28x` faster), dynamic model loading `34.28 s -> 4.53 s` (`7.6x`), model baking `2.88 s -> 0.57 s` (`5.1x`), and `Punchy` reload `11.37 s -> 1.76 s` (`scanTime` `2,915 ms -> 157 ms`).
+- **Veil (`4.3.2`) — `VeilVanillaShaderCompilerMixin` (`fix.veil.parallel_vanilla_shader_compile`):** Scales `VanillaShaderCompiler.reload()` to `max(orig, min(4, max(1, cores / 2)))` normal-priority worker threads (up from `max(1, cores / 6)` at `MIN_PRIORITY`), synchronizes task polling to prevent iterator races, and filters malformed `shaders/core/shaders/core/` shader source paths (reducing double-prefixed shader errors `104 -> 0`).
+
+---
+
+## `v1.0.9` — 2026-12-25
+Commit: `06d51ed`
+
+### Memory Leak Fixes
+- **Distant Horizons (`3.5.0`) — `DhLodQuadTreeCloseMixin` + `DhClientLeakCleaner.clearClosedQuadTree`:** Clears `enabledSections`, `altEnabledSections`, `debugNodeList`, `beaconList`, and `tickNodeHolder` under their respective locks when `LodQuadTree.close()` runs, preventing pending `CompletableFuture` continuations from pinning closed `LodRenderSection`s and unloaded dimensions.
+- **Sophisticated Core (`1.5.1`) — `RemainingClientLeakCleaners` (`fix.sophisticatedcore.fix_linker_diagnostics_leak`):** Clears `LinkerCraftingDiagnostics.lastRequestedMenu` and resets diagnostic state on dimension unload, player clone, and logout (fixed upstream in `1.21.1-1.5.51.2541`).
+- **Sounds (`2.4.22`) — `RemainingClientLeakCleaners` (`fix.sounds.fix_static_slot_leak`):** Clears `MixinStatics.CURRENT_SLOT` and `DELETE_ITEM_SLOT` on dimension unload, player clone, and logout.
+
+---
+
+## `v1.0.8` — 2026-12-25
+Commit: `57dc91b`
+
+### Memory Leak Fixes
+- **Distant Horizons (`3.5.0`) — `DhClientLeakCleaner` Unload Ordering Fix:** Calls `wrapper.tryUnloadFromWorld()` (with an `AbstractDhWorld.unloadLevel` safety net over `dhLevelByLevelWrapper` / `clientLevelWrapperSetByDhId`) before removing unloaded entries from `LEVEL_WRAPPER_REF_BY_CLIENT_LEVEL`, fixing the regression where unloaded wrappers remained pinned inside `DhClientServerWorld`.
+- **Flywheel (`1.0.6`) — `RemainingClientLeakCleaners` (`fix.flywheel.fix_stale_level_leak`):** Invalidates unloaded `ClientLevel` keys in `LevelAttached` at `EventPriority.LOWEST` and schedules a one-shot next-tick sweep to catch post-unload re-insertions.
+- **Immersive Engineering (`12.4.2`) — `RemainingClientLeakCleaners` (`fix.immersiveengineering.fix_client_wire_network_leak`):** Clears `GlobalWireNetwork.lastClientNet` and `lastClientWorld` on dimension unload and logout (bypassing IE's broken `LevelAccessor == WeakReference` check).
+- **FancyMenu (`3.9.14`) — `RemainingClientLeakCleaners` (`fix.fancymenu.fix_widget_cache_leak`):** Clears stale `VanillaWidgetElement`, `vanillaWidgetElements`, `cachedScreenWidgetMetas`, and `cachedTabNavigationBar` references from inactive `ScreenCustomizationLayer` instances on dimension unload, player clone, and logout.
+- **Event Ordering:** Moved `ClientLeakCleanup.onLevelUnload` to `EventPriority.LOWEST` so other mods complete teardown before cleanup runs. Reduced leaked `ClientLevel` / `LocalPlayer` instances after 11 dimension hops from `11 -> 3`.
+
+---
+
+## `v1.0.7` — 2026-12-25
+Commit: `38cc14f`
+
+### Compatibility & Performance Fixes
+- **Northstar (`0.6.6`) — `NorthstarSpaceSuitArmMixin` + `NorthstarPunchyCompat` (`fix.northstar.skip_duplicate_punchy_arm`):** Skips Northstar's static duplicate space-suit first-person arm when Punchy is loaded with `renderArmorArmsFP` enabled (`424 ms` saved), fixing overlapping/twitching first-person hands while keeping Punchy's animated arm.
+
+---
+
+## `v1.0.6` — 2026-12-25
+Commit: `4e1660b`
+
+### Performance & Leak Fixes
+- **Hollowmarch (`1.4.0`) — `HollowmarchSeaObeliskMixin` (`fix.hollowmarch.fast_sea_obelisk_check`):** Replaced the chunk-loading `SeaObeliskLogic.isPlayerInRadius` scan with a non-loading (`getChunkNow`), build-height-guarded, chunk-section palette-pruned check. Dropped Overworld Server thread usage from `33,600 ms` (`81.0%`) to `120 ms` (`0.08%`), raising TPS from `8.14 -> 19.86` and eliminating `14.5 s` freezes.
+- **Spatial GUI (`1.9.1`) — `SpatialGuiEssentialCompatMixin` (`fix.spatial_gui.skip_absent_essential_stackwalk`):** Short-circuits `EssentialCompat.isEssentialCaller()` `StackWalker` traversal when Essential is not loaded (`1,216 ms -> 0.0 ms`).
+- **Curios API (`9.6.1`) — `CuriosItemCacheKeyMixin` + `CuriosKeyCache` (`fix.curios.cache_item_lookup_keys`):** Caches default `ItemStack` instances and `Curios.itemCacheKey()` strings per `Item` inside `CurioInventoryCapability.findCurios(Item)` and `findFirstCurio(Item)` (`~904 ms -> 0.0 ms`).
+- **Distant Horizons (`3.5.0`) — Expanded `DhClientLeakCleaner`:** Also purges unloaded `ClientLevel` entries from `LEVEL_WRAPPER_REF_BY_CLIENT_LEVEL`, `KeyedClientLevelManager_neoforge.keyedLevelsCache`, and `SharedApi.WORLD_CHUNK_UPDATE_MANAGER`.
+
+---
+
+## `v1.0.5` — 2026-12-25
+Commit: `f04ca78`
+
+### Render-Thread FPS Optimizations (`7,168 ms / 20.4% -> 132 ms / 0.22%`, `-98.2%`)
+- **Remnant Bosses (`2.2.0`) — `AltarPlacementGuideRendererMixin` + `AltarGuideCache` (`fix.remnant_bosses.cache_altar_guide`):** Replaces the per-frame 49x13x49 `findNearestIncompleteAltar` block scan with a throttled (10-tick / 4-block move), chunk-section palette-pruned cache cleared on unload/logout (`2,972 ms -> 0.0 ms`).
+- **Create: Sky (`0.1.2`) — `CreateSkySurfaceMapMixin` + `CreateSkyCache` (`fix.createsky.fast_surface_scan`):** Caches `BlockState` tag/motion checks in a `Reference2ByteOpenHashMap`, skips redundant unknown-chunk `glTexSubImage2D` uploads, and spaces background refreshes to 1 every 4 frames (`2,192 ms -> 80.0 ms`, `-98%`).
+- **FancyMenu (`3.9.14`) — `FancyMenuSeamlessCaptureMixin` (`fix.fancymenu.throttle_seamless_capture`):** Raises the interval between synchronous `glGetTexImage` seamless world-loading screenshot captures from `1 s` to `15 s` (`1,040 ms -> 52.0 ms`, `-97%`).
+- **Cosy Critters (`0.3.3`) — `CosyCrittersMothMixin` (`fix.cosycritters.fast_moth_check`):** Checks time-of-day and block light level at HEAD of `trySpawnMoth` before executing the noise biome lookup (`644 ms -> 0.0 ms`).
+- **Visuality: Reforged (`3.0.0`) — `VisualityEmitterCacheMixin` + `VisualityCache` (`fix.visuality.cache_block_emitters`):** Caches resolved ambient particle emitters per `Block` instance to avoid linear tag scans inside `Block.animateTick` (`320 ms -> 0.0 ms`).
+
+---
+
+## `v1.0.4` — 2026-12-25
+Commit: `1eaa02e`
+
+### Memory Leak Fixes
+- **Touch'n Motion (`1.0.4`) — `RemainingClientLeakCleaners` (`fix.touch_n_motion.fix_entity_states_leak`):** Calls `EntityStates.clearAll()` on dimension unload, player clone, and logout so entity state maps release old `LocalPlayer` instances.
+- **Perception (`0.2.1`) — `RemainingClientLeakCleaners` (`fix.perception.fix_shake_leak`):** Purges stale `EntityShakeSource` entries from `ShakeManager.SHAKES` on dimension unload, player clone, and logout.
+- **EMF Compat: Core (`2.4.0`) — `RemainingClientLeakCleaners` (`fix.emf_compat_core.fix_sublevel_height_leak`):** Removes `SubLevelHeight.RIDES` entries whose `level` matches the unloaded `ClientLevel`, breaking the `WeakHashMap` value-key cycle.
+
+---
+
+## `v1.0.3` — 2026-12-25
+Commit: `76fe41e`
+
+### Entity-Tick Optimizations
+- **Hollowmarch (`1.4.0`) — `HollowmarchBlessingMixin` (`fix.hollowmarch.fast_blessing_check`):** Checks for an enchanted helmet before `BlessingOfTheTidesHandler` calls `isInWaterRainOrBubble()` on every loaded entity.
+- **Twilight Forest (`4.8.3345`) — `TravellersGearEventsMixin` (`fix.twilightforest.skip_unarmored_travellers_gear`):** Skips Traveller's Gear per-tick modifier and data-attachment checks on unarmored non-player mobs (preserving 1 cleanup tick on unequip).
+- **Caelus (`7.0.1`) — `CaelusEventsMixin` (`fix.caelus.skip_empty_chest_mobs`):** Skips `FALL_FLYING` attribute allocation and `canElytraFly` checks on non-player mobs with empty chest slots (preserving 1 cleanup tick on unequip).
+
+---
+
+## `v1.0.2` — 2026-12-25
+Commit: `3412df2`
+
+### Physics & Memory Leak Fixes
+- **Sable (`2.0.6`) — `SubLevelPhysicsSystemMixin` + `Rapier*Mixin` + `SableBodyTracker` (`fix.sable.skip_empty_physics`):** Skips `tickPipelinePhysics` and `ForgeSablePostPhysicsTickEvent` dispatch in dimensions with zero sublevels, contraptions, pending collisions/wake-ups, ropes, and boxes. Dropped `ServerSubLevelContainer.tick` from `55.0%` -> `0.69%` active Server thread while waking cleanly when active contraptions enter a dimension (`6.3%` active under river Jenga test).
+- **Distant Horizons (`3.5.0`) — `DhClientLevelWrapperUnloadMixin` + `DhClientLeakCleaner` (`fix.dh.fix_client_level_leak`):** Clears `blockColorCacheByBlockState` on wrapper unload and purges stale wrappers from `ClientApi` waiting queues on dimension unload/logout.
+- **Punchy (`3.2c`) — `PunchyArmLooksMixin` + `PunchyArmLooksCleaner` (`fix.punchy.fix_arm_looks_leak`):** Nulls cached `player`, model, and render references on static `ArmLooks.DRAW` during `clear()`, level unload, player clone, and logout.
+- **Mowzie's Mobs (`1.8.2`) — `MowzieModelAnimatorMixin` + `MowzieAnimatorTracker` (`fix.mowziesmobs.fix_animator_leak`):** Clears retained `MMModelAnimator.entity` references held on singleton entity renderers when their `ClientLevel` unloads or on logout.
+- Combined leak-fix result: `AllTheLeaks` leaked `LevelChunk` dropped `7,343 -> 1` (`-99.99%`), total `LevelChunk` `13,495 -> 3,044` (`-77.4%`), accounted heap `4,430.9 MB -> 3,878.2 MB`.
+
+---
+
+## `v1.0.1` — 2026-12-25
+Commit: `27aa303`
+
+### Performance Patches
+- **Distant Horizons (`3.5.0`) — `DhQueueSpinThrottleMixin` (`fix.dh.throttle_queue_spin`):** Parks `DH-Chunk Update Queue` for `2 ms` via `LockSupport.parkNanos` only when `preUpdateQueue` is empty and `updateQueue` cannot dispatch due to debounce or executor backpressure. Dropped queue thread CPU from `99.8%` (`24.6 s` active) -> `1.0%` (`104 ms`).
+- **Punchy (`3.2c`) — `PunchyResourceCacheMixin` + `CachingPunchyResourceManager` (`fix.punchy.cache_resource_scans`):** Wraps `ResourceManager` during `onResourceReloadBase` to cache repeated directory stack listings and log per-path scan timings (`194 / 211` cache hits / `92%`, cutting reload time from `44.2 s -> 5.98 s`).
+
+---
+
+## `v1.0.0` — 2026-12-25
+Commit: `fc738ef`
+
+### Initial Release
+- **Shine (`2.0.2`) — `ShineResourceDefaultsMixin` (`fix.shine.lock_free_version`):** Replaces the synchronized monitor in `version()` with a `volatile` read, eliminating lock contention across Sodium chunk-meshing workers and Render-thread particles (`12.4 s -> 0 ms`).
+- **Shine (`2.0.2`) — `BloomSelectionMixin` (`fix.shine.skip_when_bloom_disabled`):** Early `0.0` return when `BloomConfig.get().enabled` is `false` (`7.5 s -> 8 ms`). Combined Shine fixes reduced Sodium chunk meshing from `22.2 s -> 356 ms` (`62x` faster).
+- **Distant Horizons (`3.5.0`) — `DhChunkPosHashMixin` (`fix.dh.fast_chunk_pos_hash`):** Replaces `Objects.hash(x, z)` in `DhChunkPos.hashCode()` with allocation-free `31 * (31 + x) + z` (`14.6 s -> 0 ms`).
+- **Distant Horizons (`3.5.0`) — `DhPriorityTaskPickerQueueMixin` + `SizingConcurrentLinkedQueue` (`fix.dh.o1_priority_queue_size`):** Replaces `ConcurrentLinkedQueue` inside `PriorityTaskPicker$Executor` with an O(1) size-tracking variant (`14.6 s -> 64 ms`).
+- **Punchy (`3.2c`) — `PunchyClientMixin` (`fix.punchy.boot_dedup`):** Suppresses redundant early retry and delayed settle reload passes triggered from the client tick handler and logs `onResourceReloadBase` elapsed time.
+- **Simply Swords (`1.70.2`) — `HivemindSwarmManagerMixin` + `SimplySwordsTracker` (`fix.simplyswords.fast_hivemind_check`):** Tracks active `SimplySwordsBeeEntity` counts per level via NeoForge events and skips full-entity iteration in `hasActive(ServerLevel)` when zero bees are loaded (`1.46 s -> 0 ms`).
