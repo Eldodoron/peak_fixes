@@ -4,7 +4,6 @@ import com.eldodoron.peakfixes.sable.PeakFixesSablePipeline;
 import com.eldodoron.peakfixes.sable.SableBodyTracker;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.ReferenceList;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,10 +17,6 @@ public abstract class RapierPhysicsPipelineMixin implements PeakFixesSablePipeli
     @Shadow(remap = false)
     @Final
     private Int2ObjectMap<?> activeSubLevels;
-
-    @Shadow(remap = false)
-    @Final
-    private Object2ObjectMap<?, ?> activeContraptions;
 
     @Shadow(remap = false)
     @Final
@@ -46,7 +41,6 @@ public abstract class RapierPhysicsPipelineMixin implements PeakFixesSablePipeli
     @Override
     public boolean peakFixes$isIdle() {
         if (!this.activeSubLevels.isEmpty()
-                || !this.activeContraptions.isEmpty()
                 || !this.recentCollisions.isEmpty()
                 || !this.queuedWakeUps.isEmpty()) {
             return false;

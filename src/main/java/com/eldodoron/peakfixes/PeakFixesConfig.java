@@ -62,6 +62,8 @@ public final class PeakFixesConfig {
     public static final String FIX_RELIQUARY_FAST_POTION_MAP = "fix.reliquary.fast_potion_map";
     public static final String FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR = "fix.multiplayerbosses.fix_config_validator";
     public static final String FIX_GNKINETICS_FAST_REMAPPER = "fix.gnkinetics.fast_remapper";
+    public static final String FIX_GNKINETICS_CUSTOM_COG_VISUAL = "fix.gnkinetics.use_flywheel_custom_cog_visual";
+    public static final String FIX_APOKINETICS_FAST_UNSOCKETED = "fix.apokinetics.fast_unsocketed_machines";
     public static final String FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE = "fix.vanillabackport.fast_emissive_model_bake";
     public static final String FIX_ALEXSMOBS_FAST_MODEL_BAKE = "fix.alexsmobs.fast_model_bake";
     public static final String FIX_TWILIGHTFOREST_FAST_MODEL_BAKE = "fix.twilightforest.fast_model_bake";
@@ -141,6 +143,8 @@ public final class PeakFixesConfig {
             FIX_RELIQUARY_FAST_POTION_MAP,
             FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR,
             FIX_GNKINETICS_FAST_REMAPPER,
+            FIX_GNKINETICS_CUSTOM_COG_VISUAL,
+            FIX_APOKINETICS_FAST_UNSOCKETED,
             FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE,
             FIX_ALEXSMOBS_FAST_MODEL_BAKE,
             FIX_TWILIGHTFOREST_FAST_MODEL_BAKE,
@@ -276,6 +280,8 @@ public final class PeakFixesConfig {
                 + FIX_RELIQUARY_FAST_POTION_MAP + "=" + props.getProperty(FIX_RELIQUARY_FAST_POTION_MAP, "true") + "\n"
                 + FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR + "=" + props.getProperty(FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "true") + "\n"
                 + FIX_GNKINETICS_FAST_REMAPPER + "=" + props.getProperty(FIX_GNKINETICS_FAST_REMAPPER, "true") + "\n"
+                + FIX_GNKINETICS_CUSTOM_COG_VISUAL + "=" + props.getProperty(FIX_GNKINETICS_CUSTOM_COG_VISUAL, "true") + "\n"
+                + FIX_APOKINETICS_FAST_UNSOCKETED + "=" + props.getProperty(FIX_APOKINETICS_FAST_UNSOCKETED, "true") + "\n"
                 + FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE + "=" + props.getProperty(FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "true") + "\n"
                 + FIX_ALEXSMOBS_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_ALEXSMOBS_FAST_MODEL_BAKE, "true") + "\n"
                 + FIX_TWILIGHTFOREST_FAST_MODEL_BAKE + "=" + props.getProperty(FIX_TWILIGHTFOREST_FAST_MODEL_BAKE, "true") + "\n"

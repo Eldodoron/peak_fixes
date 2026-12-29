@@ -1,8 +1,22 @@
 # PEAK Fixes Changelog
 
 **Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
-**Current Build:** `v1.0.31` (`86` Mixins / `77` config toggles in `config/peak_fixes-mixins.properties`)
+**Current Build:** `v1.0.32` (`88` Mixins / `79` config toggles in `config/peak_fixes-mixins.properties`)
 **Author:** `eldodoron`
+
+---
+
+## `v1.0.32` - 2026-12-29
+
+### Create Mega-Factory Performance (GnKinetics, Apokinetics, Sable)
+- **GnKinetics (`1.0m`) - `GnKineticsVisualCompat` (`fix.gnkinetics.use_flywheel_custom_cog_visual`):** Registers GnKinetics' existing `CustomCogWheelVisual` with Flywheel (`skipVanillaRender=true`) during `FMLClientSetupEvent` for `GearsBETypes.CUSTOM_COGWHEELS` (18 custom cogwheel blocks). Gears n' Kinetics ships a complete Flywheel visual class but omitted `.visual(...)`, forcing every custom cogwheel into immediate-mode rendering via `ShadeSeparatingSuperByteBuffer.renderInto`. In Create mega-factory Spark profiling (`4YSY24Gpe4 -> lozc4yIslS`), `CustomCogWheelRenderer.renderSafe` dropped from `3,088 ms` (`10.7%` of Render thread) to `0 ms` (absent), `SafeBlockEntityRenderer.render` dropped `3,104 ms -> 752 ms` (`4.1x`), and `ShadeSeparatingSuperByteBuffer.renderInto` dropped `1,592 ms -> 36 ms` (`44x`).
+- **Apokinetics (`1.0.12`) - `ApokineticsGemRuntimeMixin` + `ApokineticsGemEffectsMixin` + `ApokineticsFastSocketHelper` (`fix.apokinetics.fast_unsocketed_machines`, atomic group `apokinetics_fast_unsocketed`):** Short-circuits `MachineGemRuntime.adjustKineticSpeed`, `MachineGemEffects.bonus`, and `MachineGemEffects.levelValue` when the target block entity (or connected crushing wheel pair/belt controller) has zero socketed gems using `getExistingDataOrNull`, avoiding redundant `MachineSocketTarget.resolve` calls, `MachineCompatibility` scans, and `getData()` attachment allocations. Eliminated `408-460 ms` (`5.3-6.0%`) on Server thread and reduced `832 ms` (`2.9%`) on Render thread down to `80 ms` in `hasCrushingWheelSockets` (`msR5HveGx7 -> 30KpVJVfz5`, `4YSY24Gpe4 -> lozc4yIslS`).
+- **Sable (`2.0.6`) - `RapierPhysicsPipelineMixin` (`fix.sable.skip_empty_physics`):** Removed `activeContraptions` from blocking `peakFixes$isIdle()` when `activeSubLevels`, `recentCollisions`, `queuedWakeUps`, and extra bodies are all empty. Kinematic Create contraptions need no Rapier steps until a dynamic body enters the dimension. Eliminated `332-352 ms` (`4.6%` of active Server thread) in `SubLevelPhysicsSystem.tickPipelinePhysics` / `Rapier3D.step` (`msR5HveGx7 -> 30KpVJVfz5`).
+
+### Config & Build
+- Added `compileOnly` dependencies for `apokinetics-1.0.12.jar` and `create-1.21.1-6.0.10.jar`.
+- Updated `PeakFixesMod` constructor to accept NeoForge `IEventBus` for client setup visual registration.
+- Added config toggles `fix.gnkinetics.use_flywheel_custom_cog_visual` and `fix.apokinetics.fast_unsocketed_machines` (both default `true`).
 
 ---
 

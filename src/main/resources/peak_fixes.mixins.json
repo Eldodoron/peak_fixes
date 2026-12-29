@@ -49,7 +49,9 @@
     "cataclysmspellbooks.ForgoneRageSpellMixin",
     "createcompatcore.CreateCompatCoreGlassShardMixin",
     "ftbchunks.FtbChunksYagmGraveMixin",
-    "additionalattributes.AdditionalAttributesISEventsMixin"
+    "additionalattributes.AdditionalAttributesISEventsMixin",
+    "apokinetics.ApokineticsGemRuntimeMixin",
+    "apokinetics.ApokineticsGemEffectsMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",

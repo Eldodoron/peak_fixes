@@ -3,12 +3,14 @@ package com.eldodoron.peakfixes;
 import com.eldodoron.peakfixes.compat.AlexsCavesMagnetCache;
 import com.eldodoron.peakfixes.compat.AlexsCavesMovingBlockTracker;
 import com.eldodoron.peakfixes.compat.ClientLeakCleanup;
+import com.eldodoron.peakfixes.compat.GnKineticsVisualCompat;
 import com.eldodoron.peakfixes.compat.LeakyItemLeakCleaner;
 import com.eldodoron.peakfixes.compat.SimplySwordsTracker;
 import com.eldodoron.peakfixes.compat.TwilightForestSpawnCache;
 import com.eldodoron.peakfixes.compat.UnusualEndClientWorkQueue;
 import com.eldodoron.peakfixes.guard.AsmTargetVerifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
@@ -20,7 +22,7 @@ public class PeakFixesMod {
     public static final String MOD_ID = "peak_fixes";
     public static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
 
-    public PeakFixesMod() {
+    public PeakFixesMod(IEventBus modEventBus) {
         PeakFixesConfig.load();
         AsmTargetVerifier.clearCache();
 
@@ -48,6 +50,7 @@ public class PeakFixesMod {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientLeakCleanup.register();
             UnusualEndClientWorkQueue.register();
+            GnKineticsVisualCompat.register(modEventBus);
         }
 
         LOGGER.info("[PEAK Fixes] Initialized ({}).", PeakFixesMixinPlugin.formatStartupSummary());

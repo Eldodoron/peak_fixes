@@ -2,12 +2,14 @@
 
 Targeted, version-aware performance and stability patches for the PEAK modpack (Minecraft `1.21.1`, NeoForge `21.1.265`).
 
-See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.31`).
+See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.32`).
 
 ## Included Fixes
 
 | Mod | Mixin | Effect |
 |---|---|---|
+| **GnKinetics** (`1.0m`) | `GnKineticsVisualCompat` | Registers GnKinetics' existing `CustomCogWheelVisual` with Flywheel (`skipVanillaRender=true`) for `CUSTOM_COGWHEELS` (18 blocks), eliminating immediate-mode `CustomCogWheelRenderer.renderSafe` (`3,088 ms` / `10.7%` Render thread -> `0 ms`). |
+| **Apokinetics** (`1.0.12`) | `ApokineticsGemRuntimeMixin` + `ApokineticsGemEffectsMixin` + `ApokineticsFastSocketHelper` | Short-circuits `adjustKineticSpeed`, `bonus`, and `levelValue` via `getExistingDataOrNull` when a Create machine (or linked crushing wheel pair/belt controller) has no socketed gems. |
 | **Additional Attributes** (`1.2.3`) | `AdditionalAttributesISEventsMixin` | Skips premature `MappedRegistry.freeze()` calls during Iron's Spellbooks `RegisterEvent` passes so `BuiltInRegistries.ATTRIBUTE` freezes once in `GameData.freezeData()` after `CommonHooks.modifyAttributes()`, removing `1,224` false `Entity <id> has no attributes` startup errors. |
 | **Veil** (`4.3.2`) | `VeilShaderFeatureMixin` | Injects `#extension GL_ARB_shader_image_load_store : enable` before `#extension GL_ARB_shader_storage_buffer_object : require` in `ShaderFeature.modifyShader`, fixing `readonly`/`writeonly` reserved-word compile errors in `veil:light/indirect_sphere` on OpenGL 3.3/4.0/4.1 core contexts. |
 | **TerraBlender** (`4.1.0.8`) | `TerraBlenderLockfreeAreaMixin` + `TerraBlenderLocalAreaCache` | Replaces `Area.get`'s shared `StampedLock` cache with a lock-free thread-local direct-mapped cache, eliminating cross-thread contention during worldgen. |
@@ -133,6 +135,8 @@ fix.additional_attributes.defer_attribute_registry_freeze=true
 fix.reliquary.fast_potion_map=true
 fix.multiplayerbosses.fix_config_validator=true
 fix.gnkinetics.fast_remapper=true
+fix.gnkinetics.use_flywheel_custom_cog_visual=true
+fix.apokinetics.fast_unsocketed_machines=true
 fix.vanillabackport.fast_emissive_model_bake=true
 fix.alexsmobs.fast_model_bake=true
 fix.twilightforest.fast_model_bake=true
@@ -194,4 +198,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.31.jar`
+Output JAR: `build/libs/peak_fixes-1.0.32.jar`

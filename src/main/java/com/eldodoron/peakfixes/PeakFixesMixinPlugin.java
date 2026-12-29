@@ -210,6 +210,17 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0m", ModVersionRange.any(),
                 "dev.lopyluna.gnkinetics.content.utils.GearsRemapper", "gnkinetics_fast_remapper", List.of());
 
+        register(pkg + "apokinetics.ApokineticsGemRuntimeMixin",
+                "apokinetics", PeakFixesConfig.FIX_APOKINETICS_FAST_UNSOCKETED, "1.0.12", ModVersionRange.any(),
+                "com.fishguy129.apokinetics.content.socket.MachineGemRuntime", "apokinetics_fast_unsocketed",
+                List.of("com.fishguy129.apokinetics.content.socket.MachineSocketData",
+                        "com.fishguy129.apokinetics.content.socket.MachineSocketTarget",
+                        "com.fishguy129.apokinetics.registry.AKRegistries",
+                        "com.simibubi.create.content.kinetics.base.KineticBlockEntity"));
+        register(pkg + "apokinetics.ApokineticsGemEffectsMixin",
+                "apokinetics", PeakFixesConfig.FIX_APOKINETICS_FAST_UNSOCKETED, "1.0.12", ModVersionRange.any(),
+                "com.fishguy129.apokinetics.content.socket.MachineGemEffects", "apokinetics_fast_unsocketed", List.of());
+
         register(pkg + "vanillabackport.VanillaBackportEmissiveModelMixin",
                 "vanillabackport", PeakFixesConfig.FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "1.1.7.10", ModVersionRange.any(),
                 "com.blackgear.vanillabackport.core.neoforge.emissive.EmissiveModelHandler", null,
