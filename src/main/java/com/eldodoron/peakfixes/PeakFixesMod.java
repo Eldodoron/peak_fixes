@@ -3,6 +3,7 @@ package com.eldodoron.peakfixes;
 import com.eldodoron.peakfixes.compat.AlexsCavesMagnetCache;
 import com.eldodoron.peakfixes.compat.AlexsCavesMovingBlockTracker;
 import com.eldodoron.peakfixes.compat.ClientLeakCleanup;
+import com.eldodoron.peakfixes.compat.LeakyItemLeakCleaner;
 import com.eldodoron.peakfixes.compat.SimplySwordsTracker;
 import com.eldodoron.peakfixes.compat.TwilightForestSpawnCache;
 import com.eldodoron.peakfixes.compat.UnusualEndClientWorkQueue;
@@ -41,6 +42,8 @@ public class PeakFixesMod {
             TwilightForestSpawnCache.register();
             LOGGER.info("[PEAK Fixes] Registered Twilight Forest ControlledSpawns chunk cache.");
         }
+
+        LeakyItemLeakCleaner.register();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientLeakCleanup.register();

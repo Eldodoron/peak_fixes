@@ -1,8 +1,119 @@
 # PEAK Fixes Changelog
 
 **Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
-**Current Build:** `v1.0.21` (`52` Mixins / `60` config toggles in `config/peak_fixes-mixins.properties`)
+**Current Build:** `v1.0.31` (`86` Mixins / `77` config toggles in `config/peak_fixes-mixins.properties`)
 **Author:** `eldodoron`
+
+---
+
+## `v1.0.31` - 2026-12-29
+
+### Startup Log Cleanliness & OpenGL 3.3 Shader Compatibility
+- **Additional Attributes (`1.2.3`) - `AdditionalAttributesISEventsMixin` (`fix.additional_attributes.defer_attribute_registry_freeze`):** Skips the two premature `MappedRegistry.freeze()` calls inside `ISEvents.registerAttributes(RegisterEvent)` (fired during Iron's Spellbooks `SpellRegistry` and `SchoolRegistry` registration). NeoForge already unfreezes registries before `postRegisterEvents()` and freezes them once in `GameData.freezeData()` after `CommonHooks.modifyAttributes()` populates `FORGE_ATTRIBUTES`. Eliminated all `1,224` false `Entity <id> has no attributes` `ERROR` lines on both `PEAK-Lite` (`1,347 -> 123` total `/ERROR]` lines) and `PEAK-dev` (`130` total `/ERROR]` lines) and restored real post-`modifyAttributes()` validation.
+- **Veil (`4.3.2`) - `VeilShaderFeatureMixin` (`fix.veil.ssbo_memory_qualifiers`):** Injects `#extension GL_ARB_shader_image_load_store : enable` alongside `#extension GL_ARB_shader_storage_buffer_object : require` in `ShaderFeature.modifyShader`. Fixes `ERROR: 0:24: 'readonly' : reserved word` / `Failed to create shader veil:light/indirect_sphere` on GLSL versions below 420 (such as OpenGL 3.3 core). Verified `0` `indirect_sphere` errors across both `PEAK-Lite` and `PEAK-dev`.
+
+### Config
+- Added config toggles `fix.additional_attributes.defer_attribute_registry_freeze` and `fix.veil.ssbo_memory_qualifiers` (both default `true`).
+
+---
+
+## `v1.0.30` - 2026-12-29
+
+### World Generation & Biome Lookup Performance
+- **GnKinetics (`1.0m`) - `GearsRemapperBlockFieldMixin` + `GearsRemapperItemFieldMixin` + `GearsRemapperMixin` (`fix.gnkinetics.fast_remapper`, atomic group `gnkinetics_fast_remapper`):** Stores the remap target directly on nullable fields added to `Block` (`PeakRemappableBlock`) and `Item` (`PeakRemappableItem`), replacing `IdentityHashMap.get()` on every `BlockState.getBlock()`, `Block.defaultBlockState()`, and `ItemStack.getItem()` call with a single field read. Also adds `HEAD` fast paths to `remapBlockState` and `remapItemStack`. Eliminated `25,380 ms` (`9.9%` of `c2me-worker`) in Chunky Overworld profiling (`qsr3TW9cVM -> ig6Rnog4AA`).
+- **TerraBlender (`4.1.0.8`) - `TerraBlenderLockfreeAreaMixin` + `TerraBlenderLocalAreaCache` (`fix.terrablender.lockfree_area_cache`):** Replaces the shared `StampedLock`-guarded cache inside `terrablender.worldgen.noise.Area.get(int, int)` with a lock-free thread-local direct-mapped cache (up to 2,048 entries per area). Dropped `c2me-worker` `StampedLock` time from `6,296 ms` to `24 ms` (`262x` reduction).
+- **Biolith (`3.0.14`) - `BiolithRTreeLastLeafMixin` + `BiolithFastTerraBlenderCompatMixin` + `BiolithFastVanillaCompatMixin` + `BiolithFastSearchHelper` (`fix.biolith.fast_biome_search`, atomic group `biolith_fast_biome_search`):** Routes `TerraBlenderCompatNeoForge.getBiome` and `VanillaCompat.getBiome` through vanilla's allocation-free `Climate.RTree.search` whenever sub-biome border blending (`subBiomeRequests` / `penultimate`) is not active for the matched biome, using cached `MethodHandle`s for `search()` and `BiolithFittestNodes(Leaf, long)`. Cut `c2me-worker` biome search time from `31,088 ms` (`12.2%`) to `10,620 ms` (`5.3%`, `2.9x` faster) and Overworld spawn prep from `27.9s` to `4.6s`.
+
+### Build
+- Added `compileOnly` dependency for `TerraBlender-neoforge-1.21.1-4.1.0.8.jar`.
+
+---
+
+## `v1.0.29` - 2026-12-29
+
+### World Generation & Chunk Loading
+- **Alex's Caves (`2.0.10`) - `AlexsCavesFastStructureGuardMixin` + `AlexsCavesFastGetBiomesWithinMixin` + `AlexsCavesStructureCheck` (`fix.alexscaves.fast_structure_biome_check`, atomic group `alexscaves_fast_structure_biome_check`):** Pre-checks Alex's Caves' O(1) Voronoi grid (`ACBiomeRarity.getACBiomeForPosition`) on a 24-block grid before allowing `ac_findGenerationPoint` hooks on `RuinedPortalStructure` (radius 80), `MineshaftStructure` (radius 50), `ShipwreckStructure` (radius 29, `ABYSSAL_CHASM` only), and `JigsawStructure` (radius 50) to run full 3D `BiomeSource.getBiomesWithin` scans through Biolith/TerraBlender. Eliminates massive `structure_starts` stalls when generating Overworld chunks away from Alex's Caves biomes (in Spark `vZNbkKnfhR`, these hooks consumed `37.5s` / `15.6%` of all `c2me-worker` CPU and caused a `61.4s` single-chunk stall).
+- **Meridian (`1.0.4`) - `MeridianLivePlacementFallbackMixin` (`fix.meridian.live_structure_placement`):** Removed `synchronized (this)` monitors around `StructurePlacement.isStructureChunk` calls since Structurify's `StructurePlacementResolver.USE_ORIGINAL_PLACEMENT_CHUNKS_ONLY` is already a `ThreadLocal<Boolean>` and `isStructureChunk` is thread-safe. Dropped `Meridian-Structures` CPU from `46,740 ms` to `484 ms` (`96.6x` faster) in flight Spark comparisons (`vZNbkKnfhR` vs `x0CuwUpAu3`).
+
+---
+
+## `v1.0.28` - 2026-12-29
+
+### Distant Terrain & Structure Accuracy
+- **Meridian (`1.0.4`) - `MeridianTreeCrownGuardMixin` (`fix.meridian.fix_tree_pillars`):** Rejects crownless tree templates returned by `obf.hl.a` when zero leaf clusters are produced (such as `twilightforest:hollow_stump` and `twilightforest:fallen_hollow_log`), preventing bare vertical trunk poles. Pinned to exact version `1.0.4`.
+- **Meridian (`1.0.4`) - `MeridianNonTreeEmitterMixin` (`fix.meridian.fix_tree_pillars`):** Cancels Meridian's procedural fallback tree emitter (`obf.ij.a`) when a species has no leaves block or matches non-tree ground decorations (`hollow_stump`, `fallen_hollow_log`, `fallen_log`, `dead_log`), stopping crownless fallback poles from spawning in distant terrain. Pinned to exact version `1.0.4`.
+- **Meridian (`1.0.4`) - `MeridianOverhangColumnGuardMixin` (`fix.meridian.fix_tree_pillars`):** Skips Meridian's coarse (`step > 4`) solid 4x4 overhang column stretch inside `obf.ii.a(int, int, int, ln)` when the overhang material is non-opaque (translucent or cutout foliage), eliminating vertical leaf-pillar walls in dense forests such as the Twilight Forest while preserving solid building overhangs like towers. Pinned to exact version `1.0.4`.
+
+---
+
+## `v1.0.27` - 2026-12-29
+
+### Distant Terrain & Structure Accuracy
+- **Meridian (`1.0.4`) - `MeridianStructureMergeBudgetMixin` (`fix.meridian.raise_virtual_block_budget`):** Raises Meridian's hardcoded structure terrain-merge budgets inside `obf.jp.a` (`524,288` -> `2,097,152` blocks, `4,194,304` -> `16,777,216` volume cells, and `65,536` -> `131,072` columns) so they align with `MeridianVirtualBlockBudgetMixin` and prevent `Structure terrain merge exceeds the block budget` failures on large structures like `alexscaves:ocean_trench`. Pinned to exact version `1.0.4`.
+
+---
+
+## `v1.0.26` - 2026-12-28
+
+### Distant Terrain & Structure Accuracy
+- **Meridian (`1.0.4`) / Structurify (`2.0.43`) - `MeridianStructurifyCompat` (`fix.meridian.live_structure_placement`):** Adds an optional runtime bridge to Structurify (isolated in a nested `Bridge` class so it loads safely when Structurify is absent).
+- **Meridian (`1.0.4`) - `MeridianLivePlacementFallbackMixin` (`fix.meridian.live_structure_placement`):** Wraps both `StructurePlacement.isStructureChunk` call sites (the `(0, 0)` probe and runtime lookup) with `StructurePlacementResolver.setUseOriginalPlacementChunksOnly(true)` (restored in `finally`). Fixes Structurify's `placement_attempts > 1` expansion flooding every chunk in a spread region with distant structures (such as `nova_structures:shrine_tower`).
+- **Meridian (`1.0.4`) - `MeridianStructureFilterMixin` (`fix.meridian.live_structure_placement`, atomic group `meridian_live_structures`):** Injects at `HEAD` of `obf.abj.a` to enforce Structurify's `disableAllStructures`, per-structure `isDisabled()`, and `StructureDistanceFromWorldCenterCheck` rules before Meridian builds distant structure geometry. Pinned to exact version `1.0.4`.
+
+### Build
+- Added `compileOnly` dependency for `structurify-neoforge-2.0.43+mc1.21.1.jar`.
+
+---
+
+## `v1.0.25` - 2026-12-28
+
+### Distant Terrain & Structure Accuracy
+- **Meridian (`1.0.4`) - `MeridianLiveStructurePlacementMixin` (`fix.meridian.live_structure_placement`, atomic group `meridian_live_structures`):** Redirects the placement-type check inside `obf.asw` so `random_spread` structure sets use Meridian's live `StructurePlacement` delegate (`obf.abi`) instead of unpatched static math, allowing runtime placement Mixins (Structurify, Create: Structures Arise, Structure Essentials) to govern distant LOD structure placement. Pinned to exact version `1.0.4`.
+- **Meridian (`1.0.4`) - `MeridianLivePlacementFallbackMixin` (`fix.meridian.live_structure_placement`, atomic group `meridian_live_structures`):** Suppresses fallback to unpatched static placement when a structure set is absent from an initialized `ChunkGeneratorStructureState`, and synchronizes/guards `StructurePlacement.isStructureChunk` calls on Meridian worker threads with once-per-class error logging. Pinned to exact version `1.0.4`.
+- **Meridian (`1.0.4`) - `MeridianVirtualBlockBudgetMixin` (`fix.meridian.raise_virtual_block_budget`):** Raises Meridian's virtual structure block budget in `obf.abn.setBlock` from `524,288` to `2,097,152` blocks so large structures (such as `create_sky_village:highwind_village` and `betteroceanmonuments:ocean_monument`) render completely in distant terrain. Pinned to exact version `1.0.4`.
+
+### Build & Config
+- Added `compileOnly` dependency for `meridian-1.21.1-NeoForge-1.0.4.jar`.
+- Added config toggles `fix.meridian.live_structure_placement` and `fix.meridian.raise_virtual_block_budget` (both default `true`).
+
+---
+
+## `v1.0.24` - 2026-12-28
+
+### Gameplay & Enchanting Rules
+- **Apothic Enchanting (`1.6.4`) - `ApothicEnchantingUniqueTrophyMixin` + `ApothicTrophyDeduplicator` (`fix.apothic_enchanting.unique_twilight_trophies`):** Limits each Twilight Forest boss trophy (`twilightforest:*_trophy` and `*_wall_trophy`) to at most one counted contribution per enchanting table inside `EnchantmentTableStats.gatherStats`, preventing players from stacking duplicate trophies for extra Eterna, Quanta, Arcana, or Clues. Ignores `twilightforest:trophy_pedestal`.
+
+### Config
+- Added config toggle `fix.apothic_enchanting.unique_twilight_trophies` (default `true`).
+
+---
+
+## `v1.0.23` - 2026-12-28
+
+### Performance Patches & Leak Fixes (Dropped Items)
+- **Loot Beams Refork (`3.4.7`) - `LootBeamsCacheSizeMixin` (`fix.lootbeams.optimize_item_rendering`):** Raises `LBItemEntityCache`'s Guava LRU `maximumSize` from `200` to `4096` entries, preventing continuous cache eviction and rarity recomputation when more than 200 distinct item stacks sit on the ground.
+- **Loot Beams Refork (`3.4.7`) - `LootBeamsHookerFastPathMixin` + `LootBeamsFastPath` (`fix.lootbeams.optimize_item_rendering`, atomic group `lootbeams_item_perf`):** Skips `renderLootInformation` event and matrix allocation on every dropped item the player is not looking at (when not crouching) or when tooltips-only mode is active, and immediately marks failed `checkRenderable` items as `RenderState.REJECT` even while airborne or bouncing in bubble columns.
+- **Apotheosis (`8.9.1`) - `ApotheosisAffixItemEffectMixin` (`fix.apotheosis.avoid_item_attachment_churn`):** Skips redundant `ItemEntity.setData(AFFIX_EFFECT_RENDER_STARTED, false)` writes in `AffixItemEffectRenderer.render` when the attachment is already absent or `false`, avoiding per-frame `AttachmentHolder` map allocations on non-affix and airborne dropped items.
+- **Whitecap (`2.4.3`) - `WhitecapEntityBobFastPathMixin` + `WhitecapEntityBobCleaner` (`fix.whitecap.fast_entity_bob`):** Short-circuits `EntityBob.offsetOf` when no bobbing ramps are active and Whitecap is standing down or has zero loaded ocean tiles (preventing per-item work around inland water streams and bubble columns), and clears `EntityBob.INSTANCE.ramps` on dimension unload and logout.
+- **Leaky (`3.8`) - `LeakyItemLeakCleaner` (`fix.leaky.clear_stale_item_refs`):** Clears stale `ItemUpdateMixin.closePlayer` references on `ServerLevel` `ItemEntity` instances when a player changes dimensions or logs out, and clears `ItemClusterManager` maps (`clusterSpatialStorage`, `clusterStorage`, `toRemove`) on `ServerLevel` unload so departed players and unloaded items are released immediately.
+
+### Build & Config
+- Added `compileOnly` dependency for `Loot Beams Refork-neoforge-1.21.1-3.4.7.jar`.
+- Added config toggles `fix.lootbeams.optimize_item_rendering`, `fix.apotheosis.avoid_item_attachment_churn`, `fix.whitecap.fast_entity_bob`, and `fix.leaky.clear_stale_item_refs` (all default `true`).
+
+---
+
+## `v1.0.22` - 2026-12-28
+
+### Bug & Crash Fixes
+- **Cataclysm: Spellbooks (`1.1.15-1.21`) - `CataclysmSpellbooksEffectEventsMixin` (`fix.cataclysm_spellbooks.safe_effect_events`):** Fixed `ServerEvents.onEffectRemove` and `onEffectExpire` to check the specific effect being removed (`event.getEffect()`) or expired (`event.getEffectInstance().getEffect()`) instead of `hasEffect(...)`, read `FORGONE_RAGE` / `KINGS_WRATH` stacks before resetting them to `0`, and defer follow-up debuffs via `MinecraftServer.tell(new TickTask(...))`. Prevents `ConcurrentModificationException` crashes when drinking milk or when effects expire, and stops the infinite `cataclysm:curse_of_desert` re-application loop while `King's Wrath` is active.
+- **Cataclysm: Spellbooks (`1.1.15-1.21`) - `PharaohsWrathSpellMixin`, `SandstormSpellMixin`, `ForgoneRageSpellMixin` (`fix.cataclysm_spellbooks.cap_spell_durations`):** Caps spell effect durations and spawned `Sandstorm_Entity` lifespans to 30 seconds (`600` ticks) instead of scaling uncapped with multiplied spell power attributes (which reached ~70 minutes on endgame builds). Also aligns `PharaohsWrathSpell.getUniqueInfo` and `ForgoneRageSpell.getUniqueInfo` tooltip durations with the actual `* 40` tick multiplier.
+- **Create: Compat Core (`1.0.0`) - `CreateCompatCoreGlassShardMixin` (`fix.create_compat_core.fix_glass_shard_silk_touch`):** Fixes `GlassShardDropProcedure.onBlockBreak` to skip canceled break events and Creative mode, check `event.getState()` directly, roll `minecraft:blocks/glass_drop` with `LootContextParamSets.BLOCK` (supplying `ORIGIN`, `BLOCK_STATE`, `TOOL`, and `THIS_ENTITY`) so Silk Touch blocks shard drops, and spawn drops via `Block.popResource` instead of `setUnlimitedLifetime()`.
+- **FTB Chunks / YAGM (`2101.1.21` / `0.3.3`) - `FtbChunksYagmGraveMixin` (`fix.ftbchunks.allow_own_yagm_grave`):** Overrides `ProtectionPolicy` to `ALLOW` inside `ClaimedChunkManagerImpl.shouldPreventInteraction` for `EDIT_BLOCK`, `INTERACT_BLOCK`, and `EDIT_AND_INTERACT_BLOCK` when targeting an active (non-decorative) YAGM grave that passes `GraveStoneBlockEntity.canBeAccessedBy(player)`. Keeps decorative graves and other players' protected graves locked.
+
+### Build & Config
+- Added `compileOnly` dependencies for `cataclysm_spellbooks-1.1.15-1.21.jar`, `irons_spellbooks-1.21.1-3.16.5.jar`, `aces_spell_utils-1.2.7.5-1.21.1.jar`, and `L_Ender's Cataclysm 1.21.1-3.33.jar`.
+- Added config toggles `fix.cataclysm_spellbooks.safe_effect_events`, `fix.cataclysm_spellbooks.cap_spell_durations`, `fix.create_compat_core.fix_glass_shard_silk_touch`, and `fix.ftbchunks.allow_own_yagm_grave` (all default `true`).
 
 ---
 

@@ -184,6 +184,13 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         register(pkg + "veil.VeilVanillaShaderCompilerMixin",
                 "veil", PeakFixesConfig.FIX_VEIL_PARALLEL_VANILLA_SHADERS, "4.3.2", ModVersionRange.any(),
                 "foundry.veil.impl.client.render.dynamicbuffer.VanillaShaderCompiler", null, List.of());
+        register(pkg + "veil.VeilShaderFeatureMixin",
+                "veil", PeakFixesConfig.FIX_VEIL_SSBO_MEMORY_QUALIFIERS, "4.3.2", ModVersionRange.any(),
+                "foundry.veil.api.client.render.shader.ShaderFeature", null, List.of());
+        register(pkg + "additionalattributes.AdditionalAttributesISEventsMixin",
+                "additional_attributes", PeakFixesConfig.FIX_ADDITIONAL_ATTRIBUTES_DEFER_FREEZE, "1.2.3", ModVersionRange.any(),
+                "de.cadentem.additional_attributes.compat.irons_spellbooks.ISEvents", null,
+                List.of("io.redspace.ironsspellbooks.api.registry.SpellRegistry"));
 
         register(pkg + "reliquary.ReliquaryPotionMapMixin",
                 "reliquary", PeakFixesConfig.FIX_RELIQUARY_FAST_POTION_MAP, "2.0.77", ModVersionRange.any(),
@@ -193,9 +200,15 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "multiplayerbosses", PeakFixesConfig.FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "1.0.0", ModVersionRange.any(),
                 "co.basin.multiplayerbosses.client.ClientConfig", null, List.of());
 
+        register(pkg + "gnkinetics.GearsRemapperBlockFieldMixin",
+                "gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0m", ModVersionRange.any(),
+                "net.minecraft.world.level.block.Block", "gnkinetics_fast_remapper", List.of());
+        register(pkg + "gnkinetics.GearsRemapperItemFieldMixin",
+                "gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0m", ModVersionRange.any(),
+                "net.minecraft.world.item.Item", "gnkinetics_fast_remapper", List.of());
         register(pkg + "gnkinetics.GearsRemapperMixin",
                 "gnkinetics", PeakFixesConfig.FIX_GNKINETICS_FAST_REMAPPER, "1.0m", ModVersionRange.any(),
-                "dev.lopyluna.gnkinetics.content.utils.GearsRemapper", null, List.of());
+                "dev.lopyluna.gnkinetics.content.utils.GearsRemapper", "gnkinetics_fast_remapper", List.of());
 
         register(pkg + "vanillabackport.VanillaBackportEmissiveModelMixin",
                 "vanillabackport", PeakFixesConfig.FIX_VANILLABACKPORT_FAST_EMISSIVE_BAKE, "1.1.7.10", ModVersionRange.any(),
@@ -279,6 +292,40 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED, "2.0.10", ModVersionRange.any(),
                 "com.github.alexmodguy.alexscaves.server.level.biome.ACWorldSeedHolder", null, List.of());
 
+        register(pkg + "alexscaves.AlexsCavesFastStructureGuardMixin",
+                "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_STRUCTURE_BIOME_CHECK, "2.0.10", ModVersionRange.atLeast("2.0.0"),
+                "net.minecraft.world.level.levelgen.structure.structures.RuinedPortalStructure", "alexscaves_fast_structure_biome_check",
+                List.of("net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure",
+                        "net.minecraft.world.level.levelgen.structure.structures.ShipwreckStructure",
+                        "net.minecraft.world.level.levelgen.structure.structures.JigsawStructure",
+                        "com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRarity",
+                        "com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry",
+                        "com.github.alexmodguy.alexscaves.server.level.biome.ACWorldSeedHolder"));
+        register(pkg + "alexscaves.AlexsCavesFastGetBiomesWithinMixin",
+                "alexscaves", PeakFixesConfig.FIX_ALEXSCAVES_FAST_STRUCTURE_BIOME_CHECK, "2.0.10", ModVersionRange.atLeast("2.0.0"),
+                "net.minecraft.world.level.biome.BiomeSource", "alexscaves_fast_structure_biome_check",
+                List.of());
+
+        register(pkg + "terrablender.TerraBlenderLockfreeAreaMixin",
+                "terrablender", PeakFixesConfig.FIX_TERRABLENDER_LOCKFREE_AREA_CACHE, "4.1.0.8", ModVersionRange.atLeast("4.0.0"),
+                "terrablender.worldgen.noise.Area", null,
+                List.of("terrablender.worldgen.noise.PixelTransformer"));
+
+        register(pkg + "biolith.BiolithRTreeLastLeafMixin",
+                "biolith", PeakFixesConfig.FIX_BIOLITH_FAST_BIOME_SEARCH, "3.0.14", ModVersionRange.atLeast("3.0.0"),
+                "net.minecraft.world.level.biome.Climate$RTree", "biolith_fast_biome_search",
+                List.of("com.terraformersmc.biolith.api.biome.BiolithFittestNodes",
+                        "com.terraformersmc.biolith.impl.biome.BiomeCoordinator",
+                        "com.terraformersmc.biolith.impl.biome.DimensionBiomePlacement"));
+        register(pkg + "biolith.BiolithFastTerraBlenderCompatMixin",
+                "biolith", PeakFixesConfig.FIX_BIOLITH_FAST_BIOME_SEARCH, "3.0.14", ModVersionRange.atLeast("3.0.0"),
+                "com.terraformersmc.biolith.impl.compat.TerraBlenderCompatNeoForge", "biolith_fast_biome_search",
+                List.of());
+        register(pkg + "biolith.BiolithFastVanillaCompatMixin",
+                "biolith", PeakFixesConfig.FIX_BIOLITH_FAST_BIOME_SEARCH, "3.0.14", ModVersionRange.atLeast("3.0.0"),
+                "com.terraformersmc.biolith.impl.compat.VanillaCompat", "biolith_fast_biome_search",
+                List.of());
+
         register(pkg + "twilightforest.TwilightForestPotentialSpawnsMixin",
                 "twilightforest", PeakFixesConfig.FIX_TF_CACHE_CONTROLLED_SPAWNS, "4.8.3345", ModVersionRange.any(),
                 "twilightforest.events.EntityEvents", null,
@@ -287,6 +334,105 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         register(pkg + "sable.SableEmptyContainerMixin",
                 "sable", PeakFixesConfig.FIX_SABLE_FAST_EMPTY_CONTAINER, "2.0.6", ModVersionRange.any(),
                 "dev.ryanhcode.sable.api.sublevel.SubLevelContainer", null, List.of());
+
+        register(pkg + "cataclysmspellbooks.CataclysmSpellbooksEffectEventsMixin",
+                "cataclysm_spellbooks", PeakFixesConfig.FIX_CATACLYSM_SPELLBOOKS_SAFE_EFFECT_EVENTS, "1.1.15-1.21", ModVersionRange.any(),
+                "net.acetheeldritchking.cataclysm_spellbooks.events.ServerEvents", null,
+                List.of("net.acetheeldritchking.cataclysm_spellbooks.registries.CSPotionEffectRegistry",
+                        "net.acetheeldritchking.cataclysm_spellbooks.registries.CSAttachmentRegistry",
+                        "net.acetheeldritchking.cataclysm_spellbooks.util.CSUtils",
+                        "com.github.L_Ender.cataclysm.init.ModEffect"));
+        register(pkg + "cataclysmspellbooks.PharaohsWrathSpellMixin",
+                "cataclysm_spellbooks", PeakFixesConfig.FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS, "1.1.15-1.21", ModVersionRange.any(),
+                "net.acetheeldritchking.cataclysm_spellbooks.spells.holy.PharaohsWrathSpell", null, List.of());
+        register(pkg + "cataclysmspellbooks.SandstormSpellMixin",
+                "cataclysm_spellbooks", PeakFixesConfig.FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS, "1.1.15-1.21", ModVersionRange.any(),
+                "net.acetheeldritchking.cataclysm_spellbooks.spells.nature.SandstormSpell", null, List.of());
+        register(pkg + "cataclysmspellbooks.ForgoneRageSpellMixin",
+                "cataclysm_spellbooks", PeakFixesConfig.FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS, "1.1.15-1.21", ModVersionRange.any(),
+                "net.acetheeldritchking.cataclysm_spellbooks.spells.ice.ForgoneRageSpell", null, List.of());
+
+        register(pkg + "createcompatcore.CreateCompatCoreGlassShardMixin",
+                "create_compat_core", PeakFixesConfig.FIX_CREATE_COMPAT_CORE_GLASS_SHARD_SILK_TOUCH, "1.0.0", ModVersionRange.any(),
+                "net.mcreator.createcompatcore.procedures.GlassShardDropProcedure", null, List.of());
+
+        register(pkg + "ftbchunks.FtbChunksYagmGraveMixin",
+                "ftbchunks", PeakFixesConfig.FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE, "2101.1.21", ModVersionRange.any(),
+                "dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl", null,
+                List.of("it.hurts.sskirillss.yagm.block.GraveStoneBlock",
+                        "it.hurts.sskirillss.yagm.block.entity.GraveStoneBlockEntity"));
+
+        register(pkg + "lootbeams.LootBeamsCacheSizeMixin",
+                "lootbeams", PeakFixesConfig.FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING, "3.4.7", ModVersionRange.any(),
+                "me.clefal.lootbeams.data.lbitementity.LBItemEntityCache", "lootbeams_item_perf",
+                List.of());
+        register(pkg + "lootbeams.LootBeamsHookerFastPathMixin",
+                "lootbeams", PeakFixesConfig.FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING, "3.4.7", ModVersionRange.any(),
+                "me.clefal.lootbeams.modules.Hooker", "lootbeams_item_perf",
+                List.of("me.clefal.lootbeams.data.lbitementity.LBItemEntity",
+                        "me.clefal.lootbeams.config.configs.LootInfomationConfig",
+                        "me.clefal.lootbeams.modules.tooltip.LootInformationEnableStatus$LootInformationStatus"));
+
+        register(pkg + "apotheosis.ApotheosisAffixItemEffectMixin",
+                "apotheosis", PeakFixesConfig.FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN, "8.9.1", ModVersionRange.any(),
+                "dev.shadowsoffire.apotheosis.client.AffixItemEffectRenderer", null,
+                List.of());
+
+        register(pkg + "apotheosis.ApothicEnchantingUniqueTrophyMixin",
+                "apothic_enchanting", PeakFixesConfig.FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES, "1.6.4", ModVersionRange.any(),
+                "dev.shadowsoffire.apothic_enchanting.table.EnchantmentTableStats", null,
+                List.of());
+
+        register(pkg + "whitecap.WhitecapEntityBobFastPathMixin",
+                "whitecap", PeakFixesConfig.FIX_WHITECAP_FAST_ENTITY_BOB, "2.4.3", ModVersionRange.any(),
+                "dev.fallingcloud.whitecap.physics.EntityBob", null,
+                List.of("dev.fallingcloud.whitecap.Whitecap",
+                        "dev.fallingcloud.whitecap.render.WhitecapRenderer",
+                        "dev.fallingcloud.whitecap.render.TileStore"));
+
+        register(pkg + "meridian.MeridianLiveStructurePlacementMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.asw", "meridian_live_structures",
+                List.of("com.leclowndu93150.meridian.obf.ast",
+                        "com.leclowndu93150.meridian.obf.asx"));
+        register(pkg + "meridian.MeridianLivePlacementFallbackMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.abi", "meridian_live_structures",
+                List.of("com.leclowndu93150.meridian.obf.ass"));
+        register(pkg + "meridian.MeridianStructureFilterMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.abj", "meridian_live_structures",
+                List.of("com.leclowndu93150.meridian.api.terrain.StructureInfo"));
+        register(pkg + "meridian.MeridianVirtualBlockBudgetMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.abn", null,
+                List.of());
+        register(pkg + "meridian.MeridianStructureMergeBudgetMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.jp", null,
+                List.of("com.leclowndu93150.meridian.obf.ti",
+                        "com.leclowndu93150.meridian.obf.jr",
+                        "com.leclowndu93150.meridian.obf.jo",
+                        "com.leclowndu93150.meridian.obf.jk"));
+        register(pkg + "meridian.MeridianTreeCrownGuardMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.hl", null,
+                List.of("com.leclowndu93150.meridian.obf.he",
+                        "com.leclowndu93150.meridian.obf.te",
+                        "com.leclowndu93150.meridian.api.terrain.TreeSpecies"));
+        register(pkg + "meridian.MeridianOverhangColumnGuardMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.ii", null,
+                List.of("com.leclowndu93150.meridian.obf.ln",
+                        "com.leclowndu93150.meridian.obf.ir",
+                        "com.leclowndu93150.meridian.obf.hm"));
+        register(pkg + "meridian.MeridianNonTreeEmitterMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.ij", null,
+                List.of("com.leclowndu93150.meridian.obf.ln",
+                        "com.leclowndu93150.meridian.obf.ir",
+                        "com.leclowndu93150.meridian.api.terrain.SamplerTables",
+                        "com.leclowndu93150.meridian.api.terrain.TreeSpecies"));
     }
 
     private static void register(

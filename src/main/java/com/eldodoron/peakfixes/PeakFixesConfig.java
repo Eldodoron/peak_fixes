@@ -57,6 +57,8 @@ public final class PeakFixesConfig {
     public static final String FIX_SOUNDS_SLOT_LEAK = "fix.sounds.fix_static_slot_leak";
     public static final String FIX_MC_INDEX_ZIP_PACKS = "fix.minecraft.index_zip_resource_packs";
     public static final String FIX_VEIL_PARALLEL_VANILLA_SHADERS = "fix.veil.parallel_vanilla_shader_compile";
+    public static final String FIX_VEIL_SSBO_MEMORY_QUALIFIERS = "fix.veil.ssbo_memory_qualifiers";
+    public static final String FIX_ADDITIONAL_ATTRIBUTES_DEFER_FREEZE = "fix.additional_attributes.defer_attribute_registry_freeze";
     public static final String FIX_RELIQUARY_FAST_POTION_MAP = "fix.reliquary.fast_potion_map";
     public static final String FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR = "fix.multiplayerbosses.fix_config_validator";
     public static final String FIX_GNKINETICS_FAST_REMAPPER = "fix.gnkinetics.fast_remapper";
@@ -78,8 +80,23 @@ public final class PeakFixesConfig {
     public static final String FIX_SIMPLYSWORDS_FAST_INCAPACITATED = "fix.simplyswords.fast_incapacitated_check";
     public static final String FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY = "fix.simplyswords.fast_awakening_empty_check";
     public static final String FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED = "fix.alexscaves.lockfree_world_seed";
+    public static final String FIX_ALEXSCAVES_FAST_STRUCTURE_BIOME_CHECK = "fix.alexscaves.fast_structure_biome_check";
+    public static final String FIX_TERRABLENDER_LOCKFREE_AREA_CACHE = "fix.terrablender.lockfree_area_cache";
+    public static final String FIX_BIOLITH_FAST_BIOME_SEARCH = "fix.biolith.fast_biome_search";
     public static final String FIX_TF_CACHE_CONTROLLED_SPAWNS = "fix.twilightforest.cache_controlled_spawns";
     public static final String FIX_SABLE_FAST_EMPTY_CONTAINER = "fix.sable.fast_empty_container";
+    public static final String FIX_CATACLYSM_SPELLBOOKS_SAFE_EFFECT_EVENTS = "fix.cataclysm_spellbooks.safe_effect_events";
+    public static final String FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS = "fix.cataclysm_spellbooks.cap_spell_durations";
+    public static final String FIX_CREATE_COMPAT_CORE_GLASS_SHARD_SILK_TOUCH = "fix.create_compat_core.fix_glass_shard_silk_touch";
+    public static final String FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE = "fix.ftbchunks.allow_own_yagm_grave";
+    public static final String FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING = "fix.lootbeams.optimize_item_rendering";
+    public static final String FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN = "fix.apotheosis.avoid_item_attachment_churn";
+    public static final String FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES = "fix.apothic_enchanting.unique_twilight_trophies";
+    public static final String FIX_WHITECAP_FAST_ENTITY_BOB = "fix.whitecap.fast_entity_bob";
+    public static final String FIX_LEAKY_CLEAR_STALE_ITEM_REFS = "fix.leaky.clear_stale_item_refs";
+    public static final String FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT = "fix.meridian.live_structure_placement";
+    public static final String FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET = "fix.meridian.raise_virtual_block_budget";
+    public static final String FIX_MERIDIAN_TREE_PILLAR_FIX = "fix.meridian.fix_tree_pillars";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -119,6 +136,8 @@ public final class PeakFixesConfig {
             FIX_SOUNDS_SLOT_LEAK,
             FIX_MC_INDEX_ZIP_PACKS,
             FIX_VEIL_PARALLEL_VANILLA_SHADERS,
+            FIX_VEIL_SSBO_MEMORY_QUALIFIERS,
+            FIX_ADDITIONAL_ATTRIBUTES_DEFER_FREEZE,
             FIX_RELIQUARY_FAST_POTION_MAP,
             FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR,
             FIX_GNKINETICS_FAST_REMAPPER,
@@ -140,8 +159,23 @@ public final class PeakFixesConfig {
             FIX_SIMPLYSWORDS_FAST_INCAPACITATED,
             FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY,
             FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED,
+            FIX_ALEXSCAVES_FAST_STRUCTURE_BIOME_CHECK,
+            FIX_TERRABLENDER_LOCKFREE_AREA_CACHE,
+            FIX_BIOLITH_FAST_BIOME_SEARCH,
             FIX_TF_CACHE_CONTROLLED_SPAWNS,
-            FIX_SABLE_FAST_EMPTY_CONTAINER
+            FIX_SABLE_FAST_EMPTY_CONTAINER,
+            FIX_CATACLYSM_SPELLBOOKS_SAFE_EFFECT_EVENTS,
+            FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS,
+            FIX_CREATE_COMPAT_CORE_GLASS_SHARD_SILK_TOUCH,
+            FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE,
+            FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING,
+            FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN,
+            FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES,
+            FIX_WHITECAP_FAST_ENTITY_BOB,
+            FIX_LEAKY_CLEAR_STALE_ITEM_REFS,
+            FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT,
+            FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET,
+            FIX_MERIDIAN_TREE_PILLAR_FIX
     };
 
     private static Properties properties;
@@ -237,6 +271,8 @@ public final class PeakFixesConfig {
                 + FIX_SOUNDS_SLOT_LEAK + "=" + props.getProperty(FIX_SOUNDS_SLOT_LEAK, "true") + "\n"
                 + FIX_MC_INDEX_ZIP_PACKS + "=" + props.getProperty(FIX_MC_INDEX_ZIP_PACKS, "true") + "\n"
                 + FIX_VEIL_PARALLEL_VANILLA_SHADERS + "=" + props.getProperty(FIX_VEIL_PARALLEL_VANILLA_SHADERS, "true") + "\n"
+                + FIX_VEIL_SSBO_MEMORY_QUALIFIERS + "=" + props.getProperty(FIX_VEIL_SSBO_MEMORY_QUALIFIERS, "true") + "\n"
+                + FIX_ADDITIONAL_ATTRIBUTES_DEFER_FREEZE + "=" + props.getProperty(FIX_ADDITIONAL_ATTRIBUTES_DEFER_FREEZE, "true") + "\n"
                 + FIX_RELIQUARY_FAST_POTION_MAP + "=" + props.getProperty(FIX_RELIQUARY_FAST_POTION_MAP, "true") + "\n"
                 + FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR + "=" + props.getProperty(FIX_MULTIPLAYERBOSSES_CONFIG_VALIDATOR, "true") + "\n"
                 + FIX_GNKINETICS_FAST_REMAPPER + "=" + props.getProperty(FIX_GNKINETICS_FAST_REMAPPER, "true") + "\n"
@@ -258,8 +294,23 @@ public final class PeakFixesConfig {
                 + FIX_SIMPLYSWORDS_FAST_INCAPACITATED + "=" + props.getProperty(FIX_SIMPLYSWORDS_FAST_INCAPACITATED, "true") + "\n"
                 + FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY + "=" + props.getProperty(FIX_SIMPLYSWORDS_FAST_AWAKENING_EMPTY, "true") + "\n"
                 + FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED + "=" + props.getProperty(FIX_ALEXSCAVES_LOCKFREE_WORLD_SEED, "true") + "\n"
+                + FIX_ALEXSCAVES_FAST_STRUCTURE_BIOME_CHECK + "=" + props.getProperty(FIX_ALEXSCAVES_FAST_STRUCTURE_BIOME_CHECK, "true") + "\n"
+                + FIX_TERRABLENDER_LOCKFREE_AREA_CACHE + "=" + props.getProperty(FIX_TERRABLENDER_LOCKFREE_AREA_CACHE, "true") + "\n"
+                + FIX_BIOLITH_FAST_BIOME_SEARCH + "=" + props.getProperty(FIX_BIOLITH_FAST_BIOME_SEARCH, "true") + "\n"
                 + FIX_TF_CACHE_CONTROLLED_SPAWNS + "=" + props.getProperty(FIX_TF_CACHE_CONTROLLED_SPAWNS, "true") + "\n"
-                + FIX_SABLE_FAST_EMPTY_CONTAINER + "=" + props.getProperty(FIX_SABLE_FAST_EMPTY_CONTAINER, "true") + "\n";
+                + FIX_SABLE_FAST_EMPTY_CONTAINER + "=" + props.getProperty(FIX_SABLE_FAST_EMPTY_CONTAINER, "true") + "\n"
+                + FIX_CATACLYSM_SPELLBOOKS_SAFE_EFFECT_EVENTS + "=" + props.getProperty(FIX_CATACLYSM_SPELLBOOKS_SAFE_EFFECT_EVENTS, "true") + "\n"
+                + FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS + "=" + props.getProperty(FIX_CATACLYSM_SPELLBOOKS_CAP_SPELL_DURATIONS, "true") + "\n"
+                + FIX_CREATE_COMPAT_CORE_GLASS_SHARD_SILK_TOUCH + "=" + props.getProperty(FIX_CREATE_COMPAT_CORE_GLASS_SHARD_SILK_TOUCH, "true") + "\n"
+                + FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE + "=" + props.getProperty(FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE, "true") + "\n"
+                + FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING + "=" + props.getProperty(FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING, "true") + "\n"
+                + FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN + "=" + props.getProperty(FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN, "true") + "\n"
+                + FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES + "=" + props.getProperty(FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES, "true") + "\n"
+                + FIX_WHITECAP_FAST_ENTITY_BOB + "=" + props.getProperty(FIX_WHITECAP_FAST_ENTITY_BOB, "true") + "\n"
+                + FIX_LEAKY_CLEAR_STALE_ITEM_REFS + "=" + props.getProperty(FIX_LEAKY_CLEAR_STALE_ITEM_REFS, "true") + "\n"
+                + FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT + "=" + props.getProperty(FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "true") + "\n"
+                + FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET + "=" + props.getProperty(FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "true") + "\n"
+                + FIX_MERIDIAN_TREE_PILLAR_FIX + "=" + props.getProperty(FIX_MERIDIAN_TREE_PILLAR_FIX, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

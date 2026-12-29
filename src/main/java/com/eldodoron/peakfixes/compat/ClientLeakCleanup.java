@@ -38,6 +38,7 @@ public final class ClientLeakCleanup {
     private static boolean createSkyEnabled;
     private static boolean visualityEnabled;
     private static boolean sbRenderCacheEnabled;
+    private static boolean whitecapBobEnabled;
 
     private static volatile int postUnloadSweepTicks = 0;
 
@@ -72,11 +73,12 @@ public final class ClientLeakCleanup {
         createSkyEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_CREATESKY_FAST_SURFACE_SCAN);
         visualityEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_VISUALITY_CACHE_BLOCK_EMITTERS);
         sbRenderCacheEnabled = PeakFixesMixinPlugin.isConfigPatchApplied(PeakFixesConfig.FIX_SOPHISTICATED_BACKPACKS_CACHE_RENDER_INFO);
+        whitecapBobEnabled = mods.isLoaded("whitecap") && PeakFixesConfig.isEnabled(PeakFixesConfig.FIX_WHITECAP_FAST_ENTITY_BOB);
 
         if (punchyEnabled || dhEnabled || mowzieEnabled || citadelEnabled || bossRenderersEnabled || tnmEnabled || perceptionEnabled || emfCompatEnabled
                 || flywheelEnabled || ieEnabled || fancymenuWidgetLeakEnabled
                 || sophisticatedCoreEnabled || soundsEnabled
-                || remnantAltarEnabled || createSkyEnabled || visualityEnabled || sbRenderCacheEnabled) {
+                || remnantAltarEnabled || createSkyEnabled || visualityEnabled || sbRenderCacheEnabled || whitecapBobEnabled) {
             NeoForge.EVENT_BUS.register(ClientLeakCleanup.class);
         }
     }
@@ -140,6 +142,9 @@ public final class ClientLeakCleanup {
         }
         if (sbRenderCacheEnabled) {
             SophisticatedBackpacksRenderCache.clear();
+        }
+        if (whitecapBobEnabled) {
+            WhitecapEntityBobCleaner.clearRamps();
         }
     }
 
@@ -241,6 +246,9 @@ public final class ClientLeakCleanup {
         }
         if (sbRenderCacheEnabled) {
             SophisticatedBackpacksRenderCache.clear();
+        }
+        if (whitecapBobEnabled) {
+            WhitecapEntityBobCleaner.clearRamps();
         }
     }
 }
