@@ -37,7 +37,7 @@ public abstract class RapierBoxHandleMixin implements PeakFixesSableBox {
         }
     }
 
-    @Inject(method = "remove", at = @At("HEAD"), remap = false)
+    @Inject(method = "remove", at = @At("RETURN"), remap = false)
     private void peakFixes$onBoxRemove(CallbackInfo ci) {
         SableBodyTracker.removeBox(this.sceneHandle, this.id);
     }

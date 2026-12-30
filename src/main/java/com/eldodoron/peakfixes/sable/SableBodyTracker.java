@@ -14,31 +14,37 @@ public final class SableBodyTracker {
     private SableBodyTracker() {}
 
     public static void addRope(long sceneHandle, long ropeHandle) {
-        ROPES_BY_SCENE.computeIfAbsent(sceneHandle, k -> ConcurrentHashMap.newKeySet()).add(ropeHandle);
+        ROPES_BY_SCENE.compute(sceneHandle, (k, set) -> {
+            if (set == null) {
+                set = ConcurrentHashMap.newKeySet();
+            }
+            set.add(ropeHandle);
+            return set;
+        });
     }
 
     public static void removeRope(long sceneHandle, long ropeHandle) {
-        Set<Long> set = ROPES_BY_SCENE.get(sceneHandle);
-        if (set != null) {
+        ROPES_BY_SCENE.computeIfPresent(sceneHandle, (k, set) -> {
             set.remove(ropeHandle);
-            if (set.isEmpty()) {
-                ROPES_BY_SCENE.remove(sceneHandle, set);
-            }
-        }
+            return set.isEmpty() ? null : set;
+        });
     }
 
     public static void addBox(long sceneHandle, int boxId) {
-        BOXES_BY_SCENE.computeIfAbsent(sceneHandle, k -> ConcurrentHashMap.newKeySet()).add(boxId);
+        BOXES_BY_SCENE.compute(sceneHandle, (k, set) -> {
+            if (set == null) {
+                set = ConcurrentHashMap.newKeySet();
+            }
+            set.add(boxId);
+            return set;
+        });
     }
 
     public static void removeBox(long sceneHandle, int boxId) {
-        Set<Integer> set = BOXES_BY_SCENE.get(sceneHandle);
-        if (set != null) {
+        BOXES_BY_SCENE.computeIfPresent(sceneHandle, (k, set) -> {
             set.remove(boxId);
-            if (set.isEmpty()) {
-                BOXES_BY_SCENE.remove(sceneHandle, set);
-            }
-        }
+            return set.isEmpty() ? null : set;
+        });
     }
 
     public static void disposeScene(long sceneHandle) {

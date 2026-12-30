@@ -32,6 +32,9 @@ public abstract class PunchyClientMixin {
     private static boolean peakFixes$loggedEarly = false;
 
     @Unique
+    private static boolean peakFixes$reloadAttempted = false;
+
+    @Unique
     private static int peakFixes$suppressedSettleCount = 0;
 
     @Unique
@@ -39,7 +42,7 @@ public abstract class PunchyClientMixin {
 
     @Inject(method = "lambda$init$0", at = @At("HEAD"), remap = false)
     private static void peakFixes$suppressRedundantTickReloads(CallbackInfo ci) {
-        if (!RESOURCES_READY) {
+        if (!RESOURCES_READY && !peakFixes$reloadAttempted) {
             RESOURCES_READY = true;
             RESOURCE_RELOAD_RETRY_TICKS = 0;
             if (!peakFixes$loggedEarly) {
@@ -47,7 +50,7 @@ public abstract class PunchyClientMixin {
                 PEAK_FIXES_LOGGER.info("[PEAK Fixes] Suppressed redundant Punchy early startup reload pass.");
             }
         }
-        if (RESOURCE_RELOAD_SETTLE_TICKS > 0) {
+        if (RESOURCES_READY && RESOURCE_RELOAD_SETTLE_TICKS > 0) {
             RESOURCE_RELOAD_SETTLE_TICKS = 0;
             peakFixes$suppressedSettleCount++;
             PEAK_FIXES_LOGGER.info("[PEAK Fixes] Suppressed redundant Punchy delayed settle reload pass (#{}).",
@@ -57,6 +60,7 @@ public abstract class PunchyClientMixin {
 
     @Inject(method = "onResourceReloadBase", at = @At("HEAD"), remap = false)
     private static void peakFixes$markReloadStart(CallbackInfo ci) {
+        peakFixes$reloadAttempted = true;
         peakFixes$reloadStartNs = System.nanoTime();
     }
 

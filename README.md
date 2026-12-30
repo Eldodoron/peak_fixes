@@ -2,21 +2,28 @@
 
 Targeted, version-aware performance and stability patches for the PEAK modpack (Minecraft `1.21.1`, NeoForge `21.1.265`).
 
-See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.32`).
+See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.38`).
 
 ## Included Fixes
 
 | Mod | Mixin | Effect |
 |---|---|---|
-| **GnKinetics** (`1.0m`) | `GnKineticsVisualCompat` | Registers GnKinetics' existing `CustomCogWheelVisual` with Flywheel (`skipVanillaRender=true`) for `CUSTOM_COGWHEELS` (18 blocks), eliminating immediate-mode `CustomCogWheelRenderer.renderSafe` (`3,088 ms` / `10.7%` Render thread -> `0 ms`). |
+| **Placebo** (`9.9.4`) | `PlaceboMixRegistryThreadSafetyMixin` | Common mixin replacing plain `ArrayList` backing in `MixRegistry.makeMutable` with `CopyOnWriteArrayList`, preventing `ConcurrentModificationException` during concurrent `update_recipes` packet encoding and `brewing_mixes` sync. |
+| **Meridian** (`1.0.4`) | `MeridianImposterCarvingMaskMixin` | Common mixin returning `null` for `ImposterProtoChunk.getCarvingMask` inside `obf.zz.a(ChunkAccess)`, preventing `UnsupportedOperationException` chunk-upgrade crashes with fixed features enabled. |
+| **Meridian** (`1.0.4`) | `MeridianMapExportGuardMixin` | Common mixin guarding `obf.ahl.a(Map, Map)` against `UnsupportedOperationException` from `ItemMesherMap.entrySet()`, allowing multiplayer worldgen sync export to finish. |
+| **Meridian** (`1.0.4`) | `MeridianAquiferVoidGuardMixin` | Common mixin clamping `Integer.MAX_VALUE + margin + 1` overflow in `obf.arh.b(int, int)` (against `min(dimMinY, seaLevel)`) and clamping `minY` in `obf.arh.a(...)` to true dimension `minY` (`aiq.c()`), preventing infinite loops in void dimensions with aquifers enabled (such as The End with The Beyond). |
+| **Meridian** (`1.0.4`) | `MeridianAsyncLoginSyncMixin` | Common mixin moving Meridian's first multiplayer dimension-sampler preparation off the server thread onto `Util.backgroundExecutor()`, preventing multi-second login freezes when a player joins LAN/Essential hosts. |
+| **Minecraft** (`1.21.1`) | `MapItemBiomePreviewMixin` | Samples explorer-map biome previews directly from `BiomeSource.getNoiseBiome` instead of calling `ServerLevel.getBiome`, avoiding synchronous chunk loads across up to 1,024 distant chunks on the server thread. |
+| **Iron's Spellbooks** (`3.16.5`) | `IronsSpellbooksClientMagicDataMixin` | Reuses `ClientMagicData.emptySyncedData` for non-player, non-`IMagicEntity` living entities instead of allocating a fresh `SyncedSpellData` every render frame. |
+| **GnKinetics** (`1.0m`) | `GnKineticsVisualCompat` | Registers GnKinetics' existing `CustomCogWheelVisual` with Flywheel (`skipVanillaRender` for non-hollow cogs; hollow cogs fall back cleanly to vanilla `CustomCogWheelRenderer`), eliminating immediate-mode `CustomCogWheelRenderer.renderSafe` (`3,088 ms` / `10.7%` Render thread -> `0 ms`). |
 | **Apokinetics** (`1.0.12`) | `ApokineticsGemRuntimeMixin` + `ApokineticsGemEffectsMixin` + `ApokineticsFastSocketHelper` | Short-circuits `adjustKineticSpeed`, `bonus`, and `levelValue` via `getExistingDataOrNull` when a Create machine (or linked crushing wheel pair/belt controller) has no socketed gems. |
 | **Additional Attributes** (`1.2.3`) | `AdditionalAttributesISEventsMixin` | Skips premature `MappedRegistry.freeze()` calls during Iron's Spellbooks `RegisterEvent` passes so `BuiltInRegistries.ATTRIBUTE` freezes once in `GameData.freezeData()` after `CommonHooks.modifyAttributes()`, removing `1,224` false `Entity <id> has no attributes` startup errors. |
 | **Veil** (`4.3.2`) | `VeilShaderFeatureMixin` | Injects `#extension GL_ARB_shader_image_load_store : enable` before `#extension GL_ARB_shader_storage_buffer_object : require` in `ShaderFeature.modifyShader`, fixing `readonly`/`writeonly` reserved-word compile errors in `veil:light/indirect_sphere` on OpenGL 3.3/4.0/4.1 core contexts. |
-| **TerraBlender** (`4.1.0.8`) | `TerraBlenderLockfreeAreaMixin` + `TerraBlenderLocalAreaCache` | Replaces `Area.get`'s shared `StampedLock` cache with a lock-free thread-local direct-mapped cache, eliminating cross-thread contention during worldgen. |
+| **TerraBlender** (`4.1.0.8`) | `TerraBlenderLockfreeAreaMixin` + `TerraBlenderThreadLocalAreaContextMixin` + `TerraBlenderLocalAreaCache` | Replaces `Area.get`'s shared `StampedLock` cache with a lock-free thread-local direct-mapped cache and isolates `AreaContext`'s `rval` PRNG state per thread, eliminating cross-thread contention and PRNG races during worldgen. |
 | **Biolith** (`3.0.14`) | `BiolithRTreeLastLeafMixin` + `BiolithFastTerraBlenderCompatMixin` + `BiolithFastVanillaCompatMixin` + `BiolithFastSearchHelper` | Routes `TerraBlenderCompatNeoForge` and `VanillaCompat` biome lookups through vanilla's allocation-free `Climate.RTree.search` whenever sub-biome border blending (`penultimate`) is unused. |
 | **Alex's Caves** (`2.0.10`) | `AlexsCavesFastStructureGuardMixin` + `AlexsCavesFastGetBiomesWithinMixin` + `AlexsCavesStructureCheck` | Pre-checks Alex's Caves' `ACBiomeRarity.getACBiomeForPosition` Voronoi grid before `ac_findGenerationPoint` hooks on `RuinedPortalStructure`, `MineshaftStructure`, `ShipwreckStructure`, and `JigsawStructure` call 3D `BiomeSource.getBiomesWithin`, eliminating multi-second `structure_starts` stalls away from Alex's Caves biomes. |
 | **Shine** (`2.0.2`) | `ShineResourceDefaultsMixin` | Replaces the synchronized monitor in `version()` with a `volatile` read, eliminating lock contention across Sodium chunk-meshing workers and the Render thread particle loop. |
-| **Shine** (`2.0.2`) | `BloomSelectionMixin` | Short-circuits bloom strength lookups to `0.0` immediately when `BloomConfig.get().enabled` is `false`. |
+| **Shine** (`2.0.2`) | `BloomSelectionMixin` + `BloomConfigMixin` + `ShineBloomState` | Short-circuits bloom strength lookups to `0.0` via a `volatile` state cache when bloom is disabled, and triggers `LevelRenderer.allChanged()` when toggled back on. |
 | **Distant Horizons** (`3.5.0`) | `DhChunkPosHashMixin` | Replaces `Objects.hash(x, z)` in `DhChunkPos.hashCode()` with allocation-free `31 * (31 + x) + z`. |
 | **Distant Horizons** (`3.5.0`) | `DhPriorityTaskPickerQueueMixin` | Replaces `ConcurrentLinkedQueue` inside `PriorityTaskPicker$Executor` with `SizingConcurrentLinkedQueue` for O(1) `size()`. |
 | **Distant Horizons** (`3.5.0`) | `DhQueueSpinThrottleMixin` | Parks `DH-Chunk Update Queue` for 2 ms when `preUpdateQueue` is empty and `updateQueue` cannot dispatch due to debounce or executor backpressure, eliminating 100%-core busy-wait spinning. |
@@ -69,7 +76,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through 
 | **Whitecap** (`2.4.3`) | `WhitecapDimensionMixin` | Stands Whitecap down outside the Overworld when `oceanOnly` is enabled (and no manual wave test is running), skipping frame and tick work in the Nether, Twilight Forest, and other non-ocean dimensions. |
 | **Alex's Caves** (`2.0.10`) | `AlexsCavesMovingBlockCollisionMixin` + `AlexsCavesMovingBlockTracker` | Tracks active `AbstractMovingBlockEntity` counts per level and skips `MagnetUtil.getMovingBlockCollisions` entity scans when none exist. |
 | **Alex's Caves** (`2.0.10`) | `AlexsCavesMagnetPoiCacheMixin` + `AlexsCavesPoiManagerMixin` + `AlexsCavesMagnetCache` | Caches 3x3 chunk `PoiManager.getInChunk` magnet checks (40-tick TTL, instant invalidation on matching magnet POI add/remove). |
-| **Alex's Caves** (`2.0.10`) | `AlexsCavesLockfreeSeedMixin` | Removes the global `synchronized` monitors and skips redundant volatile and `ThreadLocal` writes inside `ACWorldSeedHolder.setSeed(long)` and `setDimension(ResourceKey)`. |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesLockfreeSeedMixin` | Keeps lock-free fast paths when `worldSeed` and `currentDimension` are unchanged and synchronizes slow-path mutations with `ACWorldSeedHolder.reset()`. |
+| **Alex's Caves** (`2.0.10`) | `AlexsCavesBiomeHolderGuard` | Reflection-based server lifecycle guard that resets `ACBiomeMapHolder` and `ACWorldSeedHolder` on `ServerStoppedEvent` (`LOWEST`) and refreshes both from the new server's `RegistryAccess` and seed on `ServerAboutToStartEvent` (`HIGHEST`), preventing stale biome holder ID `-1` disconnects after switching singleplayer worlds. |
 | **Sable** (`2.0.6`) | `SableEmptyEntityGetterMixin` + `SableFastPath` | Delegates `SubLevelInclusiveLevelEntityGetter.get` directly to the vanilla getter when a level has zero active sublevels (uses constant-folded `static final` `MethodHandle`s). |
 | **Sable** (`2.0.6`) | `SableEmptyContainerMixin` | Short-circuits `SubLevelContainer.getPlot` and `queryIntersecting` when `allSubLevels.isEmpty()`. |
 | **Simply Swords** (`1.70.2`) | `SimplySwordsIncapacitatedMixin` | Replaces the synchronized monitor and `Stream` scan in `IncapacitatingStatusEffectRegistry.isIncapacitated` with a `volatile` snapshot set and empty-effects fast-exit. |
@@ -81,7 +89,6 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through 
 | **FTB Chunks / YAGM** (`2101.1.21` / `0.3.3`) | `FtbChunksYagmGraveMixin` | Allows players to interact with and break active YAGM graves that pass `GraveStoneBlockEntity.canBeAccessedBy(player)` inside claimed FTB Chunks territory, while keeping decorative graves and locked graves protected. |
 | **Loot Beams Refork** (`3.4.7`) | `LootBeamsCacheSizeMixin` + `LootBeamsHookerFastPathMixin` + `LootBeamsFastPath` | Raises `LBItemEntityCache` max size from `200` to `4096`, skips per-frame nametag event/matrix allocation for items the player is not looking at (when not crouching), and caches `RenderState.REJECT` immediately for non-beam items even while bouncing in bubble columns. |
 | **Apotheosis** (`8.9.1`) | `ApotheosisAffixItemEffectMixin` | Skips redundant `setData(AFFIX_EFFECT_RENDER_STARTED, false)` writes on every dropped item every frame when the attachment is absent or already `false`. |
-| **Apothic Enchanting** (`1.6.4`) | `ApothicEnchantingUniqueTrophyMixin` + `ApothicTrophyDeduplicator` | Enforces at most one counted Twilight Forest boss trophy (floor or wall variant) per boss per enchanting table during `EnchantmentTableStats.gatherStats`. |
 | **Whitecap** (`2.4.3`) | `WhitecapEntityBobFastPathMixin` + `WhitecapEntityBobCleaner` | Short-circuits `EntityBob.offsetOf` when no bobbing ramps exist and no ocean tiles are loaded (inland streams and bubble columns), and clears `EntityBob.INSTANCE.ramps` on dimension unload and logout. |
 | **Leaky** (`3.8`) | `LeakyItemLeakCleaner` | Clears stale `ItemUpdateMixin.closePlayer` references when players change dimensions or log out, and clears `ItemClusterManager` maps on `ServerLevel` unload. |
 | **Meridian** (`1.0.4`) | `MeridianLiveStructurePlacementMixin` + `MeridianLivePlacementFallbackMixin` + `MeridianStructureFilterMixin` + `MeridianStructurifyCompat` | Routes `random_spread` structure sets through Meridian's live `StructurePlacement` delegate, enforces Structurify `originalPlacementChunksOnly` during lookups (preventing `placement_attempts > 1` floods like `nova_structures:shrine_tower`), applies Structurify global/per-structure disable and world-center distance checks before building distant geometry, suppresses excluded-set fallback, and guards worker-thread placement calls. Pinned to exact `1.0.4`. |
@@ -155,6 +162,7 @@ fix.sable.fast_empty_entity_getter=true
 fix.simplyswords.fast_incapacitated_check=true
 fix.simplyswords.fast_awakening_empty_check=true
 fix.alexscaves.lockfree_world_seed=true
+fix.alexscaves.reset_biome_holder=true
 fix.twilightforest.cache_controlled_spawns=true
 fix.sable.fast_empty_container=true
 fix.cataclysm_spellbooks.safe_effect_events=true
@@ -163,7 +171,6 @@ fix.create_compat_core.fix_glass_shard_silk_touch=true
 fix.ftbchunks.allow_own_yagm_grave=true
 fix.lootbeams.optimize_item_rendering=true
 fix.apotheosis.avoid_item_attachment_churn=true
-fix.apothic_enchanting.unique_twilight_trophies=true
 fix.whitecap.fast_entity_bob=true
 fix.leaky.clear_stale_item_refs=true
 fix.meridian.live_structure_placement=true
@@ -172,6 +179,8 @@ fix.meridian.fix_tree_pillars=true
 fix.alexscaves.fast_structure_biome_check=true
 fix.terrablender.lockfree_area_cache=true
 fix.biolith.fast_biome_search=true
+fix.minecraft.no_chunkload_map_preview=true
+fix.irons_spellbooks.reuse_empty_synced_data=true
 ```
 
 ## Safety on Mod Updates
@@ -180,7 +189,7 @@ fix.biolith.fast_biome_search=true
 
 1. **Version-range gating (`ModVersionRange`)**: Supports SemVer, Maven-style bounds (`[min,max)`, `(,max)`, `[exact]`, `*`), and Minecraft mod version formats (`3.2c`, `1.21.1-1.5.53.2551`, `2.0.2+1.21.1-neoforge`, `1.70.2-1.21.1`). Patches for bugs fixed upstream can be kept gated to `(,fixedVersion)` so older modpacks still get the fix while updated packs skip it cleanly. When a mod refactors a class while keeping a bug, a V1 (`(,refactor)`) and V2 (`[refactor,)`) Mixin can coexist under the same config toggle.
 2. **Pure-ASM bytecode verification (`AsmTargetVerifier`)**: Without loading target classes into the JVM, inspects `@Shadow` fields/methods, `@Overwrite` methods, `@Inject`/`@Redirect`/`@ModifyArgs`/`@ModifyConstant`/`@ModifyVariable` target methods, `INVOKE`/`NEW` targets, constants, and reflective helper classes. The temporary `ClassNode` cache is cleared right after Mixin loading in `PeakFixesMod`.
-3. **Atomic multi-Mixin groups**: Coupled Mixins (currently `sable_empty_physics` and `mc_zip_index`) are evaluated together; if any member is disabled, absent, out of range, or fails bytecode verification, the entire group skips together.
+3. **Atomic multi-Mixin groups**: Coupled Mixins (such as `sable_empty_physics`, `mc_zip_index`, and `terrablender_lockfree_area_cache`) are evaluated together; if any member is disabled, absent, out of range, or fails bytecode verification, the entire group skips together.
 
 Runtime-only cleaners in `ClientLeakCleanup` also use `ModVersionRange` (for example, Sophisticated Core is gated to `(,1.5.51)`), and event trackers like `SimplySwordsTracker` only register when their backing Mixin actually applied.
 
@@ -198,4 +207,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.32.jar`
+Output JAR: `build/libs/peak_fixes-1.0.34.jar`

@@ -88,6 +88,21 @@ public final class LeakyItemLeakCleaner {
         if (fromLevel != null) {
             clearClosePlayerRefs(fromLevel, player);
         }
+        ServerLevel toLevel = server.getLevel(event.getTo());
+        if (toLevel != null) {
+            rebindNearbyItems(toLevel, player);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (disabled) {
+            return;
+        }
+        Player player = event.getEntity();
+        if (player.level() instanceof ServerLevel serverLevel) {
+            rebindNearbyItems(serverLevel, player);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -162,17 +177,53 @@ public final class LeakyItemLeakCleaner {
                     continue;
                 }
                 if (ref == departedPlayer || (ref instanceof Player p && (p.isRemoved() || p.level() != level))) {
-                    closePlayerField.set(item, null);
+                    Player replacement = findNearestOtherPlayer(level, item, departedPlayer);
+                    closePlayerField.set(item, replacement);
                     cleared++;
                 }
             }
             if (cleared > 0) {
-                LOGGER.info("[PEAK Fixes] Cleared {} stale Leaky closePlayer reference(s) from unloaded/departed level {}.",
+                LOGGER.info("[PEAK Fixes] Cleared/reassigned {} stale Leaky closePlayer reference(s) from unloaded/departed level {}.",
                         cleared, level.dimension().location());
             }
         } catch (Throwable t) {
             disabled = true;
             LOGGER.warn("[PEAK Fixes] Disabling Leaky stale item reference cleaner (closePlayer sweep failed): {}", t.toString());
+        }
+    }
+
+    private static Player findNearestOtherPlayer(ServerLevel level, ItemEntity item, Player departedPlayer) {
+        Player nearest = null;
+        double bestDistSqr = 1024.0D;
+        for (Player candidate : level.players()) {
+            if (candidate == departedPlayer || candidate.isRemoved() || candidate.level() != level) {
+                continue;
+            }
+            double d2 = candidate.distanceToSqr(item);
+            if (d2 <= bestDistSqr) {
+                bestDistSqr = d2;
+                nearest = candidate;
+            }
+        }
+        return nearest;
+    }
+
+    private static void rebindNearbyItems(ServerLevel level, Player arrivingPlayer) {
+        if (!resolved) {
+            resolve();
+            if (disabled) {
+                return;
+            }
+        }
+        try {
+            for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, arrivingPlayer.getBoundingBox().inflate(32.0D))) {
+                if (closePlayerField.get(item) == null) {
+                    closePlayerField.set(item, arrivingPlayer);
+                }
+            }
+        } catch (Throwable t) {
+            disabled = true;
+            LOGGER.warn("[PEAK Fixes] Disabling Leaky stale item reference cleaner (rebind failed): {}", t.toString());
         }
     }
 }

@@ -29,7 +29,7 @@ public abstract class AlexsCavesFastGetBiomesWithinMixin {
             Climate.Sampler sampler,
             CallbackInfoReturnable<Set<Holder<Biome>>> cir
     ) {
-        AlexsCavesStructureCheck.Context ctx = AlexsCavesStructureCheck.consumeIfMatching(radius);
+        AlexsCavesStructureCheck.Context ctx = AlexsCavesStructureCheck.consumeIfMatching(this, radius);
         if (ctx != null && !AlexsCavesStructureCheck.hasNearbyAlexsCavesBiome(ctx.seed, x, z, radius, ctx.abyssalOnly)) {
             cir.setReturnValue(Collections.emptySet());
         }

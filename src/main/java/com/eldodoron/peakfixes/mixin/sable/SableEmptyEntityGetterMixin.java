@@ -38,7 +38,7 @@ public abstract class SableEmptyEntityGetterMixin {
             remap = false
     )
     private void peakFixes$fastGetConsumer(AABB aabb, Consumer consumer, CallbackInfo ci) {
-        if (SableFastPath.hasNoSubLevels(this.level)) {
+        if (aabb.getSize() <= 100000.0D && SableFastPath.hasNoSubLevels(this.level)) {
             this.delegate.get(aabb, consumer);
             ci.cancel();
         }
@@ -51,7 +51,7 @@ public abstract class SableEmptyEntityGetterMixin {
             remap = false
     )
     private void peakFixes$fastGetTyped(EntityTypeTest test, AABB aabb, AbortableIterationConsumer consumer, CallbackInfo ci) {
-        if (SableFastPath.hasNoSubLevels(this.level)) {
+        if (aabb.getSize() <= 100000.0D && SableFastPath.hasNoSubLevels(this.level)) {
             this.delegate.get(test, aabb, consumer);
             ci.cancel();
         }

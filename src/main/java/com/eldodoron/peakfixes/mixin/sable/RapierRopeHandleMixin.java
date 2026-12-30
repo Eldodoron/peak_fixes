@@ -37,7 +37,7 @@ public abstract class RapierRopeHandleMixin implements PeakFixesSableRope {
         }
     }
 
-    @Inject(method = "remove", at = @At("HEAD"), remap = false)
+    @Inject(method = "remove", at = @At("RETURN"), remap = false)
     private void peakFixes$onRopeRemove(CallbackInfo ci) {
         SableBodyTracker.removeRope(this.sceneHandle, this.handle);
     }

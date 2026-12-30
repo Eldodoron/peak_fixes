@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class AlexsCavesStructureCheck {
     private static final Logger LOGGER = LoggerFactory.getLogger("PEAK Fixes");
-    private static final int GRID_STEP = 24;
+    private static final int GRID_STEP = 8;
     private static final AtomicBoolean INIT_ATTEMPTED = new AtomicBoolean(false);
     private static final AtomicBoolean LOGGED_ERROR = new AtomicBoolean(false);
 
@@ -28,10 +28,10 @@ public final class AlexsCavesStructureCheck {
 
     public static final class Context {
         public long seed;
+        public Object biomeSource;
         public int expectedRadius;
         public boolean abyssalOnly;
         public boolean active;
-        int depth;
     }
 
     private AlexsCavesStructureCheck() {}
@@ -60,19 +60,17 @@ public final class AlexsCavesStructureCheck {
         }
     }
 
-    public static void enter(long seed, int expectedRadius, boolean abyssalOnly) {
+    public static void enter(long seed, Object biomeSource, int expectedRadius, boolean abyssalOnly) {
         Context ctx = CONTEXT.get();
         if (ctx == null) {
             ctx = new Context();
             CONTEXT.set(ctx);
         }
-        if (ctx.depth == 0) {
-            ctx.seed = seed;
-            ctx.expectedRadius = expectedRadius;
-            ctx.abyssalOnly = abyssalOnly;
-            ctx.active = true;
-        }
-        ctx.depth++;
+        ctx.seed = seed;
+        ctx.biomeSource = biomeSource;
+        ctx.expectedRadius = expectedRadius;
+        ctx.abyssalOnly = abyssalOnly;
+        ctx.active = true;
     }
 
     public static void exit() {
@@ -80,19 +78,17 @@ public final class AlexsCavesStructureCheck {
         if (ctx == null) {
             return;
         }
-        ctx.depth--;
-        if (ctx.depth <= 0) {
-            ctx.depth = 0;
-            ctx.active = false;
-        }
+        ctx.active = false;
+        ctx.biomeSource = null;
     }
 
-    public static Context consumeIfMatching(int radius) {
+    public static Context consumeIfMatching(Object biomeSource, int radius) {
         Context ctx = CONTEXT.get();
-        if (ctx == null || !ctx.active || ctx.expectedRadius != radius) {
+        if (ctx == null || !ctx.active || ctx.expectedRadius != radius || ctx.biomeSource != biomeSource) {
             return null;
         }
         ctx.active = false;
+        ctx.biomeSource = null;
         return ctx;
     }
 

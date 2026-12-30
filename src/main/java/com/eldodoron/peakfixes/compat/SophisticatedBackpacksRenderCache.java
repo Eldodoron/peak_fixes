@@ -9,7 +9,6 @@ import java.util.Map;
  */
 public final class SophisticatedBackpacksRenderCache {
     private static final int MAX_ENTRIES = 256;
-    public static final Object NULL_KEY = new Object();
 
     private static final Map<Object, Object> CACHE = new LinkedHashMap<>(64, 0.75f, true) {
         @Override

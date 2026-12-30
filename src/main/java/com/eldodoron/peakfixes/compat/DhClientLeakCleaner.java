@@ -354,6 +354,12 @@ public final class DhClientLeakCleaner {
                                 } catch (Throwable ignored) {
                                 }
                                 it.remove();
+                                if (queueMgr instanceof AutoCloseable closeable) {
+                                    try {
+                                        closeable.close();
+                                    } catch (Throwable ignored) {
+                                    }
+                                }
                                 removedQueues++;
                             } else {
                                 try {
@@ -425,9 +431,67 @@ public final class DhClientLeakCleaner {
 
             clearLevelRefsMethod.invoke(null);
 
-            if (removedChunks > 0 || removedLevels > 0) {
-                LOGGER.info("[PEAK Fixes] Cleared DH client references on logout (waitingChunks={}, waitingLevels={}).",
-                        removedChunks, removedLevels);
+            int removedKeyed = 0;
+            if (keyedLevelManagerObj != null && keyedLevelsCacheField != null) {
+                try {
+                    Map<Object, Object> keyedCache = (Map<Object, Object>) keyedLevelsCacheField.get(keyedLevelManagerObj);
+                    if (keyedCache != null) {
+                        synchronized (keyedCache) {
+                            removedKeyed = keyedCache.size();
+                            keyedCache.clear();
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
+            int removedQueues = 0;
+            if (worldChunkUpdateManagerObj != null && updateQueueByLevelWrapperField != null) {
+                try {
+                    Map<Object, Object> queueMap = (Map<Object, Object>) updateQueueByLevelWrapperField.get(worldChunkUpdateManagerObj);
+                    if (queueMap != null) {
+                        Iterator<Map.Entry<Object, Object>> it = queueMap.entrySet().iterator();
+                        while (it.hasNext()) {
+                            Map.Entry<Object, Object> entry = it.next();
+                            Object lvlWrapper = entry.getKey();
+                            Object queueMgr = entry.getValue();
+                            if (!wrapperClass.isInstance(lvlWrapper)) {
+                                continue;
+                            }
+                            clearWrapperColors(lvlWrapper);
+                            if (queueMgr != null) {
+                                try {
+                                    queueClearMethod.invoke(queueMgr);
+                                } catch (Throwable ignored) {
+                                }
+                                try {
+                                    Object cacheObj = queuedChunkCacheField.get(queueMgr);
+                                    if (cacheObj != null) {
+                                        Map<Object, Object> asMap = (Map<Object, Object>) cacheAsMapMethod.invoke(cacheObj);
+                                        if (asMap != null) {
+                                            asMap.clear();
+                                        }
+                                    }
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                            it.remove();
+                            if (queueMgr instanceof AutoCloseable closeable) {
+                                try {
+                                    closeable.close();
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                            removedQueues++;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
+            if (removedChunks > 0 || removedLevels > 0 || removedKeyed > 0 || removedQueues > 0) {
+                LOGGER.info("[PEAK Fixes] Cleared DH client references on logout (waitingChunks={}, waitingLevels={}, keyedLevels={}, queues={}).",
+                        removedChunks, removedLevels, removedKeyed, removedQueues);
             }
         } catch (Throwable t) {
             disabled = true;

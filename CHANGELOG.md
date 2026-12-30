@@ -1,8 +1,102 @@
 # PEAK Fixes Changelog
 
 **Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
-**Current Build:** `v1.0.32` (`88` Mixins / `79` config toggles in `config/peak_fixes-mixins.properties`)
+**Current Build:** `v1.0.40` (`96` Mixins / `86` config toggles in `config/peak_fixes-mixins.properties`)
 **Author:** `eldodoron`
+
+---
+
+## `v1.0.40` - 2026-12-30
+
+### Alex's Caves World-Switch Biome Holder Fix
+- **Alex's Caves (`2.0.10`) - `AlexsCavesBiomeHolderGuard` (`fix.alexscaves.reset_biome_holder`):** Reflection-based server lifecycle guard with zero hard runtime dependency on `alexscaves`. Resets `ACBiomeMapHolder` and `ACWorldSeedHolder` on `ServerStoppedEvent` (at `LOWEST` priority, after the departing server has shut down) and explicitly resets and refreshes both holders from the new server's `RegistryAccess` and world seed on `ServerAboutToStartEvent` (at `HIGHEST` priority). Prevents stale `Holder<Biome>` references from a prior singleplayer world from being serialized with ID `-1` inside chunk packets (`IllegalArgumentException: No value with id -1` at `LevelChunkSection.read`).
+
+### Config
+- Added config toggle `fix.alexscaves.reset_biome_holder` (default `true`).
+
+---
+
+## `v1.0.39` - 2026-12-30
+
+### Migrated Gameplay Feature to PEAKCore
+- Moved Twilight Forest unique boss trophy deduplication (`ApothicEnchantingUniqueTrophyMixin`, `ApothicTrophyDeduplicator`, and config toggle `fix.apothic_enchanting.unique_twilight_trophies`) to `PEAKCore` (`peak_core`), keeping `peak_fixes` focused on performance, stability, and leak fixes.
+
+---
+
+## `v1.0.38` - 2026-12-29
+
+### Placebo Brewing Mixes Concurrency Fix
+- **Placebo (`9.9.4`) - `PlaceboMixRegistryThreadSafetyMixin` (`fix.placebo.threadsafe_potion_mixes`):** Common mixin targeting `dev.shadowsoffire.placebo.systems.mixes.MixRegistry`. Replaces `MixRegistry.makeMutable(PotionBrewing)`'s plain `ArrayList` copies of `containerMixes` and `potionMixes` with `CopyOnWriteArrayList`. Fixes `ConcurrentModificationException` during `clientbound/minecraft:update_recipes` encoding when Netty threads iterate `MinecraftServer.potionBrewing()` (via Immersive Engineering's `PotionHelper.applyToAllPotionRecipes`) while the client processes Placebo's `brewing_mixes` sync.
+
+### Config
+- Added config toggle `fix.placebo.threadsafe_potion_mixes` (default `true`).
+
+---
+
+## `v1.0.37` - 2026-12-29
+
+### Meridian Aquifer Void Guard Fix
+- **Meridian (`1.0.4`) - `MeridianAquiferVoidGuardMixin` (`fix.meridian.aquifer_void_guard`):** Fixed dimension `minY` resolution to read `aiq.c()` (`-64` in Overworld, `0` in The End) instead of `ari.a` (which is `seaLevel`, `63` in Overworld). Also tracks `overflowFloor = Math.min(dimMinY, seaLevel)` for the `arh.b(int, int)` overflow guard. Prevents Overworld ocean and valley columns from clamping above sea level and falling back from `java-graph` to `generator`.
+
+---
+
+## `v1.0.36` - 2026-12-29
+
+### Meridian Chunk Upgrade & Worldgen Export Fixes
+- **Meridian (`1.0.4`) - `MeridianImposterCarvingMaskMixin` (`fix.meridian.imposter_carving_mask`):** Common mixin targeting `com.leclowndu93150.meridian.obf.zz`. Redirects `ProtoChunk.getCarvingMask(GenerationStep.Carving)` in `zz.a(ChunkAccess)` to return `null` when the chunk is an `ImposterProtoChunk`. Prevents `UnsupportedOperationException: Meaningless in this context` during fixed-feature generation on chunks wrapping already-loaded spawn chunks. Pinned to exact version `1.0.4`.
+- **Meridian (`1.0.4`) - `MeridianMapExportGuardMixin` (`fix.meridian.map_export_guard`):** Common mixin targeting `com.leclowndu93150.meridian.obf.ahl`. Guards `ahl.a(Map, Map)` against `UnsupportedOperationException` thrown by map implementations such as ModernFix's `ItemMesherMap.entrySet()`, allowing multiplayer worldgen sync export to complete instead of aborting. Pinned to exact version `1.0.4`.
+
+### Config
+- Added config toggles `fix.meridian.imposter_carving_mask` and `fix.meridian.map_export_guard` (both default `true`).
+
+---
+
+## `v1.0.35` - 2026-12-29
+
+### Meridian Multiplayer Join Freeze Fixes
+- **Meridian (`1.0.4`) - `MeridianAquiferVoidGuardMixin` (`fix.meridian.aquifer_void_guard`):** Common mixin targeting `com.leclowndu93150.meridian.obf.arh`. Clamps `arh.b(int, int)` preliminary surface return values that overflowed `Integer.MAX_VALUE + ari.f + 1` back to `Integer.MAX_VALUE`, and clamps `minY` in `arh.a(aio, int, int, int, int)` to the dimension's real `minY`. Prevents infinite loops in void dimensions with `aquifers_enabled: true` (such as `minecraft:the_end` with `the_beyond`) on both the server thread and singleplayer background workers. Pinned to exact version `1.0.4`.
+- **Meridian (`1.0.4`) - `MeridianAsyncLoginSyncMixin` (`fix.meridian.async_login_sync`):** Common mixin targeting `com.leclowndu93150.meridian.obf.wc`. Moves Meridian's first multiplayer `ym.a(MinecraftServer)` dimension-sampler preparation and worldgen sync payload build onto `tn.a()` (`Util.backgroundExecutor()`) instead of blocking the server thread synchronously when a second player joins. Pinned to exact version `1.0.4`.
+
+### Config
+- Added config toggles `fix.meridian.aquifer_void_guard` and `fix.meridian.async_login_sync` (both default `true`).
+
+---
+
+## `v1.0.34` - 2026-12-29
+
+### Mega-Base & Spell-Combat Performance Fixes
+- **Minecraft (`1.21.1`) - `MapItemBiomePreviewMixin` (`fix.minecraft.no_chunkload_map_preview`):** Redirects `ServerLevel.getBiome(BlockPos)` inside `MapItem.renderBiomePreviewMap` to sample directly from `BiomeSource.getNoiseBiome(...)` using `QuartPos`. Prevents explorer-map creation (such as `integrated_api`'s `MerchantMapUpdating.updateMap`, which stalled the server thread for `4,952 ms` and triggered `14,936 ms` of `ServerChunkCache.getChunk` waits in Spark `aBuStDSFuX`) from synchronously loading or generating up to 1,024 distant chunks.
+- **Iron's Spellbooks (`3.16.5`) - `IronsSpellbooksClientMagicDataMixin` (`fix.irons_spellbooks.reuse_empty_synced_data`):** Reuses the shared `ClientMagicData.emptySyncedData` singleton for non-player, non-`IMagicEntity` living entities instead of allocating a new `SyncedSpellData` object on every render frame.
+- **Mega-Base Benchmark (`megabase_stress_bench`, `QpDBYd1cbw` / `aBuStDSFuX` -> `vSrZCdA43b` / `uftyilrdJH`):** Avg FPS `27.8 -> 39.3` (`+41.4%`), 1% low `3.2 -> 11.5` (`3.6x`), max spike `1,062.14 ms -> 206.24 ms` (`5.1x` lower), `gt100ms` spikes `11 -> 2`, GC pauses `40 / 1,018 ms -> 28 / 621 ms`, server `mspt_1m.max` `4,803 ms -> 1,073 ms`. *(Note: villager explorer-map offers had already been generated and persisted during the baseline run, so `MerchantMapUpdating.updateMap` did not re-fire in the follow-up capture.)*
+
+### Config
+- Added config toggles `fix.minecraft.no_chunkload_map_preview` and `fix.irons_spellbooks.reuse_empty_synced_data` (both default `true`).
+
+---
+
+## `v1.0.33` - 2026-12-29
+
+### Batch 1: Correctness & Concurrency Fixes
+- **TerraBlender (`4.1.0.8`) - `TerraBlenderThreadLocalAreaContextMixin` (atomic group `terrablender_lockfree_area_cache`):** Moves `AreaContext`'s mutable `rval` PRNG state into a `ThreadLocal<long[]>` so concurrent cache misses under `TerraBlenderLockfreeAreaMixin` no longer race on shared PRNG state and cache wrong region or biome IDs. Grouped atomically with `TerraBlenderLockfreeAreaMixin` under `fix.terrablender.lockfree_area_cache`.
+- **Alex's Caves (`2.0.10`) - `AlexsCavesLockfreeSeedMixin`:** Keeps the lock-free fast paths when `worldSeed`/`currentDimension` are unchanged, and synchronizes slow-path writes on the same `ACWorldSeedHolder.class` monitor used by upstream `ACWorldSeedHolder.reset()` to prevent TOCTOU races between `initialized`, `worldSeed`, and `currentDimension`.
+- **Alex's Caves (`2.0.10`) - `AlexsCavesStructureCheck` + `AlexsCavesFastStructureGuardMixin` + `AlexsCavesFastGetBiomesWithinMixin`:** Lowered the Voronoi pre-check `GRID_STEP` from `24` to `8` (2 quarts) so warped cave biome boundaries at `cave_biome_width_randomness = 0.75` cannot slip between sample points. Replaced the `depth` counter with direct per-call context assignment and `BiomeSource` identity verification so an exception inside `findGenerationPoint` cannot permanently wedge the thread's guard state.
+- **Distant Horizons (`3.5.0`) - `SizingConcurrentLinkedQueue`:** Fixed `size` underflow drift under concurrency. `removeIf()` now iterates and decrements only after `super.remove(element)` succeeds; `iterator().remove()` now removes via `super.remove(target)` and decrements only when removal returns `true` (throwing `IllegalStateException` when called improperly). Added `Objects.requireNonNull` checks in `removeIf`, `removeAll`, and `retainAll`.
+- **Sable (`2.0.6`) - `SableBodyTracker` + `RapierBoxHandleMixin` + `RapierRopeHandleMixin`:** Replaced non-atomic `computeIfAbsent`/`remove` sequences with atomic `ConcurrentHashMap.compute` and `computeIfPresent` calls so live rope/box handles cannot be orphaned during concurrent add/remove, and moved handle untracking hooks in `RapierBoxHandleMixin` and `RapierRopeHandleMixin` from `@At("HEAD")` to `@At("RETURN")`.
+
+### Batch 2: Leaks & Multiplayer Fixes
+- **Distant Horizons (`3.5.0`) - `DhClientLeakCleaner`:** Calls `AutoCloseable.close()` on removed `ChunkUpdateQueueManager` instances during client dimension unload so their `DH-Chunk Update Queue` thread terminates instead of leaking. Also clears `KeyedClientLevelManager_neoforge` cache entries and closes client `ClientLevelWrapper` queue managers on client logout while leaving integrated-server wrappers untouched.
+- **Apothic Enchanting (`1.6.4`) - `peak_fixes.mixins.json` + `ApothicEnchantingUniqueTrophyMixin` + `ApothicTrophyDeduplicator`:** Moved `ApothicEnchantingUniqueTrophyMixin` from `"client"` to `"mixins"` (common) so dedicated servers enforce the single-trophy-per-boss enchanting cap in sync with clients. Converted `ApothicTrophyDeduplicator` to a re-entrant `ThreadLocal<ArrayDeque<Set<String>>>` stack with automatic cleanup on exit.
+- **FTB Chunks (`2101.1.21`) - `FtbChunksYagmGraveMixin`:** Added `chunk == null` and `player instanceof FakePlayer` guards so the YAGM grave access override never bypasses `noWilderness` or `ALLOW_FAKE_PLAYERS=CHECK` on expired/public graves.
+- **Leaky (`3.8`) - `LeakyItemLeakCleaner`:** When clearing a departed player's `ItemEntity.closePlayer` reference, reassigns to the nearest live non-departed player within 32 blocks when one exists. Also rebinds nearby `closePlayer == null` items on player login and dimension entry so items do not stay permanently throttled or fast-despawning.
+- **Sophisticated Backpacks (`3.26.27`) - `SophisticatedBackpacksRenderInfoMixin` + `SophisticatedBackpacksRenderCache`:** Clears the cached `BackpackRenderInfo.backpack` supplier to an empty-stack supplier before storing (preventing strong `ItemStack` retention; skips caching if clearing fails), removed `NULL_KEY` caching so legacy backpacks lacking `RENDER_INFO_TAG` migrate normally without aliasing, and replaced `ThreadLocal<Object>` with a re-entrant `ThreadLocal<ArrayDeque<Object>>` stack.
+
+### Batch 3: Visuals & Polish Fixes
+- **GnKinetics (`1.0m`) - `GnKineticsVisualCompat`:** Routes the 4 hollow custom cogwheels (`CustomCogWheelBlock.isHollowed()`) to a no-op Flywheel visual and falls back to vanilla `CustomCogWheelRenderer`, avoiding phantom `(0,0,0)` shafts and shaft-direction defects from upstream `CustomCogWheelVisual`, while keeping all 14 non-hollow custom cogwheels instanced in Flywheel.
+- **Shine (`2.0.2`) - `BloomConfigMixin` + `BloomSelectionMixin` + `ShineBloomState` (atomic group `shine_skip_disabled_bloom`):** Tracks Bloom enabled state via `volatile` fields updated from `BloomConfig.set`/`load`, and schedules `LevelRenderer.allChanged()` when Bloom transitions from disabled back to enabled so previously meshed chunks recover bloom without pressing F3+A.
+- **Punchy (`3.2c`) - `PunchyClientMixin`:** Tracks `peakFixes$reloadAttempted` on `onResourceReloadBase` so early pre-reload tick passes are still suppressed without permanently disabling retry after a real reload failure, and gates delayed settle suppression on `RESOURCES_READY`.
+- **Sable (`2.0.6`) - `SubLevelPhysicsSystemMixin`:** Checks `arbitraryObjects` and `queuedWakeUps` emptiness alongside `getAllSubLevels()` and `peakFixes$isIdle()`, and runs `container.processSubLevelRemovals()` before canceling `tickPipelinePhysics`.
+- **Sable (`2.0.6`) - `SableEmptyEntityGetterMixin`:** Restores Sable's `aabb.getSize() <= 100000.0D` safety guard so oversized AABBs fall through to upstream `logError(aabb)` instead of querying `this.delegate.get(...)`.
+- **Docs Cleanliness:** Replaced the two remaining en-dashes in older `CHANGELOG.md` entries with plain ASCII hyphens.
 
 ---
 
@@ -241,7 +335,7 @@ Commit: `5bedbc8`
 Commit: `999cb66`
 
 ### Boot-Speed Optimization Patches
-- **Reliquary (`2.0.77`) - `ReliquaryPotionMapMixin` (`fix.reliquary.fast_potion_map`):** Replaced O(n^2) `PotionMap.loadPotionCombinations` / `loadUniquePotions` loops with O(1) hash-key deduplication and `seenIngredients` pre-checks before reflective `combineIngredients` calls. Preserves the exact `3,465` combinations, `1,235` unique essences, and `1,235` unique potions while cutting startup time from `5.93 s` (`11.7 GB` allocations) to `184–605 ms`.
+- **Reliquary (`2.0.77`) - `ReliquaryPotionMapMixin` (`fix.reliquary.fast_potion_map`):** Replaced O(n^2) `PotionMap.loadPotionCombinations` / `loadUniquePotions` loops with O(1) hash-key deduplication and `seenIngredients` pre-checks before reflective `combineIngredients` calls. Preserves the exact `3,465` combinations, `1,235` unique essences, and `1,235` unique potions while cutting startup time from `5.93 s` (`11.7 GB` allocations) to `184-605 ms`.
 - **Multiplayer Bosses (`1.0.0`) - `MultiplayerBossesConfigMixin` (`fix.multiplayerbosses.fix_config_validator`):** Fixed `ClientConfig.validateLootbagTints` to accept both inner 3-string entries and outer lists of 3-element entries, eliminating the `75x` startup config rewrite and `.bak` file loop.
 - **Create: Gears n' Kinetics (`1.0m`) - `GearsRemapperMixin` (`fix.gnkinetics.fast_remapper`):** Replaced `remapItem` and `remapBlock` with allocation-free `@Overwrite` methods backed by a `volatile` empty fast-path and `IdentityHashMap` snapshots.
 - **O(1) `ModifyBakingResult` Model Bake Lookups:** Replaced full 100k+ baked-model scans with direct `containsKey`-guarded lookups across five mods:
@@ -261,7 +355,7 @@ Commit: `7ef9de6`
 
 ### Boot-Speed & Shader Compilation Patches
 - **Minecraft (`1.21.1`) - `SharedZipFileAccessMixin` + `FilePackResourcesIndexMixin` + `ZipPackDirectoryIndex` (`fix.minecraft.index_zip_resource_packs`):** Builds a single immutable, lock-free directory tree index per open `SharedZipFileAccess` shared across base packs and all 1.21.1 pack overlays. Eliminates repeated `ZipFile.entries()` central-directory scans and `ZipFile` monitor contention (`45,778 ms` JFR wait), preserving `FilePackResources.prefix` and empty-path root enumeration.
-  - Cut `PEAK-dev` cold boot from `201.94 s` -> `88.75–90.80 s` (`2.28x` faster), dynamic model loading `34.28 s -> 4.53 s` (`7.6x`), model baking `2.88 s -> 0.57 s` (`5.1x`), and `Punchy` reload `11.37 s -> 1.76 s` (`scanTime` `2,915 ms -> 157 ms`).
+  - Cut `PEAK-dev` cold boot from `201.94 s` -> `88.75-90.80 s` (`2.28x` faster), dynamic model loading `34.28 s -> 4.53 s` (`7.6x`), model baking `2.88 s -> 0.57 s` (`5.1x`), and `Punchy` reload `11.37 s -> 1.76 s` (`scanTime` `2,915 ms -> 157 ms`).
 - **Veil (`4.3.2`) - `VeilVanillaShaderCompilerMixin` (`fix.veil.parallel_vanilla_shader_compile`):** Scales `VanillaShaderCompiler.reload()` to `max(orig, min(4, max(1, cores / 2)))` normal-priority worker threads (up from `max(1, cores / 6)` at `MIN_PRIORITY`), synchronizes task polling to prevent iterator races, and filters malformed `shaders/core/shaders/core/` shader source paths (reducing double-prefixed shader errors `104 -> 0`).
 
 ---

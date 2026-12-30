@@ -38,6 +38,7 @@
     "alexscaves.AlexsCavesFastStructureGuardMixin",
     "alexscaves.AlexsCavesFastGetBiomesWithinMixin",
     "terrablender.TerraBlenderLockfreeAreaMixin",
+    "terrablender.TerraBlenderThreadLocalAreaContextMixin",
     "biolith.BiolithRTreeLastLeafMixin",
     "biolith.BiolithFastTerraBlenderCompatMixin",
     "biolith.BiolithFastVanillaCompatMixin",
@@ -51,11 +52,18 @@
     "ftbchunks.FtbChunksYagmGraveMixin",
     "additionalattributes.AdditionalAttributesISEventsMixin",
     "apokinetics.ApokineticsGemRuntimeMixin",
-    "apokinetics.ApokineticsGemEffectsMixin"
+    "apokinetics.ApokineticsGemEffectsMixin",
+    "minecraft.MapItemBiomePreviewMixin",
+    "meridian.MeridianAquiferVoidGuardMixin",
+    "meridian.MeridianAsyncLoginSyncMixin",
+    "meridian.MeridianImposterCarvingMaskMixin",
+    "meridian.MeridianMapExportGuardMixin",
+    "placebo.PlaceboMixRegistryThreadSafetyMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
     "shine.BloomSelectionMixin",
+    "shine.BloomConfigMixin",
     "punchy.PunchyClientMixin",
     "punchy.PunchyResourceCacheMixin",
     "punchy.PunchyArmLooksMixin",
@@ -86,7 +94,6 @@
     "lootbeams.LootBeamsCacheSizeMixin",
     "lootbeams.LootBeamsHookerFastPathMixin",
     "apotheosis.ApotheosisAffixItemEffectMixin",
-    "apotheosis.ApothicEnchantingUniqueTrophyMixin",
     "meridian.MeridianLiveStructurePlacementMixin",
     "meridian.MeridianLivePlacementFallbackMixin",
     "meridian.MeridianStructureFilterMixin",
@@ -94,7 +101,8 @@
     "meridian.MeridianStructureMergeBudgetMixin",
     "meridian.MeridianTreeCrownGuardMixin",
     "meridian.MeridianOverhangColumnGuardMixin",
-    "meridian.MeridianNonTreeEmitterMixin"
+    "meridian.MeridianNonTreeEmitterMixin",
+    "ironsspellbooks.IronsSpellbooksClientMagicDataMixin"
   ],
   "injectors": {
     "defaultRequire": 0

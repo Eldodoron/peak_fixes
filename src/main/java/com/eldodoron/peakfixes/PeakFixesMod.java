@@ -1,5 +1,6 @@
 package com.eldodoron.peakfixes;
 
+import com.eldodoron.peakfixes.compat.AlexsCavesBiomeHolderGuard;
 import com.eldodoron.peakfixes.compat.AlexsCavesMagnetCache;
 import com.eldodoron.peakfixes.compat.AlexsCavesMovingBlockTracker;
 import com.eldodoron.peakfixes.compat.ClientLeakCleanup;
@@ -46,6 +47,7 @@ public class PeakFixesMod {
         }
 
         LeakyItemLeakCleaner.register();
+        AlexsCavesBiomeHolderGuard.register();
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientLeakCleanup.register();

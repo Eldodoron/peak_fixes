@@ -2,6 +2,7 @@ package com.eldodoron.peakfixes.util;
 
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
@@ -60,22 +61,26 @@ public class SizingConcurrentLinkedQueue<E> extends ConcurrentLinkedQueue<E> {
 
     @Override
     public boolean removeIf(Predicate<? super E> filter) {
-        return super.removeIf(element -> {
-            if (filter.test(element)) {
+        Objects.requireNonNull(filter);
+        boolean removedAny = false;
+        for (E element : this) {
+            if (filter.test(element) && super.remove(element)) {
                 size.decrementAndGet();
-                return true;
+                removedAny = true;
             }
-            return false;
-        });
+        }
+        return removedAny;
     }
 
     @Override
     public boolean removeAll(Collection<?> c) {
+        Objects.requireNonNull(c);
         return removeIf(c::contains);
     }
 
     @Override
     public boolean retainAll(Collection<?> c) {
+        Objects.requireNonNull(c);
         return removeIf(e -> !c.contains(e));
     }
 
@@ -83,7 +88,8 @@ public class SizingConcurrentLinkedQueue<E> extends ConcurrentLinkedQueue<E> {
     public Iterator<E> iterator() {
         Iterator<E> delegate = super.iterator();
         return new Iterator<>() {
-            private boolean canDecrement = false;
+            private E lastReturned = null;
+            private boolean canRemove = false;
 
             @Override
             public boolean hasNext() {
@@ -93,16 +99,21 @@ public class SizingConcurrentLinkedQueue<E> extends ConcurrentLinkedQueue<E> {
             @Override
             public E next() {
                 E next = delegate.next();
-                canDecrement = true;
+                lastReturned = next;
+                canRemove = true;
                 return next;
             }
 
             @Override
             public void remove() {
-                delegate.remove();
-                if (canDecrement) {
+                if (!canRemove) {
+                    throw new IllegalStateException();
+                }
+                E target = lastReturned;
+                lastReturned = null;
+                canRemove = false;
+                if (SizingConcurrentLinkedQueue.super.remove(target)) {
                     size.decrementAndGet();
-                    canDecrement = false;
                 }
             }
         };

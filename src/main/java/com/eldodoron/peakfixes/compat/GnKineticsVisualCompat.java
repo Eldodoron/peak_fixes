@@ -64,11 +64,32 @@ public final class GnKineticsVisualCompat {
 
             Class<?> visCtxClass = Class.forName("dev.engine_room.flywheel.api.visualization.VisualizationContext");
             Class<?> bracketedBeClass = Class.forName("com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockEntity");
+            Class<?> customCogBlockClass = Class.forName("dev.lopyluna.gnkinetics.content.blocks.kinetics.custom_cogs.CustomCogWheelBlock");
+            Method isHollowedMethod = customCogBlockClass.getMethod("isHollowed");
             Class<?> visualClass = Class.forName("dev.lopyluna.gnkinetics.content.blocks.kinetics.custom_cogs.CustomCogWheelVisual");
             MethodHandle ctor = MethodHandles.publicLookup().findConstructor(
                     visualClass,
                     MethodType.methodType(void.class, visCtxClass, bracketedBeClass, float.class)
             ).asType(MethodType.methodType(Object.class, Object.class, Object.class, float.class));
+
+            Class<?> beVisualInterface = Class.forName("dev.engine_room.flywheel.api.visual.BlockEntityVisual");
+            Object noopVisual = Proxy.newProxyInstance(
+                    beVisualInterface.getClassLoader(),
+                    new Class<?>[]{beVisualInterface},
+                    (proxy, method, args) -> {
+                        String name = method.getName();
+                        if ("toString".equals(name)) {
+                            return "PeakFixesNoopBlockEntityVisual";
+                        }
+                        if ("hashCode".equals(name)) {
+                            return System.identityHashCode(proxy);
+                        }
+                        if ("equals".equals(name)) {
+                            return proxy == (args != null && args.length == 1 ? args[0] : null);
+                        }
+                        return null;
+                    }
+            );
 
             Class<?> simpleVisClass = Class.forName("dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer");
             Class<?> factoryClass = Class.forName("dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer$Factory");
@@ -88,6 +109,10 @@ public final class GnKineticsVisualCompat {
                         if ("equals".equals(name)) {
                             return proxy == (args != null && args.length == 1 ? args[0] : null);
                         }
+                        if (args != null && args.length >= 2 && args[1] instanceof BlockEntity be
+                                && isHollowedCustomCog(be, customCogBlockClass, isHollowedMethod)) {
+                            return noopVisual;
+                        }
                         return ctor.invokeExact(args[0], args[1], (float) args[2]);
                     }
             );
@@ -97,14 +122,26 @@ public final class GnKineticsVisualCompat {
             Method setFactory = builderClass.getMethod("factory", factoryClass);
             builder = setFactory.invoke(builder, proxyFactory);
             Method skipVanillaRender = builderClass.getMethod("skipVanillaRender", Predicate.class);
-            Predicate<BlockEntity> alwaysSkip = be -> true;
-            builder = skipVanillaRender.invoke(builder, alwaysSkip);
+            Predicate<BlockEntity> skipNonHollow = be -> !isHollowedCustomCog(be, customCogBlockClass, isHollowedMethod);
+            builder = skipVanillaRender.invoke(builder, skipNonHollow);
             Method apply = builderClass.getMethod("apply");
             apply.invoke(builder);
 
-            LOGGER.info("[PEAK Fixes] Registered Flywheel CustomCogWheelVisual for GnKinetics custom cogwheels.");
+            LOGGER.info("[PEAK Fixes] Registered Flywheel CustomCogWheelVisual for GnKinetics non-hollow custom cogwheels (hollow fallback enabled).");
         } catch (Throwable t) {
             LOGGER.warn("[PEAK Fixes] Failed to register Flywheel CustomCogWheelVisual for GnKinetics: {}", t.toString());
+        }
+    }
+
+    private static boolean isHollowedCustomCog(BlockEntity be, Class<?> customCogBlockClass, Method isHollowedMethod) {
+        if (be == null) {
+            return false;
+        }
+        try {
+            Object block = be.getBlockState().getBlock();
+            return customCogBlockClass.isInstance(block) && Boolean.TRUE.equals(isHollowedMethod.invoke(block));
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 }

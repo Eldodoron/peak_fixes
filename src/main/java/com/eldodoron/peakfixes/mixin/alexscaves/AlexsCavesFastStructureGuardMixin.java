@@ -41,7 +41,7 @@ public abstract class AlexsCavesFastStructureGuardMixin {
         } else {
             expectedRadius = 50;
         }
-        AlexsCavesStructureCheck.enter(context.seed(), expectedRadius, abyssalOnly);
+        AlexsCavesStructureCheck.enter(context.seed(), context.biomeSource(), expectedRadius, abyssalOnly);
     }
 
     @Inject(method = "findGenerationPoint", at = @At("RETURN"))

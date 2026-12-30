@@ -67,7 +67,10 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "com.bloom.client.resource.ShineResourceDefaults", null, List.of());
         register(pkg + "shine.BloomSelectionMixin",
                 "shine", PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM, "2.0.2", ModVersionRange.any(),
-                "com.bloom.client.selection.BloomSelection", null, List.of());
+                "com.bloom.client.selection.BloomSelection", "shine_skip_disabled_bloom", List.of());
+        register(pkg + "shine.BloomConfigMixin",
+                "shine", PeakFixesConfig.FIX_SHINE_SKIP_DISABLED_BLOOM, "2.0.2", ModVersionRange.any(),
+                "com.bloom.client.config.BloomConfig", "shine_skip_disabled_bloom", List.of());
 
         register(pkg + "dh.DhChunkPosHashMixin",
                 "distanthorizons", PeakFixesConfig.FIX_DH_FAST_HASH, "3.5.0", ModVersionRange.any(),
@@ -319,8 +322,12 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
 
         register(pkg + "terrablender.TerraBlenderLockfreeAreaMixin",
                 "terrablender", PeakFixesConfig.FIX_TERRABLENDER_LOCKFREE_AREA_CACHE, "4.1.0.8", ModVersionRange.atLeast("4.0.0"),
-                "terrablender.worldgen.noise.Area", null,
+                "terrablender.worldgen.noise.Area", "terrablender_lockfree_area_cache",
                 List.of("terrablender.worldgen.noise.PixelTransformer"));
+        register(pkg + "terrablender.TerraBlenderThreadLocalAreaContextMixin",
+                "terrablender", PeakFixesConfig.FIX_TERRABLENDER_LOCKFREE_AREA_CACHE, "4.1.0.8", ModVersionRange.atLeast("4.0.0"),
+                "terrablender.worldgen.noise.AreaContext", "terrablender_lockfree_area_cache",
+                List.of());
 
         register(pkg + "biolith.BiolithRTreeLastLeafMixin",
                 "biolith", PeakFixesConfig.FIX_BIOLITH_FAST_BIOME_SEARCH, "3.0.14", ModVersionRange.atLeast("3.0.0"),
@@ -389,11 +396,6 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                 "dev.shadowsoffire.apotheosis.client.AffixItemEffectRenderer", null,
                 List.of());
 
-        register(pkg + "apotheosis.ApothicEnchantingUniqueTrophyMixin",
-                "apothic_enchanting", PeakFixesConfig.FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES, "1.6.4", ModVersionRange.any(),
-                "dev.shadowsoffire.apothic_enchanting.table.EnchantmentTableStats", null,
-                List.of());
-
         register(pkg + "whitecap.WhitecapEntityBobFastPathMixin",
                 "whitecap", PeakFixesConfig.FIX_WHITECAP_FAST_ENTITY_BOB, "2.4.3", ModVersionRange.any(),
                 "dev.fallingcloud.whitecap.physics.EntityBob", null,
@@ -444,6 +446,40 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                         "com.leclowndu93150.meridian.obf.ir",
                         "com.leclowndu93150.meridian.api.terrain.SamplerTables",
                         "com.leclowndu93150.meridian.api.terrain.TreeSpecies"));
+        register(pkg + "meridian.MeridianAquiferVoidGuardMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_AQUIFER_VOID_GUARD, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.arh", null,
+                List.of("com.leclowndu93150.meridian.obf.ari",
+                        "com.leclowndu93150.meridian.obf.aiq",
+                        "com.leclowndu93150.meridian.obf.aio"));
+        register(pkg + "meridian.MeridianAsyncLoginSyncMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_ASYNC_LOGIN_SYNC, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.wc", null,
+                List.of("com.leclowndu93150.meridian.obf.ahd",
+                        "com.leclowndu93150.meridian.obf.ahd$a",
+                        "com.leclowndu93150.meridian.obf.ym",
+                        "com.leclowndu93150.meridian.obf.tn"));
+        register(pkg + "meridian.MeridianImposterCarvingMaskMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_IMPOSTER_CARVING_MASK, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.zz", null, List.of());
+        register(pkg + "meridian.MeridianMapExportGuardMixin",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_MAP_EXPORT_GUARD, "1.0.4", ModVersionRange.exact("1.0.4"),
+                "com.leclowndu93150.meridian.obf.ahl", null, List.of());
+
+        register(pkg + "minecraft.MapItemBiomePreviewMixin",
+                "minecraft", PeakFixesConfig.FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW, "1.21.1", ModVersionRange.any(),
+                "net.minecraft.world.item.MapItem", null, List.of());
+
+        register(pkg + "ironsspellbooks.IronsSpellbooksClientMagicDataMixin",
+                "irons_spellbooks", PeakFixesConfig.FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA, "3.16.5", ModVersionRange.any(),
+                "io.redspace.ironsspellbooks.player.ClientMagicData", null,
+                List.of("io.redspace.ironsspellbooks.api.entity.IMagicEntity",
+                        "io.redspace.ironsspellbooks.capabilities.magic.SyncedSpellData"));
+
+        register(pkg + "placebo.PlaceboMixRegistryThreadSafetyMixin",
+                "placebo", PeakFixesConfig.FIX_PLACEBO_THREADSAFE_POTION_MIXES, "9.9.4", ModVersionRange.any(),
+                "dev.shadowsoffire.placebo.systems.mixes.MixRegistry", null,
+                List.of());
     }
 
     private static void register(

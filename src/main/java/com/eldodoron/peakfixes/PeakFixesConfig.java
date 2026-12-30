@@ -93,12 +93,19 @@ public final class PeakFixesConfig {
     public static final String FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE = "fix.ftbchunks.allow_own_yagm_grave";
     public static final String FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING = "fix.lootbeams.optimize_item_rendering";
     public static final String FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN = "fix.apotheosis.avoid_item_attachment_churn";
-    public static final String FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES = "fix.apothic_enchanting.unique_twilight_trophies";
     public static final String FIX_WHITECAP_FAST_ENTITY_BOB = "fix.whitecap.fast_entity_bob";
     public static final String FIX_LEAKY_CLEAR_STALE_ITEM_REFS = "fix.leaky.clear_stale_item_refs";
     public static final String FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT = "fix.meridian.live_structure_placement";
     public static final String FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET = "fix.meridian.raise_virtual_block_budget";
     public static final String FIX_MERIDIAN_TREE_PILLAR_FIX = "fix.meridian.fix_tree_pillars";
+    public static final String FIX_MERIDIAN_AQUIFER_VOID_GUARD = "fix.meridian.aquifer_void_guard";
+    public static final String FIX_MERIDIAN_ASYNC_LOGIN_SYNC = "fix.meridian.async_login_sync";
+    public static final String FIX_MERIDIAN_IMPOSTER_CARVING_MASK = "fix.meridian.imposter_carving_mask";
+    public static final String FIX_MERIDIAN_MAP_EXPORT_GUARD = "fix.meridian.map_export_guard";
+    public static final String FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW = "fix.minecraft.no_chunkload_map_preview";
+    public static final String FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA = "fix.irons_spellbooks.reuse_empty_synced_data";
+    public static final String FIX_PLACEBO_THREADSAFE_POTION_MIXES = "fix.placebo.threadsafe_potion_mixes";
+    public static final String FIX_ALEXSCAVES_BIOME_HOLDER_RESET = "fix.alexscaves.reset_biome_holder";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -174,12 +181,19 @@ public final class PeakFixesConfig {
             FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE,
             FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING,
             FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN,
-            FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES,
             FIX_WHITECAP_FAST_ENTITY_BOB,
             FIX_LEAKY_CLEAR_STALE_ITEM_REFS,
             FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT,
             FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET,
-            FIX_MERIDIAN_TREE_PILLAR_FIX
+            FIX_MERIDIAN_TREE_PILLAR_FIX,
+            FIX_MERIDIAN_AQUIFER_VOID_GUARD,
+            FIX_MERIDIAN_ASYNC_LOGIN_SYNC,
+            FIX_MERIDIAN_IMPOSTER_CARVING_MASK,
+            FIX_MERIDIAN_MAP_EXPORT_GUARD,
+            FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW,
+            FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA,
+            FIX_PLACEBO_THREADSAFE_POTION_MIXES,
+            FIX_ALEXSCAVES_BIOME_HOLDER_RESET
     };
 
     private static Properties properties;
@@ -311,12 +325,19 @@ public final class PeakFixesConfig {
                 + FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE + "=" + props.getProperty(FIX_FTBCHUNKS_ALLOW_OWN_YAGM_GRAVE, "true") + "\n"
                 + FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING + "=" + props.getProperty(FIX_LOOTBEAMS_OPTIMIZE_ITEM_RENDERING, "true") + "\n"
                 + FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN + "=" + props.getProperty(FIX_APOTHEOSIS_AVOID_ITEM_ATTACHMENT_CHURN, "true") + "\n"
-                + FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES + "=" + props.getProperty(FIX_APOTHIC_ENCHANTING_UNIQUE_TWILIGHT_TROPHIES, "true") + "\n"
                 + FIX_WHITECAP_FAST_ENTITY_BOB + "=" + props.getProperty(FIX_WHITECAP_FAST_ENTITY_BOB, "true") + "\n"
                 + FIX_LEAKY_CLEAR_STALE_ITEM_REFS + "=" + props.getProperty(FIX_LEAKY_CLEAR_STALE_ITEM_REFS, "true") + "\n"
                 + FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT + "=" + props.getProperty(FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "true") + "\n"
                 + FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET + "=" + props.getProperty(FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "true") + "\n"
-                + FIX_MERIDIAN_TREE_PILLAR_FIX + "=" + props.getProperty(FIX_MERIDIAN_TREE_PILLAR_FIX, "true") + "\n";
+                + FIX_MERIDIAN_TREE_PILLAR_FIX + "=" + props.getProperty(FIX_MERIDIAN_TREE_PILLAR_FIX, "true") + "\n"
+                + FIX_MERIDIAN_AQUIFER_VOID_GUARD + "=" + props.getProperty(FIX_MERIDIAN_AQUIFER_VOID_GUARD, "true") + "\n"
+                + FIX_MERIDIAN_ASYNC_LOGIN_SYNC + "=" + props.getProperty(FIX_MERIDIAN_ASYNC_LOGIN_SYNC, "true") + "\n"
+                + FIX_MERIDIAN_IMPOSTER_CARVING_MASK + "=" + props.getProperty(FIX_MERIDIAN_IMPOSTER_CARVING_MASK, "true") + "\n"
+                + FIX_MERIDIAN_MAP_EXPORT_GUARD + "=" + props.getProperty(FIX_MERIDIAN_MAP_EXPORT_GUARD, "true") + "\n"
+                + FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW + "=" + props.getProperty(FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW, "true") + "\n"
+                + FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA + "=" + props.getProperty(FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA, "true") + "\n"
+                + FIX_PLACEBO_THREADSAFE_POTION_MIXES + "=" + props.getProperty(FIX_PLACEBO_THREADSAFE_POTION_MIXES, "true") + "\n"
+                + FIX_ALEXSCAVES_BIOME_HOLDER_RESET + "=" + props.getProperty(FIX_ALEXSCAVES_BIOME_HOLDER_RESET, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }
