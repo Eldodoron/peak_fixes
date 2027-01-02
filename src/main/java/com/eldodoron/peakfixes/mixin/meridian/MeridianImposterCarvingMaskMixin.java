@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * Meridian's fixed-feature chunk capture (ImposterProtoChunk extends
  * ProtoChunk but throws UnsupportedOperationException).
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.zz", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.aic", remap = false)
 public abstract class MeridianImposterCarvingMaskMixin {
     @Redirect(
-            method = "a(Lnet/minecraft/world/level/chunk/ChunkAccess;)Lcom/leclowndu93150/meridian/obf/zz;",
+            method = "a(Lnet/minecraft/world/level/chunk/ChunkAccess;)Lcom/leclowndu93150/meridian/obf/aic;",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/chunk/ProtoChunk;getCarvingMask(Lnet/minecraft/world/level/levelgen/GenerationStep$Carving;)Lnet/minecraft/world/level/chunk/CarvingMask;"

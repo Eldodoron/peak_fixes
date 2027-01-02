@@ -12,7 +12,7 @@ import java.util.Map;
  * entrySet() throws UnsupportedOperationException (such as ModernFix's
  * ItemMesherMap), allowing multiplayer worldgen export to continue.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.ahl", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.aqi", remap = false)
 public abstract class MeridianMapExportGuardMixin {
     @Inject(
             method = "a(Ljava/util/Map;Ljava/util/Map;)Z",

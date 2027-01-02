@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Forest hollow stumps and fallen logs), preventing bare vertical log poles
  * from appearing in distant terrain.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.ij", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.mn", remap = false)
 public abstract class MeridianNonTreeEmitterMixin {
     @Unique
     private static final Logger PEAK_FIXES_LOGGER = LoggerFactory.getLogger("PEAK Fixes");
@@ -38,7 +38,7 @@ public abstract class MeridianNonTreeEmitterMixin {
     private static volatile Field PEAK_FIXES_TABLES_FIELD;
 
     @Inject(
-            method = "a(IIIIDLcom/leclowndu93150/meridian/obf/ln;)V",
+            method = "a(IIIIDLcom/leclowndu93150/meridian/obf/qh;)V",
             at = @At("HEAD"),
             cancellable = true
     )
@@ -99,20 +99,20 @@ public abstract class MeridianNonTreeEmitterMixin {
         if (PEAK_FIXES_INITIALIZED || PEAK_FIXES_FAILED) {
             return;
         }
-        Class<?> irClass = Class.forName("com.leclowndu93150.meridian.obf.ir", false, self.getClass().getClassLoader());
+        Class<?> mwClass = Class.forName("com.leclowndu93150.meridian.obf.mw", false, self.getClass().getClassLoader());
         Field tileField = null;
         for (Field f : self.getClass().getDeclaredFields()) {
-            if ("a".equals(f.getName()) && f.getType() == irClass) {
+            if ("a".equals(f.getName()) && f.getType() == mwClass) {
                 f.setAccessible(true);
                 tileField = f;
                 break;
             }
         }
         if (tileField == null) {
-            throw new NoSuchFieldException("obf.ij tile field a:Lir;");
+            throw new NoSuchFieldException("obf.mn tile field a:Lmw;");
         }
         Field tablesField = null;
-        for (Field f : irClass.getDeclaredFields()) {
+        for (Field f : mwClass.getDeclaredFields()) {
             if ("a".equals(f.getName()) && f.getType() == SamplerTables.class) {
                 f.setAccessible(true);
                 tablesField = f;
@@ -120,7 +120,7 @@ public abstract class MeridianNonTreeEmitterMixin {
             }
         }
         if (tablesField == null) {
-            throw new NoSuchFieldException("obf.ir tables field a:LSamplerTables;");
+            throw new NoSuchFieldException("obf.mw tables field a:LSamplerTables;");
         }
         PEAK_FIXES_TILE_FIELD = tileField;
         PEAK_FIXES_TABLES_FIELD = tablesField;

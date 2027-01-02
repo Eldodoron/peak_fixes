@@ -106,6 +106,14 @@ public final class PeakFixesConfig {
     public static final String FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA = "fix.irons_spellbooks.reuse_empty_synced_data";
     public static final String FIX_PLACEBO_THREADSAFE_POTION_MIXES = "fix.placebo.threadsafe_potion_mixes";
     public static final String FIX_ALEXSCAVES_BIOME_HOLDER_RESET = "fix.alexscaves.reset_biome_holder";
+    public static final String FIX_HEALTHBARS_BATCH_LEVEL_TEXT = "fix.healthbars.batch_level_text";
+    public static final String FIX_SIMPLYMORE_CACHE_STATUS_EFFECT_HOLDERS = "fix.simplymore.cache_status_effect_holders";
+    public static final String FIX_SHINE_CLEAR_UNIFORM_CACHE_ON_RELOAD = "fix.shine.clear_uniform_cache_on_reload";
+    public static final String FIX_LIONFISHAPI_NONBLOCKING_FLUID_COLLISION = "fix.lionfishapi.nonblocking_fluid_collision";
+    public static final String FIX_RELICS_NONBLOCKING_FLUID_COLLISION = "fix.relics.nonblocking_fluid_collision";
+    public static final String FIX_PUNCHY_SKIP_ARM_CAPTURE_RENDER = "fix.punchy.skip_arm_capture_model_render";
+    public static final String FIX_PUNCHY_CACHE_BLACKLIST_CHECKS = "fix.punchy.cache_blacklist_checks";
+    public static final String FIX_JEI_LEGACY_COOKING_CATEGORY_EXTRAS = "fix.jei.legacy_cooking_category_extras";
 
     private static final String[] ALL_KEYS = {
             FIX_SHINE_LOCK_FREE_VERSION,
@@ -193,7 +201,15 @@ public final class PeakFixesConfig {
             FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW,
             FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA,
             FIX_PLACEBO_THREADSAFE_POTION_MIXES,
-            FIX_ALEXSCAVES_BIOME_HOLDER_RESET
+            FIX_ALEXSCAVES_BIOME_HOLDER_RESET,
+            FIX_HEALTHBARS_BATCH_LEVEL_TEXT,
+            FIX_SIMPLYMORE_CACHE_STATUS_EFFECT_HOLDERS,
+            FIX_SHINE_CLEAR_UNIFORM_CACHE_ON_RELOAD,
+            FIX_LIONFISHAPI_NONBLOCKING_FLUID_COLLISION,
+            FIX_RELICS_NONBLOCKING_FLUID_COLLISION,
+            FIX_PUNCHY_SKIP_ARM_CAPTURE_RENDER,
+            FIX_PUNCHY_CACHE_BLACKLIST_CHECKS,
+            FIX_JEI_LEGACY_COOKING_CATEGORY_EXTRAS
     };
 
     private static Properties properties;
@@ -337,7 +353,15 @@ public final class PeakFixesConfig {
                 + FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW + "=" + props.getProperty(FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW, "true") + "\n"
                 + FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA + "=" + props.getProperty(FIX_IRONSSPELLBOOKS_REUSE_EMPTY_SYNCED_DATA, "true") + "\n"
                 + FIX_PLACEBO_THREADSAFE_POTION_MIXES + "=" + props.getProperty(FIX_PLACEBO_THREADSAFE_POTION_MIXES, "true") + "\n"
-                + FIX_ALEXSCAVES_BIOME_HOLDER_RESET + "=" + props.getProperty(FIX_ALEXSCAVES_BIOME_HOLDER_RESET, "true") + "\n";
+                + FIX_ALEXSCAVES_BIOME_HOLDER_RESET + "=" + props.getProperty(FIX_ALEXSCAVES_BIOME_HOLDER_RESET, "true") + "\n"
+                + FIX_HEALTHBARS_BATCH_LEVEL_TEXT + "=" + props.getProperty(FIX_HEALTHBARS_BATCH_LEVEL_TEXT, "true") + "\n"
+                + FIX_SIMPLYMORE_CACHE_STATUS_EFFECT_HOLDERS + "=" + props.getProperty(FIX_SIMPLYMORE_CACHE_STATUS_EFFECT_HOLDERS, "true") + "\n"
+                + FIX_SHINE_CLEAR_UNIFORM_CACHE_ON_RELOAD + "=" + props.getProperty(FIX_SHINE_CLEAR_UNIFORM_CACHE_ON_RELOAD, "true") + "\n"
+                + FIX_LIONFISHAPI_NONBLOCKING_FLUID_COLLISION + "=" + props.getProperty(FIX_LIONFISHAPI_NONBLOCKING_FLUID_COLLISION, "true") + "\n"
+                + FIX_RELICS_NONBLOCKING_FLUID_COLLISION + "=" + props.getProperty(FIX_RELICS_NONBLOCKING_FLUID_COLLISION, "true") + "\n"
+                + FIX_PUNCHY_SKIP_ARM_CAPTURE_RENDER + "=" + props.getProperty(FIX_PUNCHY_SKIP_ARM_CAPTURE_RENDER, "true") + "\n"
+                + FIX_PUNCHY_CACHE_BLACKLIST_CHECKS + "=" + props.getProperty(FIX_PUNCHY_CACHE_BLACKLIST_CHECKS, "true") + "\n"
+                + FIX_JEI_LEGACY_COOKING_CATEGORY_EXTRAS + "=" + props.getProperty(FIX_JEI_LEGACY_COOKING_CATEGORY_EXTRAS, "true") + "\n";
         try (OutputStream out = Files.newOutputStream(CONFIG_PATH)) {
             out.write(content.getBytes(StandardCharsets.UTF_8));
         }

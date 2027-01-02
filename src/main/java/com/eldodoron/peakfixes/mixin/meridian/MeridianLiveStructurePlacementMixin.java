@@ -9,13 +9,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * StructurePlacement delegate so runtime placement Mixins (Structurify,
  * Create: Structures Arise, Structure Essentials) are respected in LODs.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.asw", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.bcf", remap = false)
 public abstract class MeridianLiveStructurePlacementMixin {
     @Redirect(
-            method = "a(Ljava/lang/String;Lcom/google/gson/JsonObject;Lcom/leclowndu93150/meridian/obf/ast;)Lcom/leclowndu93150/meridian/obf/asx;",
+            method = "a(Ljava/lang/String;Lcom/google/gson/JsonObject;Lcom/leclowndu93150/meridian/obf/bcc;)Lcom/leclowndu93150/meridian/obf/bcg;",
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/leclowndu93150/meridian/obf/asw;a(Ljava/lang/String;)Z"
+                    target = "Lcom/leclowndu93150/meridian/obf/bcf;a(Ljava/lang/String;)Z"
             )
     )
     private static boolean peakFixes$useLivePlacementForRandomSpread(String placementType) {

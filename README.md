@@ -2,17 +2,25 @@
 
 Targeted, version-aware performance and stability patches for the PEAK modpack (Minecraft `1.21.1`, NeoForge `21.1.265`).
 
-See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.38`).
+See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through `v1.0.46`).
 
 ## Included Fixes
 
 | Mod | Mixin | Effect |
 |---|---|---|
+| **JEI** (`19.76.1.484`) | `JeiAbstractCookingCompatMixin` | Client mixin restoring the legacy `AbstractCookingCategory.addExperience(IRecipeExtrasBuilder, RecipeHolder)` and `addCookTime(IRecipeExtrasBuilder, RecipeHolder)` overloads removed in JEI 19.76, fixing `NoSuchMethodError` crashes in addons such as Avaritia's Delight `1.6.3`. |
+| **Relics** (`0.10.7.8`) | `RelicsFluidCollisionMixin` + `RelicsFluidCollisionFastPath` | Common priority-1500 patch rewriting `EntityMixin.fluidCollision` to eliminate `int[12][3]`/`BlockPos` allocations and read fluids via non-blocking `ChunkSource.getChunkNow`, eliminating synchronous `MainThreadExecutor.managedBlock` server-thread stalls while preserving `FluidCollisionEvent`. |
+| **LionfishAPI** (`3.1`) | `LionfishFluidCollisionMixin` + `LionfishFluidCollisionFastPath` | Common priority-1500 patch rewriting `EntityMixin.fluidCollision` to check only the 6 unique integer offsets and read fluids via non-blocking `ChunkSource.getChunkNow` (zero `BlockPos`/array allocations), eliminating synchronous `MainThreadExecutor.managedBlock` server-thread stalls while preserving `StandOnFluidEvent`. |
+| **Punchy** (`3.2c`) | `PunchyArmCaptureSkipRenderMixin` | Client mixin skipping redundant `ModelPart.render` calls inside `PunchyArmRenderer.renderArmBase` when the consumer is `NoVertices.INSTANCE` during `ArmCapture` pose recording, avoiding wasted EMF model traversal. |
+| **Punchy** (`3.2c`) | `PunchyConfigBlacklistCacheMixin` + `PunchyApiRegistryCacheMixin` + `PunchyBlacklistCache` | Client mixin group caching `PunchyConfig.findBlacklistMatch` by `Item` (bypassed when TACZ is loaded, invalidated on load/save) and caching `ApiRegistry.handLeftToMinecraft` per client tick and hand using primitive keys only. |
+| **HealthBars** (`21.1.1`) | `HealthBarsLevelTextBatchMixin` | Client mixin skipping per-string `CustomGuiGraphics.flush()` inside both `drawString` overloads so in-level mob health bar labels batch across entities instead of flushing `BatchableBufferSource.endBatch()` per label. |
+| **Simply More** (`1.3.0_alpha`) | `SimplyMoreStatusEffectCacheMixin` | Common mixin caching Architectury `Holder<MobEffect>` lookups in `StatusEffectRegistry.getReference()` to eliminate repeated registry lookups during `Mob.getTarget()` checks. |
+| **Shine** (`2.0.2`) | `ShineUniformCacheReloadMixin` + `ShineUniformCacheCleaner` | Client mixin clearing `ColoredLightRenderer`'s `UNIFORM_LOCATIONS` map and cached program/upload state at the tail of `GameRenderer.reloadShaders`, preventing post-reload `GL_INVALID_OPERATION` errors on reused program IDs. |
 | **Placebo** (`9.9.4`) | `PlaceboMixRegistryThreadSafetyMixin` | Common mixin replacing plain `ArrayList` backing in `MixRegistry.makeMutable` with `CopyOnWriteArrayList`, preventing `ConcurrentModificationException` during concurrent `update_recipes` packet encoding and `brewing_mixes` sync. |
-| **Meridian** (`1.0.4`) | `MeridianImposterCarvingMaskMixin` | Common mixin returning `null` for `ImposterProtoChunk.getCarvingMask` inside `obf.zz.a(ChunkAccess)`, preventing `UnsupportedOperationException` chunk-upgrade crashes with fixed features enabled. |
-| **Meridian** (`1.0.4`) | `MeridianMapExportGuardMixin` | Common mixin guarding `obf.ahl.a(Map, Map)` against `UnsupportedOperationException` from `ItemMesherMap.entrySet()`, allowing multiplayer worldgen sync export to finish. |
-| **Meridian** (`1.0.4`) | `MeridianAquiferVoidGuardMixin` | Common mixin clamping `Integer.MAX_VALUE + margin + 1` overflow in `obf.arh.b(int, int)` (against `min(dimMinY, seaLevel)`) and clamping `minY` in `obf.arh.a(...)` to true dimension `minY` (`aiq.c()`), preventing infinite loops in void dimensions with aquifers enabled (such as The End with The Beyond). |
-| **Meridian** (`1.0.4`) | `MeridianAsyncLoginSyncMixin` | Common mixin moving Meridian's first multiplayer dimension-sampler preparation off the server thread onto `Util.backgroundExecutor()`, preventing multi-second login freezes when a player joins LAN/Essential hosts. |
+| **Meridian** (`1.0.6`) | `MeridianImposterCarvingMaskMixin` | Common mixin returning `null` for `ImposterProtoChunk.getCarvingMask` inside `obf.aic.a(ChunkAccess)`, preventing `UnsupportedOperationException` chunk-upgrade crashes with fixed features enabled. Pinned to exact `1.0.6`. |
+| **Meridian** (`1.0.6`) | `MeridianMapExportGuardMixin` | Common mixin guarding `obf.aqi.a(Map, Map)` against `UnsupportedOperationException` from `ItemMesherMap.entrySet()`, allowing multiplayer worldgen sync export to finish. Pinned to exact `1.0.6`. |
+| **Meridian** (`1.0.4`) | `MeridianAquiferVoidGuardMixin` | Common mixin clamping `Integer.MAX_VALUE + margin + 1` overflow in `obf.arh.b(int, int)` (against `min(dimMinY, seaLevel)`) and clamping `minY` in `obf.arh.a(...)` to true dimension `minY` (`aiq.c()`), preventing infinite loops in void dimensions with aquifers enabled (such as The End with The Beyond). Pinned to exact `1.0.4` (fixed upstream in `1.0.6`). |
+| **Meridian** (`1.0.6`) | `MeridianAsyncLoginSyncMixin` | Common mixin moving Meridian's first multiplayer dimension-sampler preparation (`obf.adp`) off the server thread onto `Util.backgroundExecutor()`, preventing multi-second login freezes when a player joins LAN/Essential hosts. Pinned to exact `1.0.6`. |
 | **Minecraft** (`1.21.1`) | `MapItemBiomePreviewMixin` | Samples explorer-map biome previews directly from `BiomeSource.getNoiseBiome` instead of calling `ServerLevel.getBiome`, avoiding synchronous chunk loads across up to 1,024 distant chunks on the server thread. |
 | **Iron's Spellbooks** (`3.16.5`) | `IronsSpellbooksClientMagicDataMixin` | Reuses `ClientMagicData.emptySyncedData` for non-player, non-`IMagicEntity` living entities instead of allocating a fresh `SyncedSpellData` every render frame. |
 | **GnKinetics** (`1.0m`) | `GnKineticsVisualCompat` | Registers GnKinetics' existing `CustomCogWheelVisual` with Flywheel (`skipVanillaRender` for non-hollow cogs; hollow cogs fall back cleanly to vanilla `CustomCogWheelRenderer`), eliminating immediate-mode `CustomCogWheelRenderer.renderSafe` (`3,088 ms` / `10.7%` Render thread -> `0 ms`). |
@@ -91,9 +99,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history (`v1.0.0` through 
 | **Apotheosis** (`8.9.1`) | `ApotheosisAffixItemEffectMixin` | Skips redundant `setData(AFFIX_EFFECT_RENDER_STARTED, false)` writes on every dropped item every frame when the attachment is absent or already `false`. |
 | **Whitecap** (`2.4.3`) | `WhitecapEntityBobFastPathMixin` + `WhitecapEntityBobCleaner` | Short-circuits `EntityBob.offsetOf` when no bobbing ramps exist and no ocean tiles are loaded (inland streams and bubble columns), and clears `EntityBob.INSTANCE.ramps` on dimension unload and logout. |
 | **Leaky** (`3.8`) | `LeakyItemLeakCleaner` | Clears stale `ItemUpdateMixin.closePlayer` references when players change dimensions or log out, and clears `ItemClusterManager` maps on `ServerLevel` unload. |
-| **Meridian** (`1.0.4`) | `MeridianLiveStructurePlacementMixin` + `MeridianLivePlacementFallbackMixin` + `MeridianStructureFilterMixin` + `MeridianStructurifyCompat` | Routes `random_spread` structure sets through Meridian's live `StructurePlacement` delegate, enforces Structurify `originalPlacementChunksOnly` during lookups (preventing `placement_attempts > 1` floods like `nova_structures:shrine_tower`), applies Structurify global/per-structure disable and world-center distance checks before building distant geometry, suppresses excluded-set fallback, and guards worker-thread placement calls. Pinned to exact `1.0.4`. |
-| **Meridian** (`1.0.4`) | `MeridianVirtualBlockBudgetMixin` + `MeridianStructureMergeBudgetMixin` | Raises Meridian's virtual structure block budget (`obf.abn.setBlock`) from `524,288` to `2,097,152` blocks and aligns the terrain-merge budgets (`obf.jp.a`: `524,288` -> `2,097,152` blocks, `4,194,304` -> `16,777,216` volume cells, `65,536` -> `131,072` columns) so large structures (such as `alexscaves:ocean_trench`) render completely in distant terrain. Pinned to exact `1.0.4`. |
-| **Meridian** (`1.0.4`) | `MeridianTreeCrownGuardMixin` + `MeridianNonTreeEmitterMixin` + `MeridianOverhangColumnGuardMixin` | Rejects crownless tree templates in `obf.hl.a` (such as `twilightforest:hollow_stump` and `twilightforest:fallen_hollow_log`), skips procedural fallback pillars in `obf.ij.a` for leafless or non-tree decorations, and skips coarse (`step > 4`) 4x4 overhang column stretches in `obf.ii.a` for non-opaque foliage materials while preserving solid buildings like towers. Pinned to exact `1.0.4`. |
+| **Meridian** (`1.0.6`) | `MeridianLiveStructurePlacementMixin` + `MeridianLivePlacementFallbackMixin` + `MeridianStructureFilterMixin` + `MeridianStructurifyCompat` | Routes `random_spread` structure sets (`obf.bcf`/`obf.ajl`/`obf.ajm`) through Meridian's live `StructurePlacement` delegate, enforces Structurify `originalPlacementChunksOnly` during lookups (preventing `placement_attempts > 1` floods like `nova_structures:shrine_tower`), applies Structurify global/per-structure disable and world-center distance checks before building distant geometry, suppresses excluded-set fallback, and guards worker-thread placement calls. Pinned to exact `1.0.6`. |
+| **Meridian** (`1.0.6`) | `MeridianVirtualBlockBudgetMixin` + `MeridianStructureMergeBudgetMixin` | Raises Meridian's virtual structure block budget (`obf.ajq.setBlock`) from `524,288` to `2,097,152` blocks and aligns the terrain-merge budgets (`obf.oi.a`: `524,288` -> `2,097,152` blocks, `4,194,304` -> `16,777,216` volume cells, `65,536` -> `131,072` columns) so large structures (such as `alexscaves:ocean_trench`) render completely in distant terrain. Pinned to exact `1.0.6`. |
+| **Meridian** (`1.0.6` / `1.0.4`) | `MeridianTreeCrownGuardMixin` + `MeridianNonTreeEmitterMixin` + `MeridianOverhangColumnGuardMixin` | Rejects crownless tree templates in `obf.ln.a` (`1.0.6`, such as `twilightforest:hollow_stump` and `twilightforest:fallen_hollow_log`), skips procedural fallback pillars in `obf.mn.a` (`1.0.6`) for leafless or non-tree decorations, and skips coarse (`step > 4`) 4x4 overhang column stretches in `obf.ii.a` (pinned to exact `1.0.4`) for non-opaque foliage materials while preserving solid buildings like towers. |
 
 ## Configuration
 
@@ -176,11 +184,24 @@ fix.leaky.clear_stale_item_refs=true
 fix.meridian.live_structure_placement=true
 fix.meridian.raise_virtual_block_budget=true
 fix.meridian.fix_tree_pillars=true
+fix.meridian.aquifer_void_guard=true
+fix.meridian.async_login_sync=true
+fix.meridian.imposter_carving_mask=true
+fix.meridian.map_export_guard=true
 fix.alexscaves.fast_structure_biome_check=true
 fix.terrablender.lockfree_area_cache=true
 fix.biolith.fast_biome_search=true
 fix.minecraft.no_chunkload_map_preview=true
 fix.irons_spellbooks.reuse_empty_synced_data=true
+fix.placebo.threadsafe_potion_mixes=true
+fix.healthbars.batch_level_text=true
+fix.simplymore.cache_status_effect_holders=true
+fix.shine.clear_uniform_cache_on_reload=true
+fix.lionfishapi.nonblocking_fluid_collision=true
+fix.relics.nonblocking_fluid_collision=true
+fix.punchy.skip_arm_capture_model_render=true
+fix.punchy.cache_blacklist_checks=true
+fix.jei.legacy_cooking_category_extras=true
 ```
 
 ## Safety on Mod Updates
@@ -196,7 +217,7 @@ Runtime-only cleaners in `ClientLeakCleanup` also use `ModVersionRange` (for exa
 Startup prints a concise summary line:
 
 ```text
-[PEAK Fixes] Initialized (applied=52, skipped_absent=5, skipped_version=0, skipped_signature=0, disabled=0).
+[PEAK Fixes] Initialized (applied=93, skipped_absent=12, skipped_version=0, skipped_signature=0, disabled=0).
 ```
 
 ## Building
@@ -207,4 +228,4 @@ Requires JDK 21 and Gradle (9.2.1 tested locally):
 gradle build
 ```
 
-Output JAR: `build/libs/peak_fixes-1.0.34.jar`
+Output JAR: `build/libs/peak_fixes-1.0.46.jar`

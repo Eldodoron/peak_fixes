@@ -1,8 +1,85 @@
 # PEAK Fixes Changelog
 
 **Target Platform:** Minecraft `1.21.1` / NeoForge `21.1.265`
-**Current Build:** `v1.0.40` (`96` Mixins / `86` config toggles in `config/peak_fixes-mixins.properties`)
+**Current Build:** `v1.0.46` (`105` Mixins / `94` config toggles in `config/peak_fixes-mixins.properties`)
 **Author:** `eldodoron`
+
+---
+
+## `v1.0.46` - 2027-01-02
+
+### JEI 19.76 Legacy Cooking Category Compatibility
+- **JEI (`19.76.1.484`) - `JeiAbstractCookingCompatMixin` (`fix.jei.legacy_cooking_category_extras`):** Restores the `addExperience(IRecipeExtrasBuilder, RecipeHolder)` and `addCookTime(IRecipeExtrasBuilder, RecipeHolder)` overloads on `AbstractCookingCategory` (delegating to the new private `float, boolean` and `int` methods) so addons compiled against older JEI releases (such as Avaritia's Delight `1.6.3` `ExtremeStoveRecipeCategory`) no longer crash with `NoSuchMethodError`.
+
+### Build & Config
+- Added `jei-1.21.1-neoforge-19.76.1.484.jar` as a `compileOnly` dependency (via `resolveCompileJar`) in `build.gradle`.
+- Added config toggle `fix.jei.legacy_cooking_category_extras` (default `true`).
+
+---
+
+## `v1.0.45` - 2027-01-02
+
+### Relics Non-Blocking Fluid Collision
+- **Relics (`0.10.7.8`) - `RelicsFluidCollisionMixin` + `RelicsFluidCollisionFastPath` (`fix.relics.nonblocking_fluid_collision`):** Priority-1500 mixin rewriting Relics' merged `EntityMixin.fluidCollision` handler on `Entity` in `PeakFixesMixinPlugin.postApply` (generalized into `rewriteBlockingFluidCollision` alongside LionfishAPI). Eliminates per-call `int[12][3]` and `BlockPos` allocations, caches the chunk across the 12 probes, reads fluid states via non-blocking `ChunkSource.getChunkNow(cx, cz)` to prevent `ServerChunkCache$MainThreadExecutor.managedBlock` stalls on the server thread, and keeps `FluidCollisionEvent` behavior identical.
+- **Verified Benchmarks:** Relics `fluidCollision` dropped from `4,624 ms` (`4,620 ms` `managedBlock`) to `8-16 ms` (`0 ms` `managedBlock`). Overworld `Y=200` flight Server MSPT 1m improved `228.14 -> 93.21 ms` (`-59.1%`), `median=115.71 -> 46.31 ms`, `p95=672.59 -> 242.14 ms`. Client heap check showed `ClientLevel=1`, `LocalPlayer=1` (`3,918.7 MB`, zero leak).
+
+### Build & Config
+- Added `relics-1.21.1-0.10.7.8.jar` as a `compileOnly` dependency (via `resolveCompileJar`) in `build.gradle`.
+- Added config toggle `fix.relics.nonblocking_fluid_collision` (default `true`).
+
+---
+
+## `v1.0.44` - 2027-01-02
+
+### LionfishAPI Non-Blocking Fluid Collision & Punchy Render/Tick Fast Paths
+- **LionfishAPI (`3.1`) - `LionfishFluidCollisionMixin` + `LionfishFluidCollisionFastPath` (`fix.lionfishapi.nonblocking_fluid_collision`):** Priority-1500 mixin rewriting LionfishAPI's merged `EntityMixin.fluidCollision` handler on `Entity` in `PeakFixesMixinPlugin.postApply`. Deduplicates the original 12 offsets (which collapsed to 6 unique integer `BlockPos` offsets), eliminates the per-call `double[12][3]` and `BlockPos` allocations, caches the chunk across the 6 probes, and reads fluid states via non-blocking `ChunkSource.getChunkNow(cx, cz)` so unloaded chunks never block the server thread inside `ServerChunkCache$MainThreadExecutor.managedBlock`. Adds a fast AABB pre-check before constructing `VoxelShape` objects while preserving identical `StandOnFluidEvent` behavior for Ignitium boots.
+- **Punchy (`3.2c`) - `PunchyArmCaptureSkipRenderMixin` (`fix.punchy.skip_arm_capture_model_render`):** Redirects `ModelPart.render` inside `PunchyArmRenderer.renderArmBase` to return immediately when the consumer returned by `ArmCapture.getBuffer` is Punchy's `NoVertices` sink, avoiding redundant EMF model traversal during pose capture while keeping pose recording and arm overlays intact.
+- **Punchy (`3.2c`) - `PunchyConfigBlacklistCacheMixin` + `PunchyApiRegistryCacheMixin` + `PunchyBlacklistCache` (`fix.punchy.cache_blacklist_checks`):** Memoizes `PunchyConfig.findBlacklistMatch` by `Item` (skipped when TACZ virtual gun keys are active, invalidated on `load`/`applyAndSave`) and caches `ApiRegistry.handLeftToMinecraft` per client tick and hand using primitive keys only (no strong `Player`/`Level` references).
+- **Verified Benchmarks:** LionfishAPI `fluidCollision` dropped from `2,156 ms` OW / `5,148 ms` multi-dim (`managedBlock` stalls) to `12-44 ms` (`0 ms` `managedBlock`). Punchy `PunchyArmRenderer.renderArmBase` dropped from `824 ms` to `148 ms` (`-82.0%`), and `isBlacklistedForArm` / `shouldSuppressVanillaHandBob` dropped below the `25 ms` sample threshold.
+
+### Build & Config
+- Added `lionfishapi-3.1.jar` as a `compileOnly` dependency in `build.gradle`.
+- Added config toggles `fix.lionfishapi.nonblocking_fluid_collision`, `fix.punchy.skip_arm_capture_model_render`, and `fix.punchy.cache_blacklist_checks` (all default `true`).
+
+---
+
+## `v1.0.43` - 2026-12-31
+
+### Meridian 1.0.6 Migration
+- **Ported 10 Meridian Mixins to `1.0.6` remapped classes and descriptors:**
+  - `MeridianLiveStructurePlacementMixin`: `obf.asw` -> `obf.bcf` (`obf.bcc`, `obf.bcg`)
+  - `MeridianLivePlacementFallbackMixin`: `obf.abi` -> `obf.ajl` (`obf.bcb`)
+  - `MeridianStructureFilterMixin`: `obf.abj` -> `obf.ajm`
+  - `MeridianVirtualBlockBudgetMixin`: `obf.abn` -> `obf.ajq`
+  - `MeridianStructureMergeBudgetMixin`: `obf.jp` -> `obf.oi` (`obf.aad`, `obf.ok`, `obf.oh`, `obf.od`)
+  - `MeridianTreeCrownGuardMixin`: `obf.hl` -> `obf.ln` (`obf.lf`, `obf.zy`)
+  - `MeridianNonTreeEmitterMixin`: `obf.ij` -> `obf.mn` (`obf.mw`, `obf.qh`)
+  - `MeridianAsyncLoginSyncMixin`: `obf.wc` -> `obf.adp` (`obf.aqa`, `obf.aqa$a`, `obf.agj`, `obf.vr`), injecting directly at the `adp.a(MinecraftServer)` call site inside `a(MinecraftServer, ServerPlayer, Consumer)`
+  - `MeridianImposterCarvingMaskMixin`: `obf.zz` -> `obf.aic`
+  - `MeridianMapExportGuardMixin`: `obf.ahl` -> `obf.aqi`
+- **Retired for `1.0.6` (kept pinned to exact `1.0.4`):**
+  - `MeridianAquiferVoidGuardMixin`: Upstream `1.0.6` widened `obf.baq.b(II)I` arithmetic to `long` and clamped with `Math.min(2147483647L, ...)`.
+  - `MeridianOverhangColumnGuardMixin`: Upstream `1.0.6` refactored overhang material storage from `hm[]` to `lq[]` / `lt` geometry records; left pinned to `1.0.4` pending in-game verification of foliage rendering.
+- **Build:** Updated `compileOnly` reference in `build.gradle` to `meridian-1.21.1-NeoForge-1.0.6.jar`.
+
+---
+
+## `v1.0.42` - 2026-12-30
+
+### HealthBars Redirect Signature Fix
+- **HealthBars (`21.1.1`) - `HealthBarsLevelTextBatchMixin`:** Added `@Coerce` to `peakFixes$skipPerStringFlush(@Coerce GuiGraphics instance)` to fix the `InvalidInjectionException` thrown when `CustomGuiGraphics` loaded in-world.
+
+---
+
+## `v1.0.41` - 2026-12-30
+
+### HealthBars Batching, Simply More Holder Cache & Shine Reload Cache Fix
+- **HealthBars (`21.1.1`) - `HealthBarsLevelTextBatchMixin` (`fix.healthbars.batch_level_text`):** Redirects per-string `CustomGuiGraphics.flush()` inside both `drawString` overloads so in-level mob health bar labels batch across entities instead of forcing `BatchableBufferSource.endBatch()` on every label (`4.9%` / `2,824 ms` active Render thread in Spark `hA7LooZpEH`).
+- **Simply More (`1.3.0_alpha`) - `SimplyMoreStatusEffectCacheMixin` (`fix.simplymore.cache_status_effect_holders`):** Caches `StatusEffectRegistry.getReference()` `Holder<MobEffect>` lookups in a `ConcurrentHashMap` to avoid repeated Architectury registry map lookups on every `Mob.getTarget()` check (`1.5%` / `752 ms` active Server thread across 53 call sites in Spark `hA7LooZpEH`).
+- **Shine (`2.0.2`) - `ShineUniformCacheReloadMixin` + `ShineUniformCacheCleaner` (`fix.shine.clear_uniform_cache_on_reload`):** Reflection-based helper invoked at the tail of `GameRenderer.reloadShaders` to clear `ColoredLightRenderer`'s `UNIFORM_LOCATIONS` map and cached program/upload state, preventing stale OpenGL uniform locations from triggering post-reload `GL_INVALID_OPERATION` errors on `rendertype_translucent:default`.
+
+### Config
+- Added config toggles `fix.healthbars.batch_level_text`, `fix.simplymore.cache_status_effect_holders`, and `fix.shine.clear_uniform_cache_on_reload` (all default `true`).
 
 ---
 

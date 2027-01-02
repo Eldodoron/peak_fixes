@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * server thread onto Meridian's background executor before sending the
  * worldgen sync payload to joining players.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.wc", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.adp", remap = false)
 public abstract class MeridianAsyncLoginSyncMixin {
     @Unique
     private static final Logger PEAK_FIXES_LOGGER = LoggerFactory.getLogger("PEAK Fixes");
@@ -36,36 +36,40 @@ public abstract class MeridianAsyncLoginSyncMixin {
     private static volatile boolean PEAK_FIXES_FAILED;
 
     @Unique
-    private static volatile Field WC_PREPARED_FIELD;
+    private static volatile Field ADP_PREPARED_FIELD;
     @Unique
-    private static volatile Field WC_HOLDER_FIELD;
+    private static volatile Field ADP_HOLDER_FIELD;
     @Unique
-    private static volatile Method AHD_GET_METHOD;
+    private static volatile Method AQA_GET_METHOD;
     @Unique
-    private static volatile Method AHD_CLEAR_METHOD;
+    private static volatile Method AQA_CLEAR_METHOD;
     @Unique
     private static volatile Method SLOT_RUN_ASYNC_METHOD;
     @Unique
-    private static volatile Method WC_FALLBACK_LEVEL_METHOD;
+    private static volatile Method ADP_FALLBACK_LEVEL_METHOD;
     @Unique
-    private static volatile Method WC_BUILD_PAYLOAD_METHOD;
+    private static volatile Method ADP_BUILD_PAYLOAD_METHOD;
     @Unique
-    private static volatile Method WC_BUILD_PACKETS_METHOD;
+    private static volatile Method ADP_BUILD_PACKETS_METHOD;
     @Unique
-    private static volatile Method YM_IS_MULTIPLAYER_METHOD;
+    private static volatile Method AGJ_IS_MULTIPLAYER_METHOD;
     @Unique
-    private static volatile Method YM_PREPARE_LEVEL_METHOD;
+    private static volatile Method AGJ_PREPARE_LEVEL_METHOD;
     @Unique
-    private static volatile Method TN_EXECUTOR_METHOD;
+    private static volatile Method VR_EXECUTOR_METHOD;
 
     @SuppressWarnings("unchecked")
     @Inject(
-            method = "a(Lnet/minecraft/server/MinecraftServer;Ljava/util/function/Consumer;)V",
-            at = @At("HEAD"),
+            method = "a(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/leclowndu93150/meridian/obf/adp;a(Lnet/minecraft/server/MinecraftServer;)Lcom/leclowndu93150/meridian/obf/aqa$a;"
+            ),
             cancellable = true
     )
     private void peakFixes$asyncMultiplayerWorldgenSync(
             MinecraftServer server,
+            net.minecraft.server.level.ServerPlayer player,
             Consumer<CustomPacketPayload> sender,
             CallbackInfo ci
     ) {
@@ -79,26 +83,26 @@ public abstract class MeridianAsyncLoginSyncMixin {
             if (PEAK_FIXES_FAILED) {
                 return;
             }
-            if (WC_PREPARED_FIELD.getBoolean(this)) {
+            if (ADP_PREPARED_FIELD.getBoolean(this)) {
                 return;
             }
-            boolean multiplayer = (boolean) YM_IS_MULTIPLAYER_METHOD.invoke(null, server);
+            boolean multiplayer = (boolean) AGJ_IS_MULTIPLAYER_METHOD.invoke(null, server);
             if (!multiplayer) {
                 return;
             }
 
-            WC_PREPARED_FIELD.setBoolean(this, true);
+            ADP_PREPARED_FIELD.setBoolean(this, true);
 
             List<ServerLevel> levels = new ArrayList<>();
             for (ServerLevel lvl : server.getAllLevels()) {
                 levels.add(lvl);
             }
 
-            Object holder = WC_HOLDER_FIELD.get(this);
-            AHD_CLEAR_METHOD.invoke(holder);
-            Object slot = AHD_GET_METHOD.invoke(holder, server);
-            ServerLevel fallbackLevel = (ServerLevel) WC_FALLBACK_LEVEL_METHOD.invoke(null, server);
-            Executor executor = (Executor) TN_EXECUTOR_METHOD.invoke(null);
+            Object holder = ADP_HOLDER_FIELD.get(this);
+            AQA_CLEAR_METHOD.invoke(holder);
+            Object slot = AQA_GET_METHOD.invoke(holder, server);
+            ServerLevel fallbackLevel = (ServerLevel) ADP_FALLBACK_LEVEL_METHOD.invoke(null, server);
+            Executor executor = (Executor) VR_EXECUTOR_METHOD.invoke(null);
 
             Runnable prepareTask = () -> {
                 for (ServerLevel lvl : levels) {
@@ -106,7 +110,7 @@ public abstract class MeridianAsyncLoginSyncMixin {
                         return;
                     }
                     try {
-                        YM_PREPARE_LEVEL_METHOD.invoke(null, lvl);
+                        AGJ_PREPARE_LEVEL_METHOD.invoke(null, lvl);
                     } catch (Throwable t) {
                         PEAK_FIXES_LOGGER.warn(
                                 "[PEAK Fixes] Failed to prepare Meridian sampler for {}: {}",
@@ -119,7 +123,7 @@ public abstract class MeridianAsyncLoginSyncMixin {
                     return;
                 }
                 try {
-                    WC_BUILD_PAYLOAD_METHOD.invoke(null, slot, fallbackLevel);
+                    ADP_BUILD_PAYLOAD_METHOD.invoke(null, slot, fallbackLevel);
                 } catch (Throwable t) {
                     PEAK_FIXES_LOGGER.error("[PEAK Fixes] Failed to build Meridian worldgen sync payload", t);
                 }
@@ -132,7 +136,7 @@ public abstract class MeridianAsyncLoginSyncMixin {
                 }
                 try {
                     List<CustomPacketPayload> packets =
-                            (List<CustomPacketPayload>) WC_BUILD_PACKETS_METHOD.invoke(null, slot, fallbackLevel);
+                            (List<CustomPacketPayload>) ADP_BUILD_PACKETS_METHOD.invoke(null, slot, fallbackLevel);
                     packets.forEach(sender);
                 } catch (Throwable t) {
                     PEAK_FIXES_LOGGER.error("[PEAK Fixes] Failed to dispatch Meridian worldgen sync packets", t);
@@ -154,39 +158,39 @@ public abstract class MeridianAsyncLoginSyncMixin {
         if (PEAK_FIXES_INITIALIZED || PEAK_FIXES_FAILED) {
             return;
         }
-        Class<?> wcClass = self.getClass();
-        ClassLoader cl = wcClass.getClassLoader();
-        Class<?> ahdClass = Class.forName("com.leclowndu93150.meridian.obf.ahd", false, cl);
-        Class<?> slotClass = Class.forName("com.leclowndu93150.meridian.obf.ahd$a", false, cl);
-        Class<?> ymClass = Class.forName("com.leclowndu93150.meridian.obf.ym", false, cl);
-        Class<?> tnClass = Class.forName("com.leclowndu93150.meridian.obf.tn", false, cl);
+        Class<?> adpClass = self.getClass();
+        ClassLoader cl = adpClass.getClassLoader();
+        Class<?> aqaClass = Class.forName("com.leclowndu93150.meridian.obf.aqa", false, cl);
+        Class<?> slotClass = Class.forName("com.leclowndu93150.meridian.obf.aqa$a", false, cl);
+        Class<?> agjClass = Class.forName("com.leclowndu93150.meridian.obf.agj", false, cl);
+        Class<?> vrClass = Class.forName("com.leclowndu93150.meridian.obf.vr", false, cl);
 
-        Field preparedField = findField(wcClass, "a", boolean.class);
-        Field holderField = findField(wcClass, "a", ahdClass);
+        Field preparedField = findField(adpClass, "a", boolean.class);
+        Field holderField = findField(adpClass, "a", aqaClass);
 
-        Method ahdGetMethod = findMethod(ahdClass, "a", false, slotClass, Object.class);
-        Method ahdClearMethod = findMethod(ahdClass, "a", false, void.class);
+        Method aqaGetMethod = findMethod(aqaClass, "a", false, slotClass, Object.class);
+        Method aqaClearMethod = findMethod(aqaClass, "a", false, void.class);
         Method slotRunAsyncMethod = findMethod(slotClass, "a", false, CompletableFuture.class, Runnable.class, Executor.class);
 
-        Method wcFallbackLevelMethod = findMethod(wcClass, "a", true, ServerLevel.class, MinecraftServer.class);
-        Method wcBuildPayloadMethod = findMethod(wcClass, "a", true, CustomPacketPayload.class, slotClass, ServerLevel.class);
-        Method wcBuildPacketsMethod = findMethod(wcClass, "a", true, List.class, slotClass, ServerLevel.class);
+        Method adpFallbackLevelMethod = findMethod(adpClass, "a", true, ServerLevel.class, MinecraftServer.class);
+        Method adpBuildPayloadMethod = findMethod(adpClass, "a", true, CustomPacketPayload.class, slotClass, ServerLevel.class);
+        Method adpBuildPacketsMethod = findMethod(adpClass, "a", true, List.class, slotClass, ServerLevel.class);
 
-        Method ymIsMultiplayerMethod = findMethod(ymClass, "a", true, boolean.class, MinecraftServer.class);
-        Method ymPrepareLevelMethod = findMethod(ymClass, "a", true, void.class, ServerLevel.class);
-        Method tnExecutorMethod = findMethod(tnClass, "a", true, Executor.class);
+        Method agjIsMultiplayerMethod = findMethod(agjClass, "a", true, boolean.class, MinecraftServer.class);
+        Method agjPrepareLevelMethod = findMethod(agjClass, "a", true, void.class, ServerLevel.class);
+        Method vrExecutorMethod = findMethod(vrClass, "a", true, Executor.class);
 
-        WC_PREPARED_FIELD = preparedField;
-        WC_HOLDER_FIELD = holderField;
-        AHD_GET_METHOD = ahdGetMethod;
-        AHD_CLEAR_METHOD = ahdClearMethod;
+        ADP_PREPARED_FIELD = preparedField;
+        ADP_HOLDER_FIELD = holderField;
+        AQA_GET_METHOD = aqaGetMethod;
+        AQA_CLEAR_METHOD = aqaClearMethod;
         SLOT_RUN_ASYNC_METHOD = slotRunAsyncMethod;
-        WC_FALLBACK_LEVEL_METHOD = wcFallbackLevelMethod;
-        WC_BUILD_PAYLOAD_METHOD = wcBuildPayloadMethod;
-        WC_BUILD_PACKETS_METHOD = wcBuildPacketsMethod;
-        YM_IS_MULTIPLAYER_METHOD = ymIsMultiplayerMethod;
-        YM_PREPARE_LEVEL_METHOD = ymPrepareLevelMethod;
-        TN_EXECUTOR_METHOD = tnExecutorMethod;
+        ADP_FALLBACK_LEVEL_METHOD = adpFallbackLevelMethod;
+        ADP_BUILD_PAYLOAD_METHOD = adpBuildPayloadMethod;
+        ADP_BUILD_PACKETS_METHOD = adpBuildPacketsMethod;
+        AGJ_IS_MULTIPLAYER_METHOD = agjIsMultiplayerMethod;
+        AGJ_PREPARE_LEVEL_METHOD = agjPrepareLevelMethod;
+        VR_EXECUTOR_METHOD = vrExecutorMethod;
         PEAK_FIXES_INITIALIZED = true;
     }
 

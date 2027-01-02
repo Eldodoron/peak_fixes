@@ -18,6 +18,28 @@ neoForge {
     version = project.neo_version
 }
 
+def resolveCompileJar = { String relativeJarPath ->
+    def jarFile = file(relativeJarPath)
+    if (jarFile.exists()) {
+        return jarFile
+    }
+    def disabledFile = file("${relativeJarPath}.disabled")
+    if (disabledFile.exists()) {
+        def stagedDir = file("${buildDir}/compile-deps")
+        stagedDir.mkdirs()
+        def stagedJar = new File(stagedDir, jarFile.name)
+        if (!stagedJar.exists() || stagedJar.length() != disabledFile.length()) {
+            java.nio.file.Files.copy(
+                    disabledFile.toPath(),
+                    stagedJar.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+        return stagedJar
+    }
+    return jarFile
+}
+
 dependencies {
     compileOnly files(
             '../minecraft/mods/shine-2.0.2+1.21.1-neoforge.jar',
@@ -35,11 +57,14 @@ dependencies {
             '../minecraft/mods/ftb-teams-neoforge-2101.1.10.jar',
             '../minecraft/mods/yagm-1.21.1-0.3.3-NEOFORGE.jar',
             '../minecraft/mods/Loot Beams Refork-neoforge-1.21.1-3.4.7.jar',
-            '../minecraft/mods/meridian-1.21.1-NeoForge-1.0.4.jar',
+            resolveCompileJar('../minecraft/mods/meridian-1.21.1-NeoForge-1.0.6.jar'),
             '../minecraft/mods/structurify-neoforge-2.0.43+mc1.21.1.jar',
             '../minecraft/mods/TerraBlender-neoforge-1.21.1-4.1.0.8.jar',
             '../minecraft/mods/apokinetics-1.0.12.jar',
-            '../minecraft/mods/create-1.21.1-6.0.10.jar'
+            '../minecraft/mods/create-1.21.1-6.0.10.jar',
+            '../minecraft/mods/lionfishapi-3.1.jar',
+            resolveCompileJar('../minecraft/mods/relics-1.21.1-0.10.7.8.jar'),
+            resolveCompileJar('../minecraft/mods/jei-1.21.1-neoforge-19.76.1.484.jar')
     )
 }
 

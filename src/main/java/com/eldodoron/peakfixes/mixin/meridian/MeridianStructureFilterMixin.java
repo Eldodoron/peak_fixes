@@ -14,7 +14,7 @@ import java.util.function.BooleanSupplier;
  * Applies Structurify global disable, per-structure disable, and distance from
  * world center checks before Meridian builds distant structure geometry.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.abj", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.ajm", remap = false)
 public abstract class MeridianStructureFilterMixin {
     @Inject(
             method = "a(Lcom/leclowndu93150/meridian/api/terrain/StructureInfo;IIILjava/util/function/BooleanSupplier;)Ljava/util/Optional;",

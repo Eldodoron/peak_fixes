@@ -4,7 +4,13 @@ import com.eldodoron.peakfixes.guard.AsmTargetVerifier;
 import com.eldodoron.peakfixes.guard.ModVersionRange;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -404,34 +410,34 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                         "dev.fallingcloud.whitecap.render.TileStore"));
 
         register(pkg + "meridian.MeridianLiveStructurePlacementMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.asw", "meridian_live_structures",
-                List.of("com.leclowndu93150.meridian.obf.ast",
-                        "com.leclowndu93150.meridian.obf.asx"));
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.bcf", "meridian_live_structures",
+                List.of("com.leclowndu93150.meridian.obf.bcc",
+                        "com.leclowndu93150.meridian.obf.bcg"));
         register(pkg + "meridian.MeridianLivePlacementFallbackMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.abi", "meridian_live_structures",
-                List.of("com.leclowndu93150.meridian.obf.ass"));
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.ajl", "meridian_live_structures",
+                List.of("com.leclowndu93150.meridian.obf.bcb"));
         register(pkg + "meridian.MeridianStructureFilterMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.abj", "meridian_live_structures",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_LIVE_STRUCTURE_PLACEMENT, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.ajm", "meridian_live_structures",
                 List.of("com.leclowndu93150.meridian.api.terrain.StructureInfo"));
         register(pkg + "meridian.MeridianVirtualBlockBudgetMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.abn", null,
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.ajq", null,
                 List.of());
         register(pkg + "meridian.MeridianStructureMergeBudgetMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.jp", null,
-                List.of("com.leclowndu93150.meridian.obf.ti",
-                        "com.leclowndu93150.meridian.obf.jr",
-                        "com.leclowndu93150.meridian.obf.jo",
-                        "com.leclowndu93150.meridian.obf.jk"));
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_RAISE_VIRTUAL_BLOCK_BUDGET, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.oi", null,
+                List.of("com.leclowndu93150.meridian.obf.aad",
+                        "com.leclowndu93150.meridian.obf.ok",
+                        "com.leclowndu93150.meridian.obf.oh",
+                        "com.leclowndu93150.meridian.obf.od"));
         register(pkg + "meridian.MeridianTreeCrownGuardMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.hl", null,
-                List.of("com.leclowndu93150.meridian.obf.he",
-                        "com.leclowndu93150.meridian.obf.te",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.ln", null,
+                List.of("com.leclowndu93150.meridian.obf.lf",
+                        "com.leclowndu93150.meridian.obf.zy",
                         "com.leclowndu93150.meridian.api.terrain.TreeSpecies"));
         register(pkg + "meridian.MeridianOverhangColumnGuardMixin",
                 "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.4", ModVersionRange.exact("1.0.4"),
@@ -440,10 +446,10 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                         "com.leclowndu93150.meridian.obf.ir",
                         "com.leclowndu93150.meridian.obf.hm"));
         register(pkg + "meridian.MeridianNonTreeEmitterMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.ij", null,
-                List.of("com.leclowndu93150.meridian.obf.ln",
-                        "com.leclowndu93150.meridian.obf.ir",
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_TREE_PILLAR_FIX, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.mn", null,
+                List.of("com.leclowndu93150.meridian.obf.qh",
+                        "com.leclowndu93150.meridian.obf.mw",
                         "com.leclowndu93150.meridian.api.terrain.SamplerTables",
                         "com.leclowndu93150.meridian.api.terrain.TreeSpecies"));
         register(pkg + "meridian.MeridianAquiferVoidGuardMixin",
@@ -453,18 +459,18 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
                         "com.leclowndu93150.meridian.obf.aiq",
                         "com.leclowndu93150.meridian.obf.aio"));
         register(pkg + "meridian.MeridianAsyncLoginSyncMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_ASYNC_LOGIN_SYNC, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.wc", null,
-                List.of("com.leclowndu93150.meridian.obf.ahd",
-                        "com.leclowndu93150.meridian.obf.ahd$a",
-                        "com.leclowndu93150.meridian.obf.ym",
-                        "com.leclowndu93150.meridian.obf.tn"));
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_ASYNC_LOGIN_SYNC, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.adp", null,
+                List.of("com.leclowndu93150.meridian.obf.aqa",
+                        "com.leclowndu93150.meridian.obf.aqa$a",
+                        "com.leclowndu93150.meridian.obf.agj",
+                        "com.leclowndu93150.meridian.obf.vr"));
         register(pkg + "meridian.MeridianImposterCarvingMaskMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_IMPOSTER_CARVING_MASK, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.zz", null, List.of());
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_IMPOSTER_CARVING_MASK, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.aic", null, List.of());
         register(pkg + "meridian.MeridianMapExportGuardMixin",
-                "meridian", PeakFixesConfig.FIX_MERIDIAN_MAP_EXPORT_GUARD, "1.0.4", ModVersionRange.exact("1.0.4"),
-                "com.leclowndu93150.meridian.obf.ahl", null, List.of());
+                "meridian", PeakFixesConfig.FIX_MERIDIAN_MAP_EXPORT_GUARD, "1.0.6", ModVersionRange.exact("1.0.6"),
+                "com.leclowndu93150.meridian.obf.aqi", null, List.of());
 
         register(pkg + "minecraft.MapItemBiomePreviewMixin",
                 "minecraft", PeakFixesConfig.FIX_MINECRAFT_NO_CHUNKLOAD_MAP_PREVIEW, "1.21.1", ModVersionRange.any(),
@@ -479,6 +485,52 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
         register(pkg + "placebo.PlaceboMixRegistryThreadSafetyMixin",
                 "placebo", PeakFixesConfig.FIX_PLACEBO_THREADSAFE_POTION_MIXES, "9.9.4", ModVersionRange.any(),
                 "dev.shadowsoffire.placebo.systems.mixes.MixRegistry", null,
+                List.of());
+
+        register(pkg + "healthbars.HealthBarsLevelTextBatchMixin",
+                "healthbars", PeakFixesConfig.FIX_HEALTHBARS_BATCH_LEVEL_TEXT, "21.1.1", ModVersionRange.any(),
+                "fuzs.healthbars.client.gui.CustomGuiGraphics", null,
+                List.of());
+
+        register(pkg + "simplymore.SimplyMoreStatusEffectCacheMixin",
+                "simplymore", PeakFixesConfig.FIX_SIMPLYMORE_CACHE_STATUS_EFFECT_HOLDERS, "1.3.0_alpha", ModVersionRange.any(),
+                "net.rosemarythyme.simplymore.registry.StatusEffectRegistry", null,
+                List.of());
+
+        register(pkg + "shine.ShineUniformCacheReloadMixin",
+                "shine", PeakFixesConfig.FIX_SHINE_CLEAR_UNIFORM_CACHE_ON_RELOAD, "2.0.2", ModVersionRange.any(),
+                "net.minecraft.client.renderer.GameRenderer", null,
+                List.of("com.bloom.client.coloredlight.ColoredLightRenderer"));
+
+        register(pkg + "lionfishapi.LionfishFluidCollisionMixin",
+                "lionfishapi", PeakFixesConfig.FIX_LIONFISHAPI_NONBLOCKING_FLUID_COLLISION, "3.1", ModVersionRange.any(),
+                "net.minecraft.world.entity.Entity", null,
+                List.of("com.github.L_Ender.lionfishapi.mixin.EntityMixin",
+                        "com.github.L_Ender.lionfishapi.server.event.StandOnFluidEvent"));
+
+        register(pkg + "relics.RelicsFluidCollisionMixin",
+                "relics", PeakFixesConfig.FIX_RELICS_NONBLOCKING_FLUID_COLLISION, "0.10.7.8", ModVersionRange.any(),
+                "net.minecraft.world.entity.Entity", null,
+                List.of("it.hurts.sskirillss.relics.mixin.EntityMixin",
+                        "it.hurts.sskirillss.relics.api.events.common.FluidCollisionEvent"));
+
+        register(pkg + "punchy.PunchyArmCaptureSkipRenderMixin",
+                "punchy", PeakFixesConfig.FIX_PUNCHY_SKIP_ARM_CAPTURE_RENDER, "3.2c", ModVersionRange.any(),
+                "punchy.client.render.PunchyArmRenderer", null,
+                List.of("punchy.client.render.NoVertices"));
+
+        register(pkg + "punchy.PunchyConfigBlacklistCacheMixin",
+                "punchy", PeakFixesConfig.FIX_PUNCHY_CACHE_BLACKLIST_CHECKS, "3.2c", ModVersionRange.any(),
+                "punchy.config.PunchyConfig", "punchy_cache_blacklist_checks",
+                List.of("punchy.compat.TaczBlacklistCompat"));
+        register(pkg + "punchy.PunchyApiRegistryCacheMixin",
+                "punchy", PeakFixesConfig.FIX_PUNCHY_CACHE_BLACKLIST_CHECKS, "3.2c", ModVersionRange.any(),
+                "punchy.client.api.ApiRegistry", "punchy_cache_blacklist_checks",
+                List.of());
+
+        register(pkg + "jei.JeiAbstractCookingCompatMixin",
+                "jei", PeakFixesConfig.FIX_JEI_LEGACY_COOKING_CATEGORY_EXTRAS, "19.76.1.484", ModVersionRange.any(),
+                "mezz.jei.library.plugins.vanilla.cooking.AbstractCookingCategory", null,
                 List.of());
     }
 
@@ -709,5 +761,75 @@ public class PeakFixesMixinPlugin implements IMixinConfigPlugin {
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
     @Override
-    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if ("com.eldodoron.peakfixes.mixin.lionfishapi.LionfishFluidCollisionMixin".equals(mixinClassName)) {
+            rewriteBlockingFluidCollision(
+                    targetClass,
+                    "$lionfishapi$fluidCollision",
+                    "lionfishapi",
+                    "com/eldodoron/peakfixes/lionfish/LionfishFluidCollisionFastPath"
+            );
+        } else if ("com.eldodoron.peakfixes.mixin.relics.RelicsFluidCollisionMixin".equals(mixinClassName)) {
+            rewriteBlockingFluidCollision(
+                    targetClass,
+                    "$relics$fluidCollision",
+                    "relics",
+                    "com/eldodoron/peakfixes/relics/RelicsFluidCollisionFastPath"
+            );
+        }
+    }
+
+    private static void rewriteBlockingFluidCollision(
+            ClassNode targetClass,
+            String suffix,
+            String modLabel,
+            String fastPathOwner
+    ) {
+        if (targetClass == null || targetClass.methods == null) {
+            return;
+        }
+        String expectedDesc = "(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;";
+        for (MethodNode m : targetClass.methods) {
+            if (!m.name.endsWith(suffix) || !expectedDesc.equals(m.desc)) {
+                continue;
+            }
+            boolean hasBlockingGetFluidState = false;
+            for (AbstractInsnNode insn : m.instructions) {
+                if (insn instanceof MethodInsnNode mi
+                        && insn.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && "net/minecraft/world/level/Level".equals(mi.owner)
+                        && "getFluidState".equals(mi.name)
+                        && "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;".equals(mi.desc)) {
+                    hasBlockingGetFluidState = true;
+                    break;
+                }
+            }
+            if (!hasBlockingGetFluidState) {
+                LOGGER.warn("[PEAK Fixes] Found {} fluidCollision ({}) on Entity but blocking Level.getFluidState signature did not match; leaving unchanged.", modLabel, m.name);
+                return;
+            }
+            m.instructions.clear();
+            if (m.tryCatchBlocks != null) {
+                m.tryCatchBlocks.clear();
+            }
+            if (m.localVariables != null) {
+                m.localVariables.clear();
+            }
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            m.instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    fastPathOwner,
+                    "fluidCollision",
+                    "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
+                    false
+            ));
+            m.instructions.add(new InsnNode(Opcodes.ARETURN));
+            m.maxStack = 2;
+            m.maxLocals = 2;
+            LOGGER.info("[PEAK Fixes] Rewrote {} fluidCollision ({}) on Entity to non-blocking fast path.", modLabel, m.name);
+            return;
+        }
+        LOGGER.warn("[PEAK Fixes] Did not find merged {} method on Entity; leaving unchanged.", suffix);
+    }
 }

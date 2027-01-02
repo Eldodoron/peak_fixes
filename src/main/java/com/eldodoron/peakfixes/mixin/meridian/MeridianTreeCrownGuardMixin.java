@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * tree feature yields zero leaf clusters, allowing the renderer to fall back to
  * a crowned tree model instead of drawing vertical log poles.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.hl", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.ln", remap = false)
 public abstract class MeridianTreeCrownGuardMixin {
     @Unique
     private static final Logger PEAK_FIXES_LOGGER = LoggerFactory.getLogger("PEAK Fixes");
@@ -32,7 +32,7 @@ public abstract class MeridianTreeCrownGuardMixin {
     private static volatile boolean PEAK_FIXES_LOOKUP_FAILED;
 
     @Inject(
-            method = "a(Lcom/leclowndu93150/meridian/obf/he;Lcom/leclowndu93150/meridian/obf/te;Lcom/leclowndu93150/meridian/api/terrain/TreeSpecies;I)Lcom/leclowndu93150/meridian/obf/hl;",
+            method = "a(Lcom/leclowndu93150/meridian/obf/lf;Lcom/leclowndu93150/meridian/obf/zy;Lcom/leclowndu93150/meridian/api/terrain/TreeSpecies;I)Lcom/leclowndu93150/meridian/obf/ln;",
             at = @At("RETURN"),
             cancellable = true
     )
@@ -51,7 +51,7 @@ public abstract class MeridianTreeCrownGuardMixin {
             Method listMethod = PEAK_FIXES_CROWN_LIST_METHOD;
             if (listMethod == null) {
                 listMethod = result.getClass().getDeclaredMethod("a");
-                // hl has two a() methods: ()Lhl$b; (trunk) and ()Ljava/util/List; (crown boxes)
+                // ln has two a() methods: ()Lln$b; (trunk) and ()Ljava/util/List; (crown boxes)
                 if (!List.class.isAssignableFrom(listMethod.getReturnType())) {
                     listMethod = null;
                     for (Method m : result.getClass().getDeclaredMethods()) {

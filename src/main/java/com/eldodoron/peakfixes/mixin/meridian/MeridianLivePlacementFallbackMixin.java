@@ -1,7 +1,7 @@
 package com.eldodoron.peakfixes.mixin.meridian;
 
 import com.eldodoron.peakfixes.compat.MeridianStructurifyCompat;
-import com.leclowndu93150.meridian.obf.ass;
+import com.leclowndu93150.meridian.obf.bcb;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import org.slf4j.Logger;
@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * structure set is excluded from ChunkGeneratorStructureState, and guards
  * live StructurePlacement.isStructureChunk calls for worker-thread safety.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.abi", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.ajl", remap = false)
 public abstract class MeridianLivePlacementFallbackMixin {
     @Unique
     private static final Logger PEAK_LOGGER = LoggerFactory.getLogger("PEAK Fixes");
@@ -30,7 +30,7 @@ public abstract class MeridianLivePlacementFallbackMixin {
     private static final Set<String> PEAK_LOGGED_ERRORS = ConcurrentHashMap.newKeySet();
 
     @Unique
-    private static final ass PEAK_NEVER_STARTS = (chunkX, chunkZ) -> false;
+    private static final bcb PEAK_NEVER_STARTS = (chunkX, chunkZ) -> false;
 
     @Shadow
     private ChunkGeneratorStructureState a;

@@ -18,6 +18,7 @@
     "hollowmarch.HollowmarchTravelerObeliskMixin",
     "hollowmarch.HollowmarchLevitationObeliskMixin",
     "simplymore.SimplyMoreItemUseMixin",
+    "simplymore.SimplyMoreStatusEffectCacheMixin",
     "twilightforest.TravellersGearEventsMixin",
     "caelus.CaelusEventsMixin",
     "curios.CuriosItemCacheKeyMixin",
@@ -58,15 +59,22 @@
     "meridian.MeridianAsyncLoginSyncMixin",
     "meridian.MeridianImposterCarvingMaskMixin",
     "meridian.MeridianMapExportGuardMixin",
-    "placebo.PlaceboMixRegistryThreadSafetyMixin"
+    "placebo.PlaceboMixRegistryThreadSafetyMixin",
+    "lionfishapi.LionfishFluidCollisionMixin",
+    "relics.RelicsFluidCollisionMixin"
   ],
   "client": [
     "shine.ShineResourceDefaultsMixin",
     "shine.BloomSelectionMixin",
     "shine.BloomConfigMixin",
+    "shine.ShineUniformCacheReloadMixin",
+    "healthbars.HealthBarsLevelTextBatchMixin",
     "punchy.PunchyClientMixin",
     "punchy.PunchyResourceCacheMixin",
     "punchy.PunchyArmLooksMixin",
+    "punchy.PunchyArmCaptureSkipRenderMixin",
+    "punchy.PunchyConfigBlacklistCacheMixin",
+    "punchy.PunchyApiRegistryCacheMixin",
     "dh.DhClientLevelWrapperUnloadMixin",
     "dh.DhLodQuadTreeCloseMixin",
     "mowziesmobs.MowzieModelAnimatorMixin",
@@ -102,7 +110,8 @@
     "meridian.MeridianTreeCrownGuardMixin",
     "meridian.MeridianOverhangColumnGuardMixin",
     "meridian.MeridianNonTreeEmitterMixin",
-    "ironsspellbooks.IronsSpellbooksClientMagicDataMixin"
+    "ironsspellbooks.IronsSpellbooksClientMagicDataMixin",
+    "jei.JeiAbstractCookingCompatMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -8,10 +8,10 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
  * Aligns Meridian's structure terrain-merge budgets with the raised virtual
  * block budget so large structures complete terrain merging without errors.
  */
-@Mixin(targets = "com.leclowndu93150.meridian.obf.jp", remap = false)
+@Mixin(targets = "com.leclowndu93150.meridian.obf.oi", remap = false)
 public abstract class MeridianStructureMergeBudgetMixin {
     @ModifyConstant(
-            method = "a(IIILcom/leclowndu93150/meridian/obf/ti;Lcom/leclowndu93150/meridian/obf/jr;Lcom/leclowndu93150/meridian/obf/jo;)Lcom/leclowndu93150/meridian/obf/jk;",
+            method = "a(IIILcom/leclowndu93150/meridian/obf/aad;Lcom/leclowndu93150/meridian/obf/ok;Lcom/leclowndu93150/meridian/obf/oh;)Lcom/leclowndu93150/meridian/obf/od;",
             constant = @Constant(intValue = 524288)
     )
     private static int peakFixes$raiseMergeBlockBudget(int original) {
@@ -19,7 +19,7 @@ public abstract class MeridianStructureMergeBudgetMixin {
     }
 
     @ModifyConstant(
-            method = "a(IIILcom/leclowndu93150/meridian/obf/ti;Lcom/leclowndu93150/meridian/obf/jr;Lcom/leclowndu93150/meridian/obf/jo;)Lcom/leclowndu93150/meridian/obf/jk;",
+            method = "a(IIILcom/leclowndu93150/meridian/obf/aad;Lcom/leclowndu93150/meridian/obf/ok;Lcom/leclowndu93150/meridian/obf/oh;)Lcom/leclowndu93150/meridian/obf/od;",
             constant = @Constant(intValue = 4194304)
     )
     private static int peakFixes$raiseMergeVolumeBudget(int original) {
@@ -27,7 +27,7 @@ public abstract class MeridianStructureMergeBudgetMixin {
     }
 
     @ModifyConstant(
-            method = "a(IIILcom/leclowndu93150/meridian/obf/ti;Lcom/leclowndu93150/meridian/obf/jr;Lcom/leclowndu93150/meridian/obf/jo;)Lcom/leclowndu93150/meridian/obf/jk;",
+            method = "a(IIILcom/leclowndu93150/meridian/obf/aad;Lcom/leclowndu93150/meridian/obf/ok;Lcom/leclowndu93150/meridian/obf/oh;)Lcom/leclowndu93150/meridian/obf/od;",
             constant = @Constant(intValue = 65536)
     )
     private static int peakFixes$raiseMergeColumnBudget(int original) {
